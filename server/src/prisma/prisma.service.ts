@@ -35,6 +35,7 @@ export class PrismaService
       this.logger.log('Connected to database');
     } catch (error) {
       this.logger.error('Failed to connect to database', error);
+      throw new Error('Failed to connect to database');
     }
   }
 

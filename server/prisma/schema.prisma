@@ -12,8 +12,67 @@ datasource db {
   provider = "postgresql"
 }
 
+enum RoleCode {
+  SUPER_ADMIN
+  ADMIN
+  DSA
+  HR
+  PROCUREMENT
+  RFID_TEAM
+  FINANCE
+  GATE_OPERATOR
+  READ_ONLY_AUDITOR
+}
+
 model User {
-  id    Int     @id @default(autoincrement())
-  email String  @unique
-  name  String?
+  id            String         @id @default(uuid()) @db.Uuid
+  username      String         @unique
+  firstName     String         @map("first_name")
+  lastName      String         @map("last_name")
+  email         String         @unique
+  phone         String         @map("phone")
+  isActive      Boolean        @default(true) @map("is_active")
+  passwordHash  String         @map("password_hash")
+  lastLoginAt   DateTime?      @map("last_login_at")
+  // roles         RoleCode[]     @default([ADMIN]) @map("roles")
+  otpChallenges OtpChallenge[]
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamp
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamp
+  authSessions  AuthSession[]
+}
+
+model OtpChallenge {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @map("user_id") @db.Uuid
+  // channel      String    @map("channel")  currently support only email
+  destination  String    @map("destination")
+  otpHash      String    @map("otp_hash")
+  attemptCount Int       @default(0) @map("attempt_count")
+  expiresAt    DateTime  @map("expires_at") @db.Timestamp
+  verifiedAt   DateTime? @map("verified_at") @db.Timestamp
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamp
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("otp_challenges")
+}
+
+model AuthSession {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @map("user_id") @db.Uuid
+  refreshTokenHash String    @map("refresh_token_hash")
+  deviceName       String?   @map("device_name")
+  ipAddress        String?   @map("ip_address")
+  userAgent        String?   @map("user_agent")
+  expiresAt        DateTime  @map("expires_at")
+  revokedAt        DateTime? @map("revoked_at")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("auth_sessions")
 }

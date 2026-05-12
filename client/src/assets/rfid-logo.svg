@@ -1,0 +1,11 @@
+<svg width="512" height="512" viewBox="0 0 256 256" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title id="title">RFID Management System icon</title>
+  <desc id="desc">A dark cyan RFID icon with a centered contactless signal mark.</desc>
+
+  <rect x="36" y="36" width="184" height="184" rx="48" fill="#015F78"/>
+  <circle cx="128" cy="154" r="11" fill="#ECFEFF"/>
+  <path d="M106 131C119 118 137 118 150 131" stroke="#ECFEFF" stroke-width="10" stroke-linecap="round"/>
+  <path d="M88 112C112 88 144 88 168 112" stroke="#ECFEFF" stroke-width="10" stroke-linecap="round" opacity="0.82"/>
+  <path d="M72 94C104 62 152 62 184 94" stroke="#ECFEFF" stroke-width="10" stroke-linecap="round" opacity="0.64"/>
+  <path d="M100 181H156" stroke="#A5F3FC" stroke-width="9" stroke-linecap="round" opacity="0.95"/>
+</svg>

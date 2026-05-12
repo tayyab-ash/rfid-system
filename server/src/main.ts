@@ -1,9 +1,7 @@
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
-import { ENV } from './config/env.config';
+import 'dotenv/config';
+import { bootstrap } from './bootstrap';
 
-async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule);
-  await app.listen(ENV.PORT);
+async function main(): Promise<void> {
+  await bootstrap();
 }
-bootstrap();
+void main();
