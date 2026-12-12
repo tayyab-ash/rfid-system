@@ -1,4 +1,3 @@
-import { Transform } from 'class-transformer';
 import {
   IsEmail,
   IsIn,
@@ -7,13 +6,13 @@ import {
   IsString,
   Matches,
   MaxLength,
+  MinLength,
 } from 'class-validator';
 import { PageQueryDto } from '../../../common/pagination';
+import { TrimLowerCase } from '../../../common/transforms';
 
 export class SignInDto {
-  @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim().toLowerCase() : value,
-  )
+  @TrimLowerCase()
   @IsEmail({}, { message: 'Enter a valid email address' })
   email: string;
 
@@ -21,6 +20,36 @@ export class SignInDto {
   @IsNotEmpty({ message: 'Enter your password' })
   @MaxLength(200)
   password: string;
+}
+
+export class ForgotPasswordDto {
+  @TrimLowerCase()
+  @IsEmail({}, { message: 'Enter a valid email address' })
+  email: string;
+}
+
+const IsNewPassword = (): PropertyDecorator => (target, property) => {
+  IsString()(target, property);
+  MinLength(12, { message: 'Use at least 12 characters' })(target, property);
+  MaxLength(200)(target, property);
+};
+
+export class SetPasswordDto {
+  @IsString()
+  @MaxLength(100)
+  token: string;
+
+  @IsNewPassword()
+  password: string;
+}
+
+export class ChangePasswordDto {
+  @IsString()
+  @MaxLength(200)
+  currentPassword: string;
+
+  @IsNewPassword()
+  newPassword: string;
 }
 
 export class VerifyOtpDto {
@@ -43,6 +72,8 @@ export class MeDto {
   lastName: string;
   phone: string | null;
   lastLoginAt: Date | null;
+  /** Keys of everything this user may do. */
+  permissions: string[];
 }
 
 export class SessionQueryDto extends PageQueryDto {

@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Eye, EyeOff } from 'lucide-react';
 import { useForm } from 'react-hook-form';
+import { Link } from 'react-router-dom';
 import * as z from 'zod';
 import { FormAlert } from '@/components/shared/form-alert';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { useSignIn, type OtpSent } from './api';
@@ -69,6 +70,9 @@ export function PasswordForm({ onSent }: { onSent: (sent: OtpSent) => void }) {
         <Button type="submit" size="lg" className="mt-1 w-full" disabled={signIn.isPending}>
           {signIn.isPending ? 'Checking…' : 'Continue'}
         </Button>
+        <Link to="/forgot-password" className={buttonVariants({ variant: 'link', className: 'w-full' })}>
+          Forgot your password?
+        </Link>
       </FieldGroup>
     </form>
   );

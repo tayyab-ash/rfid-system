@@ -40,6 +40,8 @@ const envSchema = z
     /** HMAC key for stored OTP and refresh token hashes. */
     TOKEN_HASH_SECRET: secret,
 
+    /** Where people open the app. Used for links in emails. */
+    APP_URL: z.url().default('http://localhost:5175'),
     CORS_ORIGINS: z
       .string()
       .transform((value) => value.split(',').map((origin) => origin.trim())),
@@ -50,6 +52,9 @@ const envSchema = z
     RATE_LIMIT_LIMIT: z.coerce.number().default(300),
     AUTH_RATE_LIMIT_TTL_MS: z.coerce.number().default(60_000),
     AUTH_RATE_LIMIT_LIMIT: z.coerce.number().default(10),
+
+    /** Folder for uploaded files. They are never served directly. */
+    STORAGE_DIR: z.string().default('./storage'),
 
     /** "log" prints emails to the server console; not allowed in production. */
     MAIL_DRIVER: z.enum(['log', 'resend']).default('log'),

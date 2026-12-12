@@ -12,6 +12,10 @@ import { ENV } from './config/env.config';
 import { AuthModule } from './modules/auth/auth.module';
 import { MINUTE_MS } from './modules/auth/auth-tokens';
 import { HealthController } from './modules/health/health.controller';
+import { LookupsModule } from './modules/lookups/lookups.module';
+import { RolesModule } from './modules/roles/roles.module';
+import { SettingsModule } from './modules/settings/settings.module';
+import { UsersModule } from './modules/users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
 
 const bodyEmail = (req: Request): string => {
@@ -29,17 +33,22 @@ const bodyEmail = (req: Request): string => {
         limit: ENV.RATE_LIMIT_LIMIT,
       },
       {
-        // Limits guessing at one account from many addresses. Only sign-in.
+        // Limits guessing at one account from many addresses
         name: 'account',
         ttl: 15 * MINUTE_MS,
         limit: 20,
         getTracker: (req): string => bodyEmail(req as Request),
-        skipIf: (context): boolean => context.getHandler().name !== 'signIn',
+        skipIf: (context): boolean =>
+          !['signIn', 'forgotPassword'].includes(context.getHandler().name),
       },
     ]),
     PrismaModule,
     CommonModule,
     AuthModule,
+    LookupsModule,
+    RolesModule,
+    SettingsModule,
+    UsersModule,
   ],
   controllers: [HealthController],
   providers: [

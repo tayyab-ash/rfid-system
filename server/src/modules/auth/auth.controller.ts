@@ -13,7 +13,7 @@ import {
 } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
-import { CurrentUser, Public } from '../../common/auth-user';
+import { CurrentUser, Public, SignedIn } from '../../common/auth-user';
 import type { AuthUser } from '../../common/auth-user';
 import { ENV } from '../../config/env.config';
 import {
@@ -26,13 +26,17 @@ import {
 } from './auth-cookies';
 import { AuthService, SessionTokens } from './auth.service';
 import {
+  ChangePasswordDto,
+  ForgotPasswordDto,
   MeDto,
   OtpSentDto,
   SessionPageDto,
   SessionQueryDto,
+  SetPasswordDto,
   SignInDto,
   VerifyOtpDto,
 } from './dto/auth.dto';
+import { PasswordsService } from './passwords.service';
 
 const StrictThrottle = (): MethodDecorator =>
   Throttle({
@@ -45,7 +49,10 @@ const StrictThrottle = (): MethodDecorator =>
 /** Tokens travel only in HttpOnly cookies, never in a response body. */
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService) {}
+  constructor(
+    private readonly auth: AuthService,
+    private readonly passwords: PasswordsService,
+  ) {}
 
   @Post('sign-in')
   @Public()
@@ -112,12 +119,43 @@ export class AuthController {
     clearCookies(res, ACCESS_COOKIE, REFRESH_COOKIE, OTP_COOKIE);
   }
 
+  /** Always succeeds, whether or not the account exists. */
+  @Post('forgot-password')
+  @Public()
+  @StrictThrottle()
+  @HttpCode(204)
+  forgotPassword(@Body() dto: ForgotPasswordDto): void {
+    this.passwords.requestReset(dto.email);
+  }
+
+  /** Completes an emailed invite or reset link. */
+  @Post('set-password')
+  @Public()
+  @StrictThrottle()
+  @HttpCode(204)
+  setPassword(@Body() dto: SetPasswordDto): Promise<void> {
+    return this.passwords.setPassword(dto);
+  }
+
+  @Post('change-password')
+  @SignedIn()
+  @StrictThrottle()
+  @HttpCode(204)
+  changePassword(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: ChangePasswordDto,
+  ): Promise<void> {
+    return this.passwords.changePassword(user, dto);
+  }
+
   @Get('me')
+  @SignedIn()
   getMe(@CurrentUser() user: AuthUser): Promise<MeDto> {
-    return this.auth.getMe(user.id);
+    return this.auth.getMe(user);
   }
 
   @Get('sessions')
+  @SignedIn()
   listSessions(
     @CurrentUser() user: AuthUser,
     @Query() query: SessionQueryDto,
@@ -126,6 +164,7 @@ export class AuthController {
   }
 
   @Delete('sessions/:id')
+  @SignedIn()
   @HttpCode(204)
   revokeSession(
     @CurrentUser() user: AuthUser,

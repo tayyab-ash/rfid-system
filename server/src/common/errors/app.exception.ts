@@ -8,6 +8,10 @@ export const ERROR_CATALOG = {
   INVALID_CREDENTIALS: [401, 'Invalid email or password.'],
   OTP_INVALID: [401, 'That code is not correct.'],
   OTP_EXPIRED: [401, 'This code has expired. Please sign in again.'],
+  LINK_EXPIRED: [
+    400,
+    'This link has expired or was already used. Ask for a new one.',
+  ],
   FORBIDDEN: [403, 'You do not have access to this.'],
   ORIGIN_NOT_ALLOWED: [403, 'This request came from an untrusted origin.'],
   NOT_FOUND: [404, 'We could not find what you were looking for.'],

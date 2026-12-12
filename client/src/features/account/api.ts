@@ -7,7 +7,7 @@ import type { components } from '@/lib/api/schema';
 export type Session = components['schemas']['SessionDto'];
 type SessionPage = components['schemas']['SessionPageDto'];
 
-const SESSIONS_KEY = ['account', 'sessions'];
+export const SESSIONS_KEY = ['account', 'sessions'];
 
 export const useSessions = (params: TableParams) =>
   useQuery({

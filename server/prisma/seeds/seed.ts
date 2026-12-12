@@ -2,30 +2,49 @@ import z from 'zod';
 import { PrismaClient } from '../../generated/prisma/client';
 import { hashPassword } from '../../src/modules/auth/password';
 import { createPrismaAdapter } from '../../src/prisma/prisma.adapter';
+import { seedRoles } from './roles';
+import { seedSampleData } from './sample-data';
 
 const seedEnv = z.object({
   SEED_ADMIN_EMAIL: z.email().toLowerCase(),
   SEED_ADMIN_PASSWORD: z.string().min(12, 'must be at least 12 characters'),
+  SEED_SAMPLE_DATA: z.enum(['true', 'false']).default('false'),
 });
 
 const prisma = new PrismaClient({ adapter: createPrismaAdapter() });
 
-/** Safe to run again: an existing administrator is left unchanged. */
+/**
+ * Creates the first administrator. Does nothing once anyone has full access,
+ * so running the seed again cannot bring back an account you disabled.
+ */
+async function seedAdmin(email: string, password: string): Promise<void> {
+  const role = await prisma.role.findFirst({
+    where: { isSuper: true },
+    include: { _count: { select: { users: true } } },
+  });
+  if (!role || role._count.users > 0) return;
+
+  const roles = { create: { roleId: role.id } };
+  await prisma.user.upsert({
+    where: { email },
+    update: { roles },
+    create: {
+      email,
+      firstName: 'System',
+      lastName: 'Administrator',
+      passwordHash: await hashPassword(password),
+      roles,
+    },
+  });
+}
+
+/** Safe to run again. */
 async function main(): Promise<void> {
   // eslint-disable-next-line no-restricted-syntax -- only the seed needs these
   const env = seedEnv.parse(process.env);
-  const email = env.SEED_ADMIN_EMAIL;
-  await prisma.user.upsert({
-    where: { email },
-    update: {},
-    create: {
-      email,
-      username: email,
-      firstName: 'System',
-      lastName: 'Administrator',
-      passwordHash: await hashPassword(env.SEED_ADMIN_PASSWORD),
-    },
-  });
+  await seedRoles(prisma);
+  await seedAdmin(env.SEED_ADMIN_EMAIL, env.SEED_ADMIN_PASSWORD);
+  if (env.SEED_SAMPLE_DATA === 'true') await seedSampleData(prisma);
 }
 
 main()

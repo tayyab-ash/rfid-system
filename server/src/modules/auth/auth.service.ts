@@ -6,10 +6,12 @@ import { AuditService } from '../../common/audit/audit.service';
 import type { AuthUser } from '../../common/auth-user';
 import { AppException } from '../../common/errors/app.exception';
 import { MailService } from '../../common/mail/mail.service';
-import { otpEmail } from '../../common/mail/otp-email';
+import { otpEmail } from '../../common/mail/emails';
 import { toSkipTake } from '../../common/pagination';
 import { getRequestContext } from '../../common/request-context';
+import { ALL_PERMISSIONS } from '../../common/permissions';
 import { PrismaService } from '../../prisma/prisma.service';
+import { SettingsService } from '../settings/settings.service';
 import {
   AuthTokens,
   DAY_MS,
@@ -51,6 +53,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly tokens: AuthTokens,
     private readonly mail: MailService,
+    private readonly settings: SettingsService,
     private readonly audit: AuditService,
   ) {}
 
@@ -172,9 +175,9 @@ export class AuthService {
     });
   }
 
-  getMe(userId: string): Promise<MeDto> {
-    return this.prisma.user.findUniqueOrThrow({
-      where: { id: userId },
+  async getMe(actor: AuthUser): Promise<MeDto> {
+    const user = await this.prisma.user.findUniqueOrThrow({
+      where: { id: actor.id },
       select: {
         id: true,
         email: true,
@@ -184,6 +187,8 @@ export class AuthService {
         lastLoginAt: true,
       },
     });
+    const permissions = actor.isSuper ? ALL_PERMISSIONS : actor.permissions;
+    return { ...user, permissions: [...permissions] };
   }
 
   async listSessions(
@@ -271,8 +276,8 @@ export class AuthService {
     ]);
 
     try {
-      const name = `${user.firstName} ${user.lastName}`;
-      await this.mail.send(otpEmail(user.email, name, otp));
+      const { name } = await this.settings.getBranding();
+      await this.mail.send(otpEmail(name, user, otp));
     } catch (error) {
       // An unsent code must not block an immediate retry
       await this.prisma.otpChallenge.delete({ where: { id: challengeId } });

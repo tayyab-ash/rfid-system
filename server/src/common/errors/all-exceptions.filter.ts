@@ -8,7 +8,12 @@ import {
 import type { Response } from 'express';
 import { Prisma } from '../../../generated/prisma/client';
 import { getRequestContext } from '../request-context';
-import { AppException, ERROR_CATALOG, ErrorCode } from './app.exception';
+import {
+  AppException,
+  ERROR_CATALOG,
+  ErrorCode,
+  FieldErrors,
+} from './app.exception';
 
 const CODE_BY_STATUS: Record<number, ErrorCode> = {
   400: 'BAD_REQUEST',
@@ -26,10 +31,36 @@ const CODE_BY_PRISMA_ERROR: Record<string, ErrorCode> = {
   P2025: 'NOT_FOUND', // record to update or delete is missing
 };
 
+/** Names the columns of a broken unique constraint, so forms can mark them. */
+function duplicateFields(
+  error: Prisma.PrismaClientKnownRequestError,
+): FieldErrors | undefined {
+  if (error.code !== 'P2002') return undefined;
+  const meta = error.meta as
+    | {
+        driverAdapterError?: {
+          cause?: { constraint?: { fields?: unknown } };
+        };
+      }
+    | undefined;
+  const columns = meta?.driverAdapterError?.cause?.constraint?.fields;
+  if (!Array.isArray(columns) || columns.length === 0) return undefined;
+  return Object.fromEntries(
+    columns.map((column) => [
+      String(column)
+        .replaceAll('"', '')
+        .replace(/_([a-z])/g, (_match, letter: string) => letter.toUpperCase()),
+      ['This is already in use.'],
+    ]),
+  );
+}
+
 /** Turns anything thrown into an AppException. Unknown errors become a 500. */
 export function toAppException(error: unknown): AppException {
   if (error instanceof AppException) return error;
   if (error instanceof Prisma.PrismaClientKnownRequestError) {
+    const fields = duplicateFields(error);
+    if (fields) return new AppException('CONFLICT', undefined, fields);
     return new AppException(
       CODE_BY_PRISMA_ERROR[error.code] ?? 'INTERNAL_ERROR',
     );

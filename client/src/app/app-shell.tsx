@@ -1,5 +1,4 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import logo from '@/assets/rfid-logo.svg';
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -25,6 +24,8 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar';
+import { useCan } from '@/features/auth/current-user';
+import { BrandLogo, BrandName } from '@/features/branding/brand';
 import { NAVIGATION } from './navigation';
 import { ThemeMenu } from './theme-menu';
 import { UserMenu } from './user-menu';
@@ -32,20 +33,24 @@ import { UserMenu } from './user-menu';
 function AppSidebar() {
   const { pathname } = useLocation();
   const { setOpenMobile } = useSidebar();
+  const can = useCan();
+  const groups = NAVIGATION.map((group) => ({
+    ...group,
+    items: group.items.filter(({ permission }) => !permission || can(permission)),
+  })).filter((group) => group.items.length > 0);
+
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="h-14 justify-center">
         <div className="flex items-center gap-2 overflow-hidden">
           <span className="grid size-8 shrink-0 place-items-center rounded-md bg-white">
-            <img src={logo} alt="" className="size-7" />
+            <BrandLogo className="size-7" />
           </span>
-          <span className="text-sm font-semibold whitespace-nowrap group-data-[collapsible=icon]:hidden">
-            RFID System
-          </span>
+          <BrandName className="line-clamp-2 text-sm leading-tight font-semibold group-data-[collapsible=icon]:hidden" />
         </div>
       </SidebarHeader>
       <SidebarContent>
-        {NAVIGATION.map((group) => (
+        {groups.map((group) => (
           <SidebarGroup key={group.title}>
             <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
             <SidebarGroupContent>

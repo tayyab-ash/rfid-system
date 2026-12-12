@@ -1,4 +1,7 @@
 /* eslint-disable no-restricted-syntax -- test environment bootstrap */
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
 const testEnv: Record<string, string> = {
   NODE_ENV: 'test',
   LOG_LEVEL: 'silent',
@@ -9,6 +12,8 @@ const testEnv: Record<string, string> = {
   JWT_REFRESH_SECRET: 'r'.repeat(32),
   JWT_OTP_SECRET: 'o'.repeat(32),
   TOKEN_HASH_SECRET: 'h'.repeat(32),
+  STORAGE_DIR: join(tmpdir(), 'rfid-test-storage'),
+  APP_URL: 'http://localhost:5175',
   CORS_ORIGINS: 'http://localhost:5175',
   COOKIE_SAMESITE: 'lax',
   TRUST_PROXY: 'false',

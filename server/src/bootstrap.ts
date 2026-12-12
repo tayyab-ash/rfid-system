@@ -14,7 +14,13 @@ import { ACCESS_COOKIE } from './modules/auth/auth-cookies';
 /** Shared by the server and the integration tests, so both behave the same. */
 export function configureApp(app: NestExpressApplication): void {
   app.set('trust proxy', ENV.TRUST_PROXY ? 1 : false);
-  app.use(helmet({ hsts: !IS_LOCAL }));
+  app.use(
+    helmet({
+      hsts: !IS_LOCAL,
+      // The client may run on another port or subdomain and shows our images
+      crossOriginResourcePolicy: { policy: 'same-site' },
+    }),
+  );
   app.use(requestContextMiddleware);
   app.use(cookieParser());
   app.enableCors({ origin: ENV.CORS_ORIGINS, credentials: true });

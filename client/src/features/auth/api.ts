@@ -55,3 +55,9 @@ export function useSignOut() {
     },
   });
 }
+
+export const useForgotPassword = () =>
+  useMutation({
+    mutationFn: (body: components['schemas']['ForgotPasswordDto']) => api.post('/auth/forgot-password', body),
+    meta: { handlesError: true },
+  });

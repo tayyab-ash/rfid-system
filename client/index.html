@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>RFID Dashboard</title>
+    <title>RFID System</title>
     <script>
       // Apply theme immediately to prevent white flash on page load
       (function () {
@@ -19,6 +19,16 @@
           root.classList.add(systemTheme);
         } else {
           root.classList.add(theme);
+        }
+
+        // Last known branding, so a reload does not flash the default color.
+        // BrandEffects keeps it up to date.
+        try {
+          const branding = JSON.parse(localStorage.getItem('branding'));
+          root.style.setProperty('--brand', branding.color);
+          document.title = branding.name;
+        } catch {
+          // First visit: the defaults apply
         }
       })();
     </script>

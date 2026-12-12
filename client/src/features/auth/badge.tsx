@@ -1,6 +1,7 @@
-import logo from '@/assets/rfid-logo.svg';
+import { cn } from '@/lib/utils';
+import { BrandLogo, BrandName } from '@/features/branding/brand';
 
-/** The signed-out layout: an ID badge hanging from its lanyard. */
+/** The signed-out layout: an ID badge on its lanyard. It turns over to show its back. */
 export function Badge({ children, side }: { children: React.ReactNode; side: 'front' | 'back' }) {
   return (
     <main className="bg-muted dark:bg-background flex min-h-svh flex-col items-center px-4">
@@ -14,12 +15,15 @@ export function Badge({ children, side }: { children: React.ReactNode; side: 'fr
 
       <div
         key={side}
-        className="bg-card motion-safe:animate-badge-turn w-full max-w-92 rounded-2xl border px-7 pt-3 pb-8 shadow-xl shadow-slate-900/10"
+        className={cn(
+          'bg-card w-full max-w-92 rounded-2xl border px-7 pt-3 pb-8 shadow-xl shadow-slate-900/10',
+          side === 'back' && 'motion-safe:animate-badge-turn',
+        )}
       >
         <div aria-hidden className="bg-muted dark:bg-background mx-auto h-3 w-16 rounded-full border shadow-inner" />
-        <div className="mt-6 mb-7 flex items-center justify-center gap-1">
-          <img src={logo} alt="" className="size-9" />
-          <span className="text-base font-semibold">RFID System</span>
+        <div className="mt-6 mb-7 flex items-center justify-center gap-2">
+          <BrandLogo className="size-9 shrink-0" />
+          <BrandName className="text-base leading-tight font-semibold" />
         </div>
         {children}
       </div>
