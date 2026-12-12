@@ -1,4 +1,5 @@
 import type { PrismaClient } from '../../generated/prisma/client';
+import { ALL_PERMISSIONS, EVERYONE } from '../../src/common/permissions';
 import type { Permission } from '../../src/common/permissions';
 
 type SeedRole = {
@@ -6,7 +7,17 @@ type SeedRole = {
   description: string;
   isSuper?: boolean;
   permissions: Permission[];
+  /** Permissions for one person type only, by the type's key. */
+  permissionsFor?: Partial<Record<'students' | 'employees', Permission[]>>;
 };
+
+const READ_EVERYTHING: Permission[] = ['person.read', 'user.read', 'role.read'];
+const MANAGE_PEOPLE: Permission[] = [
+  'person.read',
+  'person.manage',
+  'person.block',
+  'person.import',
+];
 
 /**
  * Starting points that match how a campus card office divides its work. They
@@ -24,37 +35,41 @@ export const SEED_ROLES: SeedRole[] = [
     name: 'Admin',
     description: 'Runs the system day to day.',
     permissions: [
-      'user.read',
-      'user.manage',
-      'role.read',
+      ...READ_EVERYTHING,
+      ...MANAGE_PEOPLE,
+      'person.delete',
+      'person_type.manage',
       'lookup.manage',
       'settings.manage',
+      'user.manage',
     ],
   },
   {
     name: 'Auditor',
     description: 'Can look at everything and change nothing.',
-    permissions: ['user.read', 'role.read'],
+    permissions: READ_EVERYTHING,
   },
   {
     name: 'Student Affairs',
     description: 'Student records, card requests and delivery.',
     permissions: [],
+    permissionsFor: { students: MANAGE_PEOPLE },
   },
   {
     name: 'HR',
     description: 'Employee records, card requests and delivery.',
     permissions: [],
+    permissionsFor: { employees: [...MANAGE_PEOPLE, 'person.delete'] },
   },
   {
     name: 'Procurement',
     description: 'Prints cards.',
-    permissions: [],
+    permissions: ['person.read'],
   },
   {
     name: 'RFID Team',
     description: 'Assigns RFID numbers to printed cards.',
-    permissions: [],
+    permissions: ['person.read'],
   },
   {
     name: 'Finance',
@@ -68,17 +83,55 @@ export const SEED_ROLES: SeedRole[] = [
   },
 ];
 
-/** Runs only on a new install, so it never undoes changes made in the app. */
+/** Permissions seeded before this list was kept, so not to be given again. */
+const FIRST_PERMISSIONS: Permission[] = [
+  'user.read',
+  'user.manage',
+  'role.read',
+  'role.manage',
+  'lookup.manage',
+  'settings.manage',
+];
+const SEEDED_KEY = 'seeded-permissions';
+
+/**
+ * Creates the starting roles on a new install. On an existing one it only
+ * gives these roles the permissions that are new in this version, so changes
+ * made in the app are never undone.
+ */
 export async function seedRoles(prisma: PrismaClient): Promise<void> {
-  if ((await prisma.role.count()) > 0) return;
-  for (const { permissions, ...role } of SEED_ROLES) {
-    await prisma.role.create({
-      data: {
-        ...role,
-        permissions: {
-          create: permissions.map((permission) => ({ permission })),
-        },
-      },
+  const isNew = (await prisma.role.count()) === 0;
+  const seeded = await prisma.setting.findUnique({
+    where: { key: SEEDED_KEY },
+  });
+  const known = new Set(
+    isNew ? [] : ((seeded?.value as string[] | undefined) ?? FIRST_PERMISSIONS),
+  );
+  const types = await prisma.personType.findMany();
+
+  for (const { permissions, permissionsFor = {}, ...role } of SEED_ROLES) {
+    const row = isNew
+      ? await prisma.role.create({ data: role })
+      : await prisma.role.findUnique({ where: { name: role.name } });
+    if (!row || row.isSuper) continue;
+    const grants = [
+      ...permissions.map((permission) => ({ permission, scope: EVERYONE })),
+      ...types.flatMap(({ id, key }) =>
+        (permissionsFor[key as keyof typeof permissionsFor] ?? []).map(
+          (permission) => ({ permission, scope: id }),
+        ),
+      ),
+    ];
+    await prisma.rolePermission.createMany({
+      data: grants
+        .filter(({ permission }) => !known.has(permission))
+        .map((grant) => ({ ...grant, roleId: row.id })),
+      skipDuplicates: true,
     });
   }
+  await prisma.setting.upsert({
+    where: { key: SEEDED_KEY },
+    create: { key: SEEDED_KEY, value: ALL_PERMISSIONS },
+    update: { value: ALL_PERMISSIONS },
+  });
 }

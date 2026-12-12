@@ -187,7 +187,7 @@ export class AuthService {
         lastLoginAt: true,
       },
     });
-    const permissions = actor.isSuper ? ALL_PERMISSIONS : actor.permissions;
+    const permissions = actor.isSuper ? ALL_PERMISSIONS : actor.grants;
     return { ...user, permissions: [...permissions] };
   }
 

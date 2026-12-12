@@ -12,10 +12,29 @@ export function useCurrentUser(): Me {
 }
 
 /** Every permission the API knows, taken from its generated types. */
-export type Permission = components['schemas']['SaveRoleDto']['permissions'][number];
+export type Permission = components['schemas']['PermissionDto']['key'];
 
-/** For hiding what a user cannot use. The API enforces it either way. */
-export function useCan(): (permission: Permission) => boolean {
+/**
+ * A permission as given to a role: "person.read" for everyone, or
+ * "person.read:<person type id>" for one person type.
+ */
+export type Grant = string;
+
+/** Whether the signed-in user has exactly this grant, or a wider one. */
+export function useHolds(): (grant: Grant) => boolean {
   const { permissions } = useCurrentUser();
-  return (permission) => permissions.includes(permission);
+  return (grant) => permissions.includes(grant) || permissions.includes(grant.split(':')[0]);
+}
+
+/**
+ * For hiding what a user cannot use. The API enforces it either way. Without a
+ * person type, it answers whether they may do this for at least one type.
+ */
+export function useCan(): (permission: Permission, personTypeId?: string) => boolean {
+  const holds = useHolds();
+  const { permissions } = useCurrentUser();
+  return (permission, personTypeId) =>
+    personTypeId
+      ? holds(`${permission}:${personTypeId}`)
+      : holds(permission) || permissions.some((grant) => grant.startsWith(`${permission}:`));
 }

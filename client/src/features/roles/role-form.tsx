@@ -6,29 +6,30 @@ import { CheckRow } from '@/components/shared/check-row';
 import { EditPanel } from '@/components/shared/edit-panel';
 import { TextField } from '@/components/shared/text-field';
 import { toggleValue } from '@/components/shared/toggle-value';
+import { Checkbox } from '@/components/ui/checkbox';
 import { FieldLegend, FieldSet } from '@/components/ui/field';
-import { useCan, type Permission } from '@/features/auth/current-user';
+import { useHolds, type Grant } from '@/features/auth/current-user';
 import { useFormMutation } from '@/lib/api/use-form-mutation';
 import { saveRole, useRefreshRoles, type Role, type RoleList } from './api';
 
 const schema = z.object({
   name: z.string().trim().min(1, 'Enter a name').max(60, 'Use at most 60 characters'),
   description: z.string().trim().max(300, 'Use at most 300 characters'),
-  permissions: z.array(z.custom<Permission>()),
+  permissions: z.array(z.string()),
 });
 type Values = z.infer<typeof schema>;
 
-type RoleFormProps = { role: Role | null; groups: RoleList['groups']; onClose: () => void };
+type RoleFormProps = { role: Role | null; list: RoleList; onClose: () => void };
 
-export function RoleForm({ role, groups, onClose }: RoleFormProps) {
-  const can = useCan();
+export function RoleForm({ role, list, onClose }: RoleFormProps) {
+  const holds = useHolds();
   const refresh = useRefreshRoles();
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: {
       name: role?.name ?? '',
       description: role?.description ?? '',
-      permissions: (role?.permissions ?? []) as Permission[],
+      permissions: role?.permissions ?? [],
     },
   });
   const { errors } = form.formState;
@@ -67,27 +68,101 @@ export function RoleForm({ role, groups, onClose }: RoleFormProps) {
         name="permissions"
         render={({ field }) => (
           <>
-            {groups.map((group) => (
+            {list.groups.map((group) => (
               <FieldSet key={group.title} className="gap-1">
                 <FieldLegend variant="label">{group.title}</FieldLegend>
-                {group.permissions.map((permission) => {
-                  const key = permission.key as Permission;
-                  return (
+                {group.byPersonType ? (
+                  <TypePermissions
+                    permissions={group.permissions}
+                    personTypes={list.personTypes}
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                ) : (
+                  group.permissions.map(({ key, label }) => (
                     <CheckRow
                       key={key}
-                      label={permission.label}
-                      hint={can(key) ? undefined : 'You can only change permissions that you have yourself.'}
-                      disabled={!can(key)}
+                      label={label}
+                      hint={holds(key) ? undefined : 'You can only change permissions that you have yourself.'}
+                      disabled={!holds(key)}
                       checked={field.value.includes(key)}
                       onChange={(checked) => field.onChange(toggleValue(field.value, key, checked))}
                     />
-                  );
-                })}
+                  ))
+                )}
               </FieldSet>
             ))}
           </>
         )}
       />
     </EditPanel>
+  );
+}
+
+type TypePermissionsProps = {
+  permissions: RoleList['groups'][number]['permissions'];
+  personTypes: RoleList['personTypes'];
+  value: Grant[];
+  onChange: (value: Grant[]) => void;
+};
+
+/** A small grid: each permission can be given for everyone, or for some person types. */
+function TypePermissions({ permissions, personTypes, value, onChange }: TypePermissionsProps) {
+  const holds = useHolds();
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-xs">
+        <thead>
+          <tr className="text-muted-foreground">
+            <td />
+            {['Everyone', ...personTypes.map(({ pluralName }) => pluralName)].map((title) => (
+              <th key={title} scope="col" className="px-2 py-1 font-normal">
+                {title}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {permissions.map(({ key, label }) => {
+            const isForEveryone = value.includes(key);
+            // "Everyone" replaces the single choices, so the two never overlap
+            const setEveryone = (checked: boolean) =>
+              onChange(
+                toggleValue(checked ? value.filter((grant) => !grant.startsWith(`${key}:`)) : value, key, checked),
+              );
+            return (
+              <tr key={key}>
+                <th scope="row" className="py-1.5 pe-2 text-start font-normal">
+                  {label}
+                </th>
+                <td className="px-2">
+                  <Checkbox
+                    className="mx-auto"
+                    aria-label={`${label}: everyone`}
+                    checked={isForEveryone}
+                    disabled={!holds(key)}
+                    onCheckedChange={setEveryone}
+                  />
+                </td>
+                {personTypes.map(({ id, pluralName }) => {
+                  const grant = `${key}:${id}`;
+                  return (
+                    <td key={id} className="px-2">
+                      <Checkbox
+                        className="mx-auto"
+                        aria-label={`${label}: ${pluralName}`}
+                        checked={isForEveryone || value.includes(grant)}
+                        disabled={isForEveryone || !holds(grant)}
+                        onCheckedChange={(checked) => onChange(toggleValue(value, grant, checked))}
+                      />
+                    </td>
+                  );
+                })}
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }

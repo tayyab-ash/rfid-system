@@ -1,6 +1,7 @@
+import { ApiProperty } from '@nestjs/swagger';
 import {
+  ArrayMaxSize,
   ArrayUnique,
-  IsIn,
   IsNotEmpty,
   IsString,
   MaxLength,
@@ -21,9 +22,11 @@ export class SaveRoleDto {
   @MaxLength(300)
   description: string;
 
-  @IsIn(ALL_PERMISSIONS, { each: true })
+  /** "person.read" for everyone, "person.read:<person type id>" for one type. */
+  @IsString({ each: true })
   @ArrayUnique()
-  permissions: Permission[];
+  @ArrayMaxSize(1000)
+  permissions: string[];
 }
 
 export class RoleDto {
@@ -37,17 +40,27 @@ export class RoleDto {
 }
 
 export class PermissionDto {
-  key: string;
+  @ApiProperty({ enum: ALL_PERMISSIONS })
+  key: Permission;
   label: string;
 }
 
 export class PermissionGroupDto {
   title: string;
+  /** Whether these can be given for single person types. */
+  byPersonType: boolean;
   permissions: PermissionDto[];
+}
+
+export class PersonTypeRefDto {
+  id: string;
+  pluralName: string;
 }
 
 export class RoleListDto {
   roles: RoleDto[];
   /** Every permission that exists, for drawing the matrix. */
   groups: PermissionGroupDto[];
+  /** What `byPersonType` permissions can be limited to. */
+  personTypes: PersonTypeRefDto[];
 }

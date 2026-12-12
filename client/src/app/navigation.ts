@@ -7,10 +7,13 @@ import {
   Palette,
   ShieldCheck,
   UserRound,
+  UserRoundCog,
+  Contact,
   UsersRound,
   type LucideIcon,
 } from 'lucide-react';
-import type { Permission } from '@/features/auth/current-user';
+import { useCan, type Permission } from '@/features/auth/current-user';
+import { usePermittedTypes } from '@/features/person-types/api';
 
 export type NavItem = {
   title: string;
@@ -21,8 +24,7 @@ export type NavItem = {
 };
 export type NavGroup = { title: string; items: NavItem[] };
 
-/** The sidebar, and the source of breadcrumb names. */
-export const NAVIGATION: NavGroup[] = [
+const FIXED_GROUPS: NavGroup[] = [
   {
     title: 'Organization',
     items: [
@@ -37,6 +39,7 @@ export const NAVIGATION: NavGroup[] = [
     items: [
       { title: 'Users', path: '/users', icon: UsersRound, permission: 'user.read' },
       { title: 'Roles', path: '/roles', icon: ShieldCheck, permission: 'role.read' },
+      { title: 'Person types', path: '/person-types', icon: UserRoundCog, permission: 'person_type.manage' },
       { title: 'Branding', path: '/branding', icon: Palette, permission: 'settings.manage' },
     ],
   },
@@ -48,3 +51,23 @@ export const NAVIGATION: NavGroup[] = [
     ],
   },
 ];
+
+/** What this user can open: the sidebar, and the source of breadcrumb names. */
+export function useNavigation(): NavGroup[] {
+  const can = useCan();
+  const people: NavGroup = {
+    title: 'People',
+    items: usePermittedTypes('person.read').map(({ key, pluralName }) => ({
+      title: pluralName,
+      path: `/people/${key}`,
+      icon: Contact,
+    })),
+  };
+  return [people, ...FIXED_GROUPS]
+    .map((group) => ({ ...group, items: group.items.filter(({ permission }) => !permission || can(permission)) }))
+    .filter((group) => group.items.length > 0);
+}
+
+/** Whether the address is this page or one below it. */
+export const isWithin = (pathname: string, path: string): boolean =>
+  pathname === path || pathname.startsWith(`${path}/`);

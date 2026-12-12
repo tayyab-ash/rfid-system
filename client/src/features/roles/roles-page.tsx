@@ -37,11 +37,7 @@ export function RolesPage() {
       {roles.data && <RoleMatrix list={roles.data} onEdit={setEditing} onDelete={setDeleting} />}
 
       {editing && roles.data && (
-        <RoleForm
-          role={editing === 'new' ? null : editing}
-          groups={roles.data.groups}
-          onClose={() => setEditing(null)}
-        />
+        <RoleForm role={editing === 'new' ? null : editing} list={roles.data} onClose={() => setEditing(null)} />
       )}
       <ConfirmDialog
         open={!!deleting}
@@ -79,7 +75,7 @@ function RoleMatrix({ list, onEdit, onDelete }: RoleMatrixProps) {
                 {group.title}
               </TableHead>
             ))}
-            {canManage && <TableHead rowSpan={2} aria-label="Actions" />}
+            {canManage && <TableHead rowSpan={2} aria-label="Actions" className="bg-card sticky inset-e-0" />}
           </TableRow>
           <TableRow className="hover:bg-transparent">
             {list.groups.map((group) => (
@@ -113,19 +109,13 @@ function RoleMatrix({ list, onEdit, onDelete }: RoleMatrixProps) {
                 <Fragment key={group.title}>
                   {group.permissions.map((permission, index) => (
                     <TableCell key={permission.key} className={`px-3 ${index === 0 ? 'border-s' : ''}`}>
-                      {role.permissions.includes(permission.key) ? (
-                        <Check aria-label="Allowed" className="text-success size-4" />
-                      ) : (
-                        <span className="text-muted-foreground/60" aria-label="Not allowed">
-                          –
-                        </span>
-                      )}
+                      <PermissionCell role={role} permission={permission.key} personTypes={list.personTypes} />
                     </TableCell>
                   ))}
                 </Fragment>
               ))}
               {canManage && (
-                <TableCell className="pe-3">
+                <TableCell className="bg-card group-hover:bg-muted sticky inset-e-0 pe-3">
                   {!role.isSuper && (
                     <RowMenu label={`Actions for ${role.name}`}>
                       <DropdownMenuItem onClick={() => onEdit(role)}>Edit</DropdownMenuItem>
@@ -145,5 +135,26 @@ function RoleMatrix({ list, onEdit, onDelete }: RoleMatrixProps) {
         </TableBody>
       </Table>
     </section>
+  );
+}
+
+type PermissionCellProps = { role: Role; permission: string; personTypes: RoleList['personTypes'] };
+
+function PermissionCell({ role, permission, personTypes }: PermissionCellProps) {
+  if (role.permissions.includes(permission)) {
+    return <Check aria-label="Allowed" className="text-success size-4" />;
+  }
+  const limitedTo = personTypes.filter(({ id }) => role.permissions.includes(`${permission}:${id}`));
+  if (limitedTo.length > 0) {
+    return (
+      <span className="text-success font-medium whitespace-normal">
+        {limitedTo.map(({ pluralName }) => pluralName).join(', ')}
+      </span>
+    );
+  }
+  return (
+    <span className="text-muted-foreground/60" aria-label="Not allowed">
+      –
+    </span>
   );
 }

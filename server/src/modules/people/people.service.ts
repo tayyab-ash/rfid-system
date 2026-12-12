@@ -1,0 +1,411 @@
+import { Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import type { Prisma } from '../../../generated/prisma/client';
+import { AuditService } from '../../common/audit/audit.service';
+import { assertCan, permittedTypes } from '../../common/auth-user';
+import type { AuthUser } from '../../common/auth-user';
+import { fromDbDate, toDbDate, today } from '../../common/dates';
+import { AppException } from '../../common/errors/app.exception';
+import { matchesText, toSkipTake } from '../../common/pagination';
+import type { Permission } from '../../common/permissions';
+import { toSafeWebp } from '../../common/storage/images';
+import { StorageService } from '../../common/storage/storage.service';
+import { PrismaService } from '../../prisma/prisma.service';
+import type {
+  BlockedCountDto,
+  CreatePersonDto,
+  PersonDto,
+  PersonEventDto,
+  PersonPageDto,
+  PersonQueryDto,
+  PersonState,
+  SetBlockedDto,
+  UpdatePersonDto,
+} from './dto/person.dto';
+import type { PersonTypeSettings } from './person-fields';
+import { PersonTypesService } from './person-types.service';
+import { checkPerson, PersonValues } from './person-rules';
+
+const PHOTO_MAX_SIZE = 800;
+const HISTORY_LENGTH = 50;
+
+const INCLUDE = {
+  department: { select: { name: true } },
+  program: { select: { name: true } },
+  session: { select: { name: true } },
+} satisfies Prisma.PersonInclude;
+
+type PersonRow = Prisma.PersonGetPayload<{ include: typeof INCLUDE }>;
+
+/** The last valid day still counts as valid. */
+const stateOf = (row: PersonRow): PersonState => {
+  if (row.status === 'BLOCKED') return 'blocked';
+  const validTill = fromDbDate(row.validTill);
+  return validTill && validTill < today() ? 'expired' : 'active';
+};
+
+const toDto = (row: PersonRow): PersonDto => ({
+  id: row.id,
+  typeId: row.typeId,
+  identifier: row.identifier,
+  fullName: row.fullName,
+  nationalId: row.nationalId,
+  guardianName: row.guardianName,
+  designation: row.designation,
+  departmentId: row.departmentId,
+  departmentName: row.department?.name ?? null,
+  programId: row.programId,
+  programName: row.program?.name ?? null,
+  sessionId: row.sessionId,
+  sessionName: row.session?.name ?? null,
+  dateOfBirth: fromDbDate(row.dateOfBirth),
+  email: row.email,
+  phone: row.phone,
+  address: row.address,
+  issueDate: fromDbDate(row.issueDate),
+  validTill: fromDbDate(row.validTill),
+  notes: row.notes,
+  photoVersion: row.photoVersion,
+  state: stateOf(row),
+  blockReason: row.blockReason,
+  customFields: row.customFields as PersonDto['customFields'],
+  createdAt: row.createdAt,
+  updatedAt: row.updatedAt,
+});
+
+/** Turns checked values into columns. Fields that are left out stay as is. */
+export function toColumns(
+  values: PersonValues,
+): Omit<Prisma.PersonUncheckedCreateInput, 'typeId'> {
+  const { dateOfBirth, issueDate, validTill, ...rest } = values;
+  const toDate = (iso: string | null | undefined): Date | null | undefined =>
+    iso ? toDbDate(iso) : (iso as null | undefined);
+  return {
+    ...rest,
+    dateOfBirth: toDate(dateOfBirth),
+    issueDate: toDate(issueDate),
+    validTill: toDate(validTill),
+  };
+}
+
+export const photoKey = (personId: string, version: string): string =>
+  `people/${personId}/${version}.webp`;
+
+/** Only what an edit changed, for a readable audit trail. */
+function diff(
+  before: PersonDto,
+  after: PersonDto,
+): { before: object; after: object } {
+  const ignored = new Set(['updatedAt', 'state']);
+  const changed = (Object.keys(after) as (keyof PersonDto)[]).filter(
+    (key) =>
+      !ignored.has(key) &&
+      JSON.stringify(before[key]) !== JSON.stringify(after[key]),
+  );
+  const pick = (person: PersonDto): object =>
+    Object.fromEntries(changed.map((key) => [key, person[key]]));
+  return { before: pick(before), after: pick(after) };
+}
+
+@Injectable()
+export class PeopleService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly types: PersonTypesService,
+    private readonly storage: StorageService,
+    private readonly audit: AuditService,
+  ) {}
+
+  async list(actor: AuthUser, query: PersonQueryDto): Promise<PersonPageDto> {
+    const permitted = permittedTypes(actor, 'person.read');
+    const where: Prisma.PersonWhereInput = {
+      typeId: query.typeId,
+      departmentId: query.departmentId,
+      programId: query.programId,
+      sessionId: query.sessionId,
+      AND: [
+        permitted === 'all' ? {} : { typeId: { in: permitted } },
+        stateFilter(query.state),
+        // Each word must match somewhere, so "khan cs-01" narrows down
+        ...(query.q ?? '')
+          .split(/\s+/)
+          .map((word) =>
+            matchesText(word, [
+              'fullName',
+              'identifier',
+              'nationalId',
+              'phone',
+              'email',
+            ]),
+          ),
+      ],
+    };
+    const direction =
+      query.sort === 'validTill'
+        ? ({ sort: query.order, nulls: 'last' } as const)
+        : query.order;
+    const [rows, total] = await Promise.all([
+      this.prisma.person.findMany({
+        where,
+        include: INCLUDE,
+        orderBy: [{ [query.sort]: direction }, { id: 'asc' }],
+        ...toSkipTake(query),
+      }),
+      this.prisma.person.count({ where }),
+    ]);
+    return { items: rows.map(toDto), total };
+  }
+
+  async get(actor: AuthUser, id: string): Promise<PersonDto> {
+    return toDto(await this.find(this.prisma, actor, id, 'person.read'));
+  }
+
+  async create(
+    actor: AuthUser,
+    { typeId, ...dto }: CreatePersonDto,
+  ): Promise<PersonDto> {
+    assertCan(actor, 'person.manage', typeId);
+    const values = check(await this.types.get(typeId), dto);
+    return this.prisma.$transaction(async (tx) => {
+      const row = await tx.person.create({
+        data: { ...toColumns(values), typeId },
+        include: INCLUDE,
+      });
+      await this.audit.record(
+        {
+          action: 'person.created',
+          entityType: 'person',
+          entityId: row.id,
+          after: toDto(row),
+        },
+        tx,
+      );
+      return toDto(row);
+    });
+  }
+
+  async update(
+    actor: AuthUser,
+    id: string,
+    dto: UpdatePersonDto,
+  ): Promise<PersonDto> {
+    return this.prisma.$transaction(async (tx) => {
+      const before = await this.find(tx, actor, id, 'person.manage');
+      const type = await this.types.get(before.typeId, tx);
+      const values = check(type, dto);
+      const currentKeys = type.customFields.map(({ key }) => key);
+      const row = await tx.person.update({
+        where: { id },
+        data: {
+          ...toColumns(values),
+          // Values of custom fields that were removed from the type are kept
+          customFields: {
+            ...omit(before.customFields as Record<string, string>, currentKeys),
+            ...values.customFields,
+          },
+        },
+        include: INCLUDE,
+      });
+      await this.audit.record(
+        {
+          action: 'person.updated',
+          entityType: 'person',
+          entityId: id,
+          ...diff(toDto(before), toDto(row)),
+        },
+        tx,
+      );
+      return toDto(row);
+    });
+  }
+
+  async remove(actor: AuthUser, id: string): Promise<void> {
+    const person = await this.prisma.$transaction(async (tx) => {
+      const person = await this.find(tx, actor, id, 'person.delete');
+      await tx.person.delete({ where: { id } });
+      await this.audit.record(
+        {
+          action: 'person.deleted',
+          entityType: 'person',
+          entityId: id,
+          before: toDto(person),
+        },
+        tx,
+      );
+      return person;
+    });
+    await this.removePhotoFile(person);
+  }
+
+  /** Changes all of them or, when one is not allowed, none. */
+  async setBlocked(
+    actor: AuthUser,
+    { ids, blocked, reason }: SetBlockedDto,
+  ): Promise<BlockedCountDto> {
+    return this.prisma.$transaction(async (tx) => {
+      const people = await tx.person.findMany({
+        where: { id: { in: ids } },
+        select: { id: true, typeId: true, status: true },
+      });
+      if (people.length !== ids.length) throw new AppException('NOT_FOUND');
+      for (const typeId of new Set(people.map((person) => person.typeId))) {
+        assertCan(actor, 'person.block', typeId);
+      }
+      const status = blocked ? 'BLOCKED' : 'ACTIVE';
+      const changing = people.filter((person) => person.status !== status);
+      await tx.person.updateMany({
+        where: { id: { in: changing.map(({ id }) => id) } },
+        data: { status, blockReason: blocked ? (reason ?? null) : null },
+      });
+      for (const { id } of changing) {
+        await this.audit.record(
+          {
+            action: blocked ? 'person.blocked' : 'person.unblocked',
+            entityType: 'person',
+            entityId: id,
+            after: blocked ? { blockReason: reason ?? null } : undefined,
+          },
+          tx,
+        );
+      }
+      return { changed: changing.length };
+    });
+  }
+
+  async setPhoto(
+    actor: AuthUser,
+    id: string,
+    image: Buffer,
+  ): Promise<PersonDto> {
+    // Checked before spending time on the image
+    await this.find(this.prisma, actor, id, 'person.manage');
+    const version = randomUUID();
+    await this.storage.write(
+      photoKey(id, version),
+      await toSafeWebp(image, PHOTO_MAX_SIZE),
+    );
+    return this.changePhoto(actor, id, version);
+  }
+
+  removePhoto(actor: AuthUser, id: string): Promise<PersonDto> {
+    return this.changePhoto(actor, id, null);
+  }
+
+  async readPhoto(actor: AuthUser, id: string): Promise<Buffer> {
+    const { photoVersion } = await this.find(
+      this.prisma,
+      actor,
+      id,
+      'person.read',
+    );
+    const photo =
+      photoVersion && (await this.storage.read(photoKey(id, photoVersion)));
+    if (!photo) throw new AppException('NOT_FOUND');
+    return photo;
+  }
+
+  async history(actor: AuthUser, id: string): Promise<PersonEventDto[]> {
+    await this.find(this.prisma, actor, id, 'person.read');
+    const entries = await this.prisma.auditLog.findMany({
+      where: { entityType: 'person', entityId: id },
+      include: { actor: { select: { firstName: true, lastName: true } } },
+      orderBy: { id: 'desc' },
+      take: HISTORY_LENGTH,
+    });
+    return entries.map((entry) => ({
+      id: String(entry.id),
+      action: entry.action,
+      actorName:
+        entry.actor && `${entry.actor.firstName} ${entry.actor.lastName}`,
+      changedFields:
+        entry.action === 'person.updated'
+          ? Object.keys((entry.after ?? {}) as object)
+          : [],
+      createdAt: entry.createdAt,
+    }));
+  }
+
+  private async find(
+    db: Prisma.TransactionClient,
+    actor: AuthUser,
+    id: string,
+    permission: Permission,
+  ): Promise<PersonRow> {
+    const row = await db.person.findUnique({ where: { id }, include: INCLUDE });
+    if (!row) throw new AppException('NOT_FOUND');
+    assertCan(actor, permission, row.typeId);
+    return row;
+  }
+
+  private async changePhoto(
+    actor: AuthUser,
+    id: string,
+    photoVersion: string | null,
+  ): Promise<PersonDto> {
+    const { before, after } = await this.prisma.$transaction(async (tx) => {
+      const before = await this.find(tx, actor, id, 'person.manage');
+      const after = await tx.person.update({
+        where: { id },
+        data: { photoVersion },
+        include: INCLUDE,
+      });
+      await this.audit.record(
+        {
+          action: photoVersion ? 'person.photo_added' : 'person.photo_removed',
+          entityType: 'person',
+          entityId: id,
+        },
+        tx,
+      );
+      return { before, after };
+    });
+    await this.removePhotoFile(before);
+    return toDto(after);
+  }
+
+  private async removePhotoFile({
+    id,
+    photoVersion,
+  }: PersonRow): Promise<void> {
+    if (photoVersion) await this.storage.remove(photoKey(id, photoVersion));
+  }
+}
+
+function stateFilter(state?: PersonState): Prisma.PersonWhereInput {
+  const startOfToday = toDbDate(today());
+  switch (state) {
+    case 'blocked':
+      return { status: 'BLOCKED' };
+    case 'expired':
+      return { status: 'ACTIVE', validTill: { lt: startOfToday } };
+    case 'active':
+      return {
+        status: 'ACTIVE',
+        OR: [{ validTill: null }, { validTill: { gte: startOfToday } }],
+      };
+    default:
+      return {};
+  }
+}
+
+const omit = (
+  values: Record<string, string>,
+  keys: string[],
+): Record<string, string> =>
+  Object.fromEntries(
+    Object.entries(values).filter(([key]) => !keys.includes(key)),
+  );
+
+/** Throws with the problems by field when the details are not acceptable. */
+function check(type: PersonTypeSettings, dto: UpdatePersonDto): PersonValues {
+  const { values, problems } = checkPerson(type, dto);
+  const fields = Object.entries(problems);
+  if (fields.length > 0) {
+    throw new AppException(
+      'VALIDATION_FAILED',
+      undefined,
+      Object.fromEntries(fields.map(([field, text]) => [field, [text]])),
+    );
+  }
+  return values;
+}

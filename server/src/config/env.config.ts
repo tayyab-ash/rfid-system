@@ -22,6 +22,15 @@ config({
 const secret = z.string().min(32, 'must be at least 32 characters');
 const flag = z.enum(['true', 'false']).transform((value) => value === 'true');
 
+function isTimeZone(timeZone: string): boolean {
+  try {
+    new Intl.DateTimeFormat('en', { timeZone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 const envSchema = z
   .object({
     NODE_ENV: z.enum(NodeEnv).default(NodeEnv.DEVELOPMENT),
@@ -31,6 +40,12 @@ const envSchema = z
       .default('info'),
     /** Set to true only behind a reverse proxy, so client IPs are read from it. */
     TRUST_PROXY: flag.default(false),
+
+    /** Where "today" starts and ends, for expiry dates. Default: this computer's. */
+    TIMEZONE: z
+      .string()
+      .default(Intl.DateTimeFormat().resolvedOptions().timeZone)
+      .refine(isTimeZone, 'is not a known time zone, such as Asia/Karachi'),
 
     DATABASE_URL: z.url(),
 

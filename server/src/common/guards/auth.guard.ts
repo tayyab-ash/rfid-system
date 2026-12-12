@@ -11,6 +11,7 @@ import {
   hasPermission,
 } from '../auth-user';
 import { AppException } from '../errors/app.exception';
+import { EVERYONE } from '../permissions';
 import { getRequestContext } from '../request-context';
 
 /**
@@ -52,14 +53,17 @@ export class AuthGuard implements CanActivate {
     const payload = await this.tokens.verify('access', token);
     if (!payload) return null;
     const [row] = await this.prisma.$queryRaw<
-      { isSuper: boolean; permissions: string[] }[]
+      { isSuper: boolean; grants: string[] }[]
     >`
       SELECT
         coalesce(bool_or(r.is_super), false) AS "isSuper",
         coalesce(
-          array_agg(DISTINCT rp.permission) FILTER (WHERE rp.permission IS NOT NULL),
+          array_agg(DISTINCT CASE rp.scope
+            WHEN ${EVERYONE} THEN rp.permission
+            ELSE rp.permission || ':' || rp.scope
+          END) FILTER (WHERE rp.permission IS NOT NULL),
           '{}'
-        ) AS "permissions"
+        ) AS "grants"
       FROM auth_sessions s
       JOIN users u ON u.id = s.user_id
       LEFT JOIN user_roles ur ON ur.user_id = u.id
@@ -76,7 +80,7 @@ export class AuthGuard implements CanActivate {
           id: payload.userId,
           sessionId: payload.sessionId,
           isSuper: row.isSuper,
-          permissions: new Set(row.permissions),
+          grants: new Set(row.grants),
         }
       : null;
   }

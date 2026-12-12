@@ -3,6 +3,7 @@ import { cn } from '@/lib/utils';
 const TONES = {
   success: 'text-success before:bg-success',
   warning: 'text-warning before:bg-warning',
+  danger: 'text-destructive before:bg-destructive',
   neutral: 'text-muted-foreground before:bg-muted-foreground',
 };
 

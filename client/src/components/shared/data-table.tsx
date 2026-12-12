@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { columnVisibilityFeature, tableFeatures, useTable, type ColumnDef, type RowData } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight, ChevronsUpDown, SlidersHorizontal } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -59,6 +60,12 @@ type DataTableProps<T extends RowData> = {
   onParamsChange: (changes: Partial<TableParams>) => void;
   empty: { title: string; description?: string };
   toolbar?: React.ReactNode;
+  /** Adds checkboxes. `actions` replace the toolbar while rows are selected. */
+  selection?: {
+    ids: ReadonlySet<string>;
+    onChange: (ids: ReadonlySet<string>) => void;
+    actions: React.ReactNode;
+  };
 };
 
 const NO_ROWS: never[] = [];
@@ -88,7 +95,19 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
     savePreferences({ ...preferences, hidden: visible ? others : [...others, id] });
   };
 
-  const columnCount = table.getVisibleLeafColumns().length;
+  const { selection } = props;
+  const pageIds = data?.items.map(props.getRowId) ?? [];
+  const selectedOnPage = pageIds.filter((id) => selection?.ids.has(id)).length;
+  const select = (ids: string[], selected: boolean) => {
+    const next = new Set(selection?.ids);
+    for (const id of ids) {
+      if (selected) next.add(id);
+      else next.delete(id);
+    }
+    selection?.onChange(next);
+  };
+
+  const columnCount = table.getVisibleLeafColumns().length + (selection ? 1 : 0);
   const pageCount = Math.max(1, Math.ceil((data?.total ?? 0) / params.pageSize));
 
   if (props.error && !data) return <ErrorState error={props.error} onRetry={props.onRetry} />;
@@ -96,7 +115,19 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
   return (
     <section aria-label={props.label} className="bg-card rounded-lg border">
       <div className="flex items-center gap-2 border-b px-3 py-2">
-        <div className="flex flex-1 flex-wrap items-center gap-2">{props.toolbar}</div>
+        <div className="flex flex-1 flex-wrap items-center gap-2">
+          {selection && selection.ids.size > 0 ? (
+            <>
+              <span className="font-medium tabular-nums">{selection.ids.size} selected</span>
+              {selection.actions}
+              <Button variant="ghost" size="sm" onClick={() => selection.onChange(new Set())}>
+                Clear
+              </Button>
+            </>
+          ) : (
+            props.toolbar
+          )}
+        </div>
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button variant="ghost" size="sm" />}>
             <SlidersHorizontal /> View
@@ -132,6 +163,16 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
         <TableHeader>
           {table.getHeaderGroups().map((group) => (
             <TableRow key={group.id} className="hover:bg-transparent">
+              {selection && (
+                <TableHead className="w-10 px-3">
+                  <Checkbox
+                    aria-label="Select all on this page"
+                    checked={pageIds.length > 0 && selectedOnPage === pageIds.length}
+                    indeterminate={selectedOnPage > 0 && selectedOnPage < pageIds.length}
+                    onCheckedChange={(checked) => select(pageIds, checked)}
+                  />
+                </TableHead>
+              )}
               {group.headers.map((header) => {
                 const isSorted = params.sort === header.column.id;
                 const SortIcon = !isSorted ? ChevronsUpDown : params.order === 'asc' ? ArrowUp : ArrowDown;
@@ -169,7 +210,16 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
             </TableRow>
           )}
           {table.getRowModel().rows.map((row) => (
-            <TableRow key={row.id}>
+            <TableRow key={row.id} data-state={selection?.ids.has(row.id) ? 'selected' : undefined}>
+              {selection && (
+                <TableCell className="px-3">
+                  <Checkbox
+                    aria-label="Select row"
+                    checked={selection.ids.has(row.id)}
+                    onCheckedChange={(checked) => select([row.id], checked)}
+                  />
+                </TableCell>
+              )}
               {row.getVisibleCells().map((cell) => (
                 <TableCell key={cell.id} className={cn('px-3 tabular-nums', preferences.compact ? 'py-1' : 'py-2.5')}>
                   <table.FlexRender cell={cell} />

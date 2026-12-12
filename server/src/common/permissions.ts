@@ -1,25 +1,43 @@
 /**
  * Everything a role can allow. To add one: list it here, put @Can() on the
  * routes it protects, and it appears in the roles screen by itself.
+ *
+ * Permissions in a `byPersonType` group can be given for everyone or only for
+ * chosen person types. Routes using them must also check the type of the
+ * person involved, with assertCan() or permittedTypes().
  */
 export const PERMISSION_GROUPS = [
   {
-    title: 'Users and roles',
+    title: 'People',
+    byPersonType: true,
     permissions: [
-      { key: 'user.read', label: 'View users' },
-      { key: 'user.manage', label: 'Invite, edit and disable users' },
-      { key: 'role.read', label: 'View roles' },
-      { key: 'role.manage', label: 'Create and edit roles' },
+      { key: 'person.read', label: 'View people' },
+      { key: 'person.manage', label: 'Add and edit people' },
+      { key: 'person.block', label: 'Block and unblock people' },
+      { key: 'person.delete', label: 'Delete people' },
+      { key: 'person.import', label: 'Import people from a file' },
     ],
   },
   {
     title: 'Organization',
+    byPersonType: false,
     permissions: [
+      { key: 'person_type.manage', label: 'Set up person types and fields' },
       {
         key: 'lookup.manage',
         label: 'Manage departments, programs, levels and sessions',
       },
       { key: 'settings.manage', label: 'Change branding' },
+    ],
+  },
+  {
+    title: 'Users and roles',
+    byPersonType: false,
+    permissions: [
+      { key: 'user.read', label: 'View users' },
+      { key: 'user.manage', label: 'Invite, edit and disable users' },
+      { key: 'role.read', label: 'View roles' },
+      { key: 'role.manage', label: 'Create and edit roles' },
     ],
   },
 ] as const;
@@ -30,3 +48,41 @@ export type Permission =
 export const ALL_PERMISSIONS: Permission[] = PERMISSION_GROUPS.flatMap(
   (group) => group.permissions.map(({ key }) => key),
 );
+
+const PERMISSIONS_BY_TYPE = new Set<string>(
+  PERMISSION_GROUPS.filter(({ byPersonType }) => byPersonType).flatMap(
+    (group) => group.permissions.map(({ key }) => key),
+  ),
+);
+
+/**
+ * A permission as given to a role: "person.read" for everyone, or
+ * "person.read:<person type id>" for one type.
+ */
+export type Grant = string;
+
+export const EVERYONE = '*';
+
+export function parseGrant(grant: Grant): {
+  permission: string;
+  scope: string;
+} {
+  const [permission, scope = EVERYONE] = grant.split(':');
+  return { permission, scope };
+}
+
+export const toGrant = (permission: string, scope: string): Grant =>
+  scope === EVERYONE ? permission : `${permission}:${scope}`;
+
+/** Whether the permission exists and may be limited the way this grant is. */
+export function isKnownGrant(
+  grant: Grant,
+  personTypeIds: ReadonlySet<string>,
+): boolean {
+  const { permission, scope } = parseGrant(grant);
+  if (toGrant(permission, scope) !== grant) return false;
+  if (scope === EVERYONE) {
+    return (ALL_PERMISSIONS as string[]).includes(permission);
+  }
+  return PERMISSIONS_BY_TYPE.has(permission) && personTypeIds.has(scope);
+}

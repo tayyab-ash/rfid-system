@@ -1,0 +1,30 @@
+import { fromDbDate, parseDate, toDbDate, today } from './dates';
+
+describe('dates', () => {
+  it.each([
+    ['2026-01-31', '2026-01-31'],
+    ['2026/1/5', '2026-01-05'],
+    ['31/01/2026', '2026-01-31'],
+    ['5-1-2026', '2026-01-05'],
+    ['31.01.2026', '2026-01-31'],
+    [new Date('2026-01-31T00:00:00Z'), '2026-01-31'],
+    ['31/02/2026', null],
+    ['01/31/2026', null],
+    ['2026-13-01', null],
+    ['1800-01-01', null],
+    ['tomorrow', null],
+    ['', null],
+  ])('reads %p as %p', (input, expected) => {
+    expect(parseDate(input)).toBe(expected);
+  });
+
+  it('survives the trip to the database and back', () => {
+    expect(fromDbDate(toDbDate('2026-12-31'))).toBe('2026-12-31');
+    expect(fromDbDate(null)).toBeNull();
+  });
+
+  it("uses the organization's day, not UTC's", () => {
+    // 20:30 in London is already 01:30 the next day in Karachi
+    expect(today(new Date('2026-06-30T20:30:00Z'))).toBe('2026-07-01');
+  });
+});

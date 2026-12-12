@@ -5,6 +5,7 @@ import { assertHoldsAll, holdsAll } from '../../common/auth-user';
 import type { AccessLevel, AuthUser } from '../../common/auth-user';
 import { AppException } from '../../common/errors/app.exception';
 import { matchesText, toSkipTake } from '../../common/pagination';
+import { toGrant } from '../../common/permissions';
 import { PrismaService } from '../../prisma/prisma.service';
 import { PasswordsService } from '../auth/passwords.service';
 import type {
@@ -18,7 +19,7 @@ import type {
 } from './dto/user.dto';
 
 const ROLE_INCLUDE = {
-  permissions: { select: { permission: true } },
+  permissions: { select: { permission: true, scope: true } },
 } satisfies Prisma.RoleInclude;
 const INCLUDE = {
   roles: { include: { role: { include: ROLE_INCLUDE } } },
@@ -41,8 +42,8 @@ const statusOf = (user: User): UserStatus => {
 /** The combined access of some roles, in the form assertHoldsAll expects. */
 const accessOf = (roles: RoleRow[]): AccessLevel => ({
   isSuper: roles.some((role) => role.isSuper),
-  permissions: roles.flatMap((role) =>
-    role.permissions.map(({ permission }) => permission),
+  grants: roles.flatMap((role) =>
+    role.permissions.map(({ permission, scope }) => toGrant(permission, scope)),
   ),
 });
 

@@ -1,15 +1,16 @@
-import { useRef } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm, useWatch } from 'react-hook-form';
 import { toast } from 'sonner';
 import * as z from 'zod';
+import { FileButton } from '@/components/shared/file-button';
 import { FormAlert } from '@/components/shared/form-alert';
 import { PageHeader } from '@/components/shared/page-header';
 import { ErrorState } from '@/components/shared/states';
 import { TextField } from '@/components/shared/text-field';
 import { Button } from '@/components/ui/button';
-import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
+import { Field, FieldDescription, FieldGroup, FieldTitle } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
+import { IMAGE_TYPES } from '@/lib/image-types';
 import { useFormMutation } from '@/lib/api/use-form-mutation';
 import { saveBranding, useApplyBranding, useBranding, useChangeLogo, type Branding } from './api';
 import { BrandLogo } from './brand';
@@ -88,7 +89,6 @@ function BrandingForm({ branding }: { branding: Branding }) {
 }
 
 function LogoField({ hasLogo }: { hasLogo: boolean }) {
-  const input = useRef<HTMLInputElement>(null);
   const change = useChangeLogo();
   return (
     <div className="flex flex-wrap items-center gap-4 p-4">
@@ -96,26 +96,18 @@ function LogoField({ hasLogo }: { hasLogo: boolean }) {
         <BrandLogo className="size-full" />
       </div>
       <Field className="w-auto flex-1">
-        <FieldLabel htmlFor="logo">Logo</FieldLabel>
+        <FieldTitle>Logo</FieldTitle>
         <FieldDescription>JPG, PNG or WebP, up to 2 MB. Square images fit best.</FieldDescription>
       </Field>
-      <input
-        ref={input}
-        id="logo"
-        type="file"
-        accept="image/jpeg,image/png,image/webp"
-        className="sr-only"
-        tabIndex={-1}
-        onChange={(event) => {
-          const file = event.target.files?.[0];
-          if (file) change.mutate(file);
-          event.target.value = '';
-        }}
-      />
       <div className="flex gap-2">
-        <Button variant="outline" disabled={change.isPending} onClick={() => input.current?.click()}>
+        <FileButton
+          variant="outline"
+          accept={IMAGE_TYPES}
+          disabled={change.isPending}
+          onFile={(file) => change.mutate(file)}
+        >
           {hasLogo ? 'Replace logo' : 'Upload logo'}
-        </Button>
+        </FileButton>
         {hasLogo && (
           <Button variant="ghost" disabled={change.isPending} onClick={() => change.mutate(null)}>
             Remove

@@ -6,30 +6,61 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { AppException } from './errors/app.exception';
-import type { Permission } from './permissions';
+import { Grant, parseGrant, Permission, toGrant } from './permissions';
 
 export type AuthUser = {
   id: string;
   sessionId: string;
-  /** Holds every permission, whatever `permissions` says. */
+  /** Holds every permission, whatever `grants` says. */
   isSuper: boolean;
-  permissions: ReadonlySet<string>;
+  grants: ReadonlySet<Grant>;
 };
 export type AuthenticatedRequest = Request & { user: AuthUser };
 
-export const hasPermission = (user: AuthUser, permission: string): boolean =>
-  user.isSuper || user.permissions.has(permission);
+const holds = (user: AuthUser, grant: Grant): boolean =>
+  user.isSuper ||
+  user.grants.has(grant) ||
+  // A permission for everyone includes each single person type
+  user.grants.has(parseGrant(grant).permission);
 
-export type AccessLevel = {
-  isSuper: boolean;
-  permissions: Iterable<string>;
-};
+/**
+ * The person types for which the user has this permission, or 'all'. Use it to
+ * filter lists.
+ */
+export function permittedTypes(
+  user: AuthUser,
+  permission: Permission,
+): 'all' | string[] {
+  if (holds(user, permission)) return 'all';
+  return [...user.grants]
+    .map(parseGrant)
+    .filter((grant) => grant.permission === permission)
+    .map((grant) => grant.scope);
+}
+
+/** Whether the user has the permission for at least one person type. */
+export function hasPermission(user: AuthUser, permission: Permission): boolean {
+  const types = permittedTypes(user, permission);
+  return types === 'all' || types.length > 0;
+}
+
+/** Throws unless the user has the permission for people of this type. */
+export function assertCan(
+  user: AuthUser,
+  permission: Permission,
+  personTypeId: string,
+): void {
+  if (!holds(user, toGrant(permission, personTypeId))) {
+    throw new AppException('FORBIDDEN');
+  }
+}
+
+export type AccessLevel = { isSuper: boolean; grants: Iterable<Grant> };
 
 /** Whether the user has at least the given access. */
 export const holdsAll = (user: AuthUser, target: AccessLevel): boolean =>
   user.isSuper ||
-  (!target.isSuper &&
-    [...target.permissions].every((key) => user.permissions.has(key)));
+  (!target.isSuper && [...target.grants].every((grant) => holds(user, grant)));
 
 /**
  * Stops privilege escalation: nobody may hand out, or act on someone who has,
@@ -56,7 +87,10 @@ export const Public = (): CustomDecorator =>
 export const SignedIn = (): CustomDecorator =>
   SetMetadata(ACCESS, 'signed-in' satisfies Access);
 
-/** Signed-in users with this permission. */
+/**
+ * Signed-in users with this permission. For permissions given by person type,
+ * having it for any type opens the route; the service checks the exact one.
+ */
 export const Can = (permission: Permission): CustomDecorator =>
   SetMetadata(ACCESS, { permission } satisfies Access);
 

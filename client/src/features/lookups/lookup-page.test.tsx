@@ -7,6 +7,7 @@ it('sends only the fields each list has', async () => {
   const bodies: Record<string, unknown> = {};
   server.use(
     http.get(`${API}/auth/me`, () => HttpResponse.json({ ...me, permissions: ['lookup.manage'] })),
+    http.get(`${API}/person-types`, () => HttpResponse.json([])),
     http.get(`${API}/departments`, () =>
       HttpResponse.json({ items: [{ id: 'd1', name: 'Computing', code: 'DCI', isActive: true }], total: 1 }),
     ),

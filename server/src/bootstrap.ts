@@ -23,7 +23,12 @@ export function configureApp(app: NestExpressApplication): void {
   );
   app.use(requestContextMiddleware);
   app.use(cookieParser());
-  app.enableCors({ origin: ENV.CORS_ORIGINS, credentials: true });
+  app.enableCors({
+    origin: ENV.CORS_ORIGINS,
+    credentials: true,
+    // Lets the client read the names of downloaded files
+    exposedHeaders: ['Content-Disposition'],
+  });
   app.setGlobalPrefix(API_PREFIX);
   app.useGlobalPipes(createValidationPipe());
   app.enableShutdownHooks();

@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { Navigate, type RouteObject } from 'react-router-dom';
+import { type RouteObject } from 'react-router-dom';
 import { FullPageSpinner } from '@/components/shared/states';
 import type { Permission } from '@/features/auth/current-user';
 import { RequireAuth } from '@/features/auth/require-auth';
@@ -9,6 +9,7 @@ import { DEPARTMENTS, PROGRAM_LEVELS, PROGRAMS, SESSIONS, type LookupConfig } fr
 import { AppShell } from './app-shell';
 import { NotFoundPage } from './not-found-page';
 import { RouteError } from './route-error';
+import { StartPage } from './start-page';
 
 function protectedPage(path: string, permission: Permission, load: () => Promise<ComponentType>): RouteObject {
   return {
@@ -48,7 +49,7 @@ export const routes: RouteObject[] = [
               {
                 errorElement: <RouteError />,
                 children: [
-                  { index: true, element: <Navigate to="/account/profile" replace /> },
+                  { index: true, element: <StartPage /> },
                   {
                     path: '/account/profile',
                     lazy: async () => ({ Component: (await import('@/features/account/profile-page')).ProfilePage }),
@@ -71,6 +72,31 @@ export const routes: RouteObject[] = [
                     '/branding',
                     'settings.manage',
                     async () => (await import('@/features/branding/branding-page')).BrandingPage,
+                  ),
+                  protectedPage(
+                    '/people/:typeKey',
+                    'person.read',
+                    async () => (await import('@/features/people/people-page')).PeoplePage,
+                  ),
+                  protectedPage(
+                    '/people/:typeKey/import',
+                    'person.import',
+                    async () => (await import('@/features/imports/import-page')).ImportPage,
+                  ),
+                  protectedPage(
+                    '/people/:typeKey/:id',
+                    'person.read',
+                    async () => (await import('@/features/people/person-page')).PersonPage,
+                  ),
+                  protectedPage(
+                    '/person-types',
+                    'person_type.manage',
+                    async () => (await import('@/features/person-types/person-types-page')).PersonTypesPage,
+                  ),
+                  protectedPage(
+                    '/person-types/:id',
+                    'person_type.manage',
+                    async () => (await import('@/features/person-types/person-type-page')).PersonTypePage,
                   ),
                   lookupPage(DEPARTMENTS),
                   lookupPage(PROGRAMS),

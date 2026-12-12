@@ -1,5 +1,6 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
+import { toast } from 'sonner';
 import { server } from './server';
 
 // jsdom has neither of these
@@ -12,9 +13,13 @@ globalThis.ResizeObserver = class {
 };
 document.elementFromPoint = () => null;
 
+// Pages load on demand, which takes a while the first time in each file
+configure({ asyncUtilTimeout: 4000 });
+
 beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
   cleanup();
+  toast.dismiss();
   server.resetHandlers();
   localStorage.clear();
 });

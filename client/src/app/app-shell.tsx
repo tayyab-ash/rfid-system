@@ -1,7 +1,8 @@
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   Breadcrumb,
   BreadcrumbItem,
+  BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
@@ -24,20 +25,15 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar';
-import { useCan } from '@/features/auth/current-user';
 import { BrandLogo, BrandName } from '@/features/branding/brand';
-import { NAVIGATION } from './navigation';
+import { isWithin, useNavigation } from './navigation';
 import { ThemeMenu } from './theme-menu';
 import { UserMenu } from './user-menu';
 
 function AppSidebar() {
   const { pathname } = useLocation();
   const { setOpenMobile } = useSidebar();
-  const can = useCan();
-  const groups = NAVIGATION.map((group) => ({
-    ...group,
-    items: group.items.filter(({ permission }) => !permission || can(permission)),
-  })).filter((group) => group.items.length > 0);
+  const groups = useNavigation();
 
   return (
     <Sidebar collapsible="icon">
@@ -59,7 +55,7 @@ function AppSidebar() {
                   <SidebarMenuItem key={path}>
                     <SidebarMenuButton
                       tooltip={title}
-                      isActive={pathname.startsWith(path)}
+                      isActive={isWithin(pathname, path)}
                       render={<NavLink to={path} onClick={() => setOpenMobile(false)} />}
                     >
                       <Icon />
@@ -82,8 +78,8 @@ function AppSidebar() {
 
 function PageTrail() {
   const { pathname } = useLocation();
-  const group = NAVIGATION.find(({ items }) => items.some((item) => pathname.startsWith(item.path)));
-  const page = group?.items.find((item) => pathname.startsWith(item.path));
+  const group = useNavigation().find(({ items }) => items.some((item) => isWithin(pathname, item.path)));
+  const page = group?.items.find((item) => isWithin(pathname, item.path));
   if (!group || !page) return null;
   return (
     <Breadcrumb>
@@ -91,7 +87,11 @@ function PageTrail() {
         <BreadcrumbItem className="max-sm:hidden">{group.title}</BreadcrumbItem>
         <BreadcrumbSeparator className="max-sm:hidden" />
         <BreadcrumbItem>
-          <BreadcrumbPage>{page.title}</BreadcrumbPage>
+          {pathname === page.path ? (
+            <BreadcrumbPage>{page.title}</BreadcrumbPage>
+          ) : (
+            <BreadcrumbLink render={<Link to={page.path} />}>{page.title}</BreadcrumbLink>
+          )}
         </BreadcrumbItem>
       </BreadcrumbList>
     </Breadcrumb>

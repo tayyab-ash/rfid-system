@@ -22,6 +22,7 @@ const branding: Branding = { name: 'Acme College', color: '#0d6b84', logoVersion
 
 /** Signed out by default; tests override what they need. */
 export const server = setupServer(
+  http.get(`${API}/person-types`, () => HttpResponse.json([])),
   http.get(`${API}/settings/branding`, () => HttpResponse.json(branding)),
   http.get(`${API}/auth/me`, () => apiError(401, 'UNAUTHENTICATED')),
   http.post(`${API}/auth/refresh`, () => apiError(401, 'UNAUTHENTICATED')),

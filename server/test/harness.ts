@@ -3,12 +3,21 @@ import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { randomUUID } from 'node:crypto';
-import type { Role, User } from '../generated/prisma/client';
+import type {
+  PersonType,
+  Prisma,
+  Role,
+  User,
+} from '../generated/prisma/client';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/bootstrap';
-import type { Permission } from '../src/common/permissions';
+import { Grant, parseGrant } from '../src/common/permissions';
 import { Mail, MailService } from '../src/common/mail/mail.service';
 import { hashPassword } from '../src/modules/auth/password';
+import {
+  PERSON_FIELD_KEYS,
+  PERSON_FIELDS,
+} from '../src/modules/people/person-fields';
 import { PrismaService } from '../src/prisma/prisma.service';
 
 export const ORIGIN = 'http://localhost:5175';
@@ -48,27 +57,46 @@ export class Harness {
     this.sentMail.length = 0;
     this.mailError = null;
     await this.prisma
-      .$executeRaw`TRUNCATE users, audit_logs, roles, settings, departments, programs, program_levels, academic_sessions RESTART IDENTITY CASCADE`;
+      .$executeRaw`TRUNCATE users, audit_logs, roles, settings, departments, programs, program_levels, academic_sessions, person_types RESTART IDENTITY CASCADE`;
   }
 
-  createRole(permissions: Permission[] | 'all'): Promise<Role> {
+  createRole(permissions: Grant[] | 'all'): Promise<Role> {
     const isSuper = permissions === 'all';
     return this.prisma.role.create({
       data: {
         name: `Role ${randomUUID()}`,
         isSuper,
         permissions: {
-          create: isSuper
-            ? []
-            : permissions.map((permission) => ({ permission })),
+          create: isSuper ? [] : permissions.map(parseGrant),
         },
+      },
+    });
+  }
+
+  /** A type that requires an ID number and, optionally, everything else. */
+  createPersonType(
+    data: Partial<Prisma.PersonTypeCreateInput> = {},
+  ): Promise<PersonType> {
+    const key = `type-${randomUUID()}`;
+    return this.prisma.personType.create({
+      data: {
+        key,
+        name: key,
+        pluralName: `${key}s`,
+        fields: PERSON_FIELD_KEYS.map((field) => ({
+          field,
+          use: field === 'identifier' ? 'required' : 'optional',
+          label: PERSON_FIELDS[field].label,
+          mask: field === 'nationalId' ? '#####-#######-#' : null,
+        })),
+        ...data,
       },
     });
   }
 
   /** Signs in a new user who has exactly these permissions. */
   async signInWith(
-    permissions: Permission[],
+    permissions: Grant[],
   ): Promise<{ user: User; browser: Browser }> {
     const role = await this.createRole(permissions);
     const user = await this.createUser({}, [role]);

@@ -12,7 +12,9 @@ import { ENV } from './config/env.config';
 import { AuthModule } from './modules/auth/auth.module';
 import { MINUTE_MS } from './modules/auth/auth-tokens';
 import { HealthController } from './modules/health/health.controller';
+import { ImportsModule } from './modules/imports/imports.module';
 import { LookupsModule } from './modules/lookups/lookups.module';
+import { PeopleModule } from './modules/people/people.module';
 import { RolesModule } from './modules/roles/roles.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { UsersModule } from './modules/users/users.module';
@@ -45,7 +47,9 @@ const bodyEmail = (req: Request): string => {
     PrismaModule,
     CommonModule,
     AuthModule,
+    ImportsModule,
     LookupsModule,
+    PeopleModule,
     RolesModule,
     SettingsModule,
     UsersModule,

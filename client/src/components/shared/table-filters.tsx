@@ -43,7 +43,12 @@ type FilterSelectProps = {
 
 export function FilterSelect({ label, value = '', options, onChange }: FilterSelectProps) {
   return (
-    <NativeSelect aria-label={label} value={value} onChange={(event) => onChange(event.target.value)}>
+    <NativeSelect
+      aria-label={label}
+      className="max-w-44"
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+    >
       <NativeSelectOption value="">{label}</NativeSelectOption>
       {options.map((option) => (
         <NativeSelectOption key={option.value} value={option.value}>

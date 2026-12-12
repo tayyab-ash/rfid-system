@@ -72,7 +72,10 @@ export class MeDto {
   lastName: string;
   phone: string | null;
   lastLoginAt: Date | null;
-  /** Keys of everything this user may do. */
+  /**
+   * Everything this user may do: "person.read" for everyone, or
+   * "person.read:<person type id>" for one person type.
+   */
   permissions: string[];
 }
 

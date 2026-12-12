@@ -35,6 +35,9 @@ After pulling changes, run `npm install`, `npx prisma migrate deploy` and `npm r
 
 - Every API route declares who may use it: `@Can('user.read')`, `@SignedIn()` or `@Public()`. A route with none is refused, and a test fails.
 - Permissions are listed in `server/src/common/permissions.ts`. Add one there and it appears in the roles screen. The Super Admin role has new permissions automatically; add them to the other starting roles in `server/prisma/seeds/roles.ts`.
+- Some permissions can be limited to a person type, such as `person.read` for students only. Routes using them must also check the type, with `assertCan()` or `permittedTypes()`.
+- What is recorded about a kind of person (student, employee, visitor) is set on the Person types screen. `checkPerson()` in `server/src/modules/people/person-rules.ts` is the only place that checks it; the form and the import both use it.
+- Calendar dates are "YYYY-MM-DD" text in the API. Use the helpers in `server/src/common/dates.ts`.
 - Names, colors, roles and lists belong in the database, not in code, so each customer can change them.
 - Throw `AppException` with a code from `server/src/common/errors/app.exception.ts`. Every error response has the shape `{ error: { code, message, fields?, requestId } }`.
 - Record changes with `AuditService`, passing the transaction so both are saved together.

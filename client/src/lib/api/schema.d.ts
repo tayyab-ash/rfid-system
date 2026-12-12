@@ -234,6 +234,217 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["createImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/template": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["downloadTemplate"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getImport"];
+        put?: never;
+        post?: never;
+        delete: operations["deleteImport"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{id}/rows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listImportRows"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{id}/problems": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["downloadProblems"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{id}/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["startImport"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPeople"];
+        put?: never;
+        post: operations["createPerson"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/blocked": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Blocks or unblocks up to 500 people at once. */
+        post: operations["setBlocked"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPerson"];
+        put: operations["updatePerson"];
+        post?: never;
+        delete: operations["deletePerson"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPersonHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/people/{id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The client adds ?v=<photoVersion>, so a cached copy is never outdated. */
+        get: operations["getPhoto"];
+        put: operations["setPhoto"];
+        post?: never;
+        delete: operations["removePhoto"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/person-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open to everyone signed in: it decides which forms and menus to show. */
+        get: operations["listPersonTypes"];
+        put?: never;
+        post: operations["createPersonType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/person-types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updatePersonType"];
+        post?: never;
+        delete: operations["deletePersonType"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/academic-sessions": {
         parameters: {
             query?: never;
@@ -517,7 +728,10 @@ export interface components {
             phone: string | null;
             /** Format: date-time */
             lastLoginAt: string | null;
-            /** @description Keys of everything this user may do. */
+            /**
+             * @description Everything this user may do: "person.read" for everyone, or
+             *     "person.read:<person type id>" for one person type.
+             */
             permissions: string[];
         };
         SessionDto: {
@@ -545,6 +759,193 @@ export interface components {
             name: string;
             /** @description Main color as #rrggbb. The client adjusts its lightness for contrast. */
             color: string;
+        };
+        ImportCountsDto: {
+            ready: number;
+            invalid: number;
+            imported: number;
+            skipped: number;
+            /** @description Ready or imported rows that have a photo. */
+            photos: number;
+        };
+        ImportDto: {
+            id: string;
+            typeId: string;
+            fileName: string;
+            /** @enum {string} */
+            status: "preview" | "done" | "running" | "failed";
+            counts: components["schemas"]["ImportCountsDto"];
+            /** @description Columns that match no field and are left out. */
+            ignoredColumns: string[];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            finishedAt: string | null;
+        };
+        ImportRowDto: {
+            rowNumber: number;
+            /** @enum {string} */
+            state: "ready" | "invalid" | "imported" | "skipped";
+            /** @description As written in the file, even when it is not valid. */
+            fullName: string;
+            identifier: string;
+            hasPhoto: boolean;
+            problems: string[];
+        };
+        ImportRowPageDto: {
+            items: components["schemas"]["ImportRowDto"][];
+            total: number;
+        };
+        PersonDto: {
+            id: string;
+            typeId: string;
+            identifier: string;
+            fullName: string;
+            nationalId: string | null;
+            guardianName: string | null;
+            designation: string | null;
+            departmentId: string | null;
+            departmentName: string | null;
+            programId: string | null;
+            programName: string | null;
+            sessionId: string | null;
+            sessionName: string | null;
+            dateOfBirth: string | null;
+            email: string | null;
+            phone: string | null;
+            address: string | null;
+            issueDate: string | null;
+            validTill: string | null;
+            notes: string | null;
+            /** @description Changes with every upload. Null when there is no photo. */
+            photoVersion: string | null;
+            /** @enum {string} */
+            state: "active" | "expired" | "blocked";
+            blockReason: string | null;
+            customFields: {
+                [key: string]: unknown;
+            };
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        PersonPageDto: {
+            items: components["schemas"]["PersonDto"][];
+            total: number;
+        };
+        CreatePersonDto: {
+            /** Format: uuid */
+            typeId: string;
+            fullName: string;
+            identifier: string;
+            nationalId?: string | null;
+            guardianName?: string | null;
+            designation?: string | null;
+            /** Format: uuid */
+            departmentId?: string | null;
+            /** Format: uuid */
+            programId?: string | null;
+            /** Format: uuid */
+            sessionId?: string | null;
+            /** @description Dates are "YYYY-MM-DD". */
+            dateOfBirth?: string | null;
+            email?: string | null;
+            phone?: string | null;
+            address?: string | null;
+            issueDate?: string | null;
+            validTill?: string | null;
+            notes?: string | null;
+            /** @description Values of the type's custom fields, by key. */
+            customFields?: {
+                [key: string]: unknown;
+            };
+        };
+        SetBlockedDto: {
+            ids: string[];
+            /** @enum {boolean} */
+            blocked: true | false;
+            reason?: string | null;
+        };
+        BlockedCountDto: {
+            /** @description How many people changed. The others already were as asked. */
+            changed: number;
+        };
+        UpdatePersonDto: {
+            fullName: string;
+            identifier: string;
+            nationalId?: string | null;
+            guardianName?: string | null;
+            designation?: string | null;
+            /** Format: uuid */
+            departmentId?: string | null;
+            /** Format: uuid */
+            programId?: string | null;
+            /** Format: uuid */
+            sessionId?: string | null;
+            /** @description Dates are "YYYY-MM-DD". */
+            dateOfBirth?: string | null;
+            email?: string | null;
+            phone?: string | null;
+            address?: string | null;
+            issueDate?: string | null;
+            validTill?: string | null;
+            notes?: string | null;
+            /** @description Values of the type's custom fields, by key. */
+            customFields?: {
+                [key: string]: unknown;
+            };
+        };
+        PersonEventDto: {
+            id: string;
+            action: string;
+            /** @description Null when the system did it or the user no longer exists. */
+            actorName: string | null;
+            /** @description Names of the fields an edit changed. */
+            changedFields: string[];
+            /** Format: date-time */
+            createdAt: string;
+        };
+        FieldSettingDto: {
+            /** @enum {string} */
+            field: "identifier" | "nationalId" | "guardianName" | "designation" | "departmentId" | "programId" | "sessionId" | "dateOfBirth" | "email" | "phone" | "address" | "issueDate" | "validTill" | "notes";
+            /** @enum {string} */
+            use: "hidden" | "optional" | "required";
+            label: string;
+            /** @description Layout of a number, with # for each digit: "#####-#######-#". */
+            mask?: string | null;
+        };
+        CustomFieldDto: {
+            key: string;
+            label: string;
+            /** @enum {string} */
+            type: "text" | "number" | "date" | "choice" | "yes_no";
+            required: boolean;
+            /** @description The choices when type is "choice". */
+            options: string[];
+        };
+        PersonTypeDto: {
+            id: string;
+            /** @description Used in web addresses, such as "students". Never changes. */
+            key: string;
+            /** @description One of them, such as "Student". */
+            name: string;
+            /** @description Several of them, such as "Students". */
+            pluralName: string;
+            isActive: boolean;
+            /** @description In the order they appear in forms. Fields left out are hidden. */
+            fields: components["schemas"]["FieldSettingDto"][];
+            customFields: components["schemas"]["CustomFieldDto"][];
+        };
+        SavePersonTypeDto: {
+            /** @description One of them, such as "Student". */
+            name: string;
+            /** @description Several of them, such as "Students". */
+            pluralName: string;
+            isActive: boolean;
+            /** @description In the order they appear in forms. Fields left out are hidden. */
+            fields: components["schemas"]["FieldSettingDto"][];
+            customFields: components["schemas"]["CustomFieldDto"][];
         };
         LookupDto: {
             id: string;
@@ -610,22 +1011,32 @@ export interface components {
             userCount: number;
         };
         PermissionDto: {
-            key: string;
+            /** @enum {string} */
+            key: "person.read" | "person.manage" | "person.block" | "person.delete" | "person.import" | "person_type.manage" | "lookup.manage" | "settings.manage" | "user.read" | "user.manage" | "role.read" | "role.manage";
             label: string;
         };
         PermissionGroupDto: {
             title: string;
+            /** @description Whether these can be given for single person types. */
+            byPersonType: boolean;
             permissions: components["schemas"]["PermissionDto"][];
+        };
+        PersonTypeRefDto: {
+            id: string;
+            pluralName: string;
         };
         RoleListDto: {
             roles: components["schemas"]["RoleDto"][];
             /** @description Every permission that exists, for drawing the matrix. */
             groups: components["schemas"]["PermissionGroupDto"][];
+            /** @description What `byPersonType` permissions can be limited to. */
+            personTypes: components["schemas"]["PersonTypeRefDto"][];
         };
         SaveRoleDto: {
             name: string;
             description: string;
-            permissions: ("user.read" | "user.manage" | "role.read" | "role.manage" | "lookup.manage" | "settings.manage")[];
+            /** @description "person.read" for everyone, "person.read:<person type id>" for one type. */
+            permissions: string[];
         };
         RoleRefDto: {
             id: string;
@@ -1016,6 +1427,474 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BrandingDto"];
                 };
+            };
+        };
+    };
+    createImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    typeId?: string;
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportDto"];
+                };
+            };
+        };
+    };
+    downloadTemplate: {
+        parameters: {
+            query: {
+                typeId: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportDto"];
+                };
+            };
+        };
+    };
+    deleteImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listImportRows: {
+        parameters: {
+            query: {
+                state?: "ready" | "invalid" | "imported" | "skipped";
+                page: number;
+                pageSize: number;
+                order: "asc" | "desc";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportRowPageDto"];
+                };
+            };
+        };
+    };
+    downloadProblems: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    startImport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportDto"];
+                };
+            };
+        };
+    };
+    listPeople: {
+        parameters: {
+            query: {
+                typeId?: string;
+                state?: "active" | "expired" | "blocked";
+                departmentId?: string;
+                programId?: string;
+                sessionId?: string;
+                sort: "fullName" | "identifier" | "validTill" | "createdAt";
+                q?: string;
+                page: number;
+                pageSize: number;
+                order: "asc" | "desc";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonPageDto"];
+                };
+            };
+        };
+    };
+    createPerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePersonDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDto"];
+                };
+            };
+        };
+    };
+    setBlocked: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetBlockedDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockedCountDto"];
+                };
+            };
+        };
+    };
+    getPerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDto"];
+                };
+            };
+        };
+    };
+    updatePerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdatePersonDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDto"];
+                };
+            };
+        };
+    };
+    deletePerson: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getPersonHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonEventDto"][];
+                };
+            };
+        };
+    };
+    getPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    setPhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDto"];
+                };
+            };
+        };
+    };
+    removePhoto: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDto"];
+                };
+            };
+        };
+    };
+    listPersonTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonTypeDto"][];
+                };
+            };
+        };
+    };
+    createPersonType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePersonTypeDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonTypeDto"];
+                };
+            };
+        };
+    };
+    updatePersonType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePersonTypeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonTypeDto"];
+                };
+            };
+        };
+    };
+    deletePersonType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

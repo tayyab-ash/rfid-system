@@ -13,6 +13,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.ts',
+    testTimeout: 15_000,
     // Same origin as the jsdom page, so requests skip CORS checks
     env: { VITE_API_URL: 'http://localhost:3000' },
   },

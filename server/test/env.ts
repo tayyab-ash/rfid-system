@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 const testEnv: Record<string, string> = {
   NODE_ENV: 'test',
+  TIMEZONE: 'Asia/Karachi',
   LOG_LEVEL: 'silent',
   DATABASE_URL:
     process.env.TEST_DATABASE_URL ??
