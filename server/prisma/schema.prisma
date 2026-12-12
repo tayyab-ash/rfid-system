@@ -1,8 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../generated/prisma"
@@ -12,67 +7,76 @@ datasource db {
   provider = "postgresql"
 }
 
-enum RoleCode {
-  SUPER_ADMIN
-  ADMIN
-  DSA
-  HR
-  PROCUREMENT
-  RFID_TEAM
-  FINANCE
-  GATE_OPERATOR
-  READ_ONLY_AUDITOR
-}
-
 model User {
   id            String         @id @default(uuid()) @db.Uuid
   username      String         @unique
   firstName     String         @map("first_name")
   lastName      String         @map("last_name")
+  /// Always stored in lower case
   email         String         @unique
-  phone         String         @map("phone")
+  phone         String?
   isActive      Boolean        @default(true) @map("is_active")
   passwordHash  String         @map("password_hash")
-  lastLoginAt   DateTime?      @map("last_login_at")
-  // roles         RoleCode[]     @default([ADMIN]) @map("roles")
+  lastLoginAt   DateTime?      @map("last_login_at") @db.Timestamptz(3)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
   otpChallenges OtpChallenge[]
-  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamp
-  updatedAt     DateTime       @updatedAt @map("updated_at") @db.Timestamp
   authSessions  AuthSession[]
+  auditLogs     AuditLog[]
+
+  @@map("users")
 }
 
 model OtpChallenge {
   id           String    @id @default(uuid()) @db.Uuid
   userId       String    @map("user_id") @db.Uuid
-  // channel      String    @map("channel")  currently support only email
-  destination  String    @map("destination")
   otpHash      String    @map("otp_hash")
   attemptCount Int       @default(0) @map("attempt_count")
-  expiresAt    DateTime  @map("expires_at") @db.Timestamp
-  verifiedAt   DateTime? @map("verified_at") @db.Timestamp
-  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamp
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
+  verifiedAt   DateTime? @map("verified_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-  @@index([expiresAt])
+  @@index([userId, createdAt])
   @@map("otp_challenges")
 }
 
 model AuthSession {
-  id               String    @id @default(uuid()) @db.Uuid
-  userId           String    @map("user_id") @db.Uuid
-  refreshTokenHash String    @map("refresh_token_hash")
-  deviceName       String?   @map("device_name")
-  ipAddress        String?   @map("ip_address")
-  userAgent        String?   @map("user_agent")
-  expiresAt        DateTime  @map("expires_at")
-  revokedAt        DateTime? @map("revoked_at")
-  createdAt        DateTime  @default(now()) @map("created_at")
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                String    @id @default(uuid()) @db.Uuid
+  userId            String    @map("user_id") @db.Uuid
+  refreshTokenHash  String    @map("refresh_token_hash")
+  /// The token replaced by the last rotation, accepted briefly so that two
+  /// browser tabs refreshing together do not look like token theft
+  previousTokenHash String?   @map("previous_token_hash")
+  rotatedAt         DateTime  @default(now()) @map("rotated_at") @db.Timestamptz(3)
+  ipAddress         String?   @map("ip_address")
+  userAgent         String?   @map("user_agent")
+  expiresAt         DateTime  @map("expires_at") @db.Timestamptz(3)
+  revokedAt         DateTime? @map("revoked_at") @db.Timestamptz(3)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
-  @@index([expiresAt])
   @@map("auth_sessions")
+}
+
+/// Append-only. Written through AuditService, which redacts secrets.
+model AuditLog {
+  id         BigInt   @id @default(autoincrement())
+  action     String
+  entityType String?  @map("entity_type")
+  entityId   String?  @map("entity_id")
+  before     Json?
+  after      Json?
+  actorId    String?  @map("actor_id") @db.Uuid
+  requestId  String?  @map("request_id") @db.Uuid
+  ipAddress  String?  @map("ip_address")
+  userAgent  String?  @map("user_agent")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([actorId, createdAt])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
 }

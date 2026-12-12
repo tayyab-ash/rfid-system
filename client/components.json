@@ -13,7 +13,7 @@
   "iconLibrary": "lucide",
   "rtl": true,
   "menuColor": "default",
-  "menuAccent": "bold",
+  "menuAccent": "subtle",
   "aliases": {
     "components": "@/components",
     "utils": "@/lib/utils",

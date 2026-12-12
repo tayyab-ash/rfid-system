@@ -1,56 +1,51 @@
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
-import { ENV, NodeEnv } from './config/env.config';
-import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
-import { Logger, ValidationPipe } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { DocumentBuilder, OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
+import { Logger } from 'nestjs-pino';
+import { AppModule } from './app.module';
+import { createValidationPipe } from './common/errors/validation.pipe';
+import { requestContextMiddleware } from './common/request-context';
+import { API_PREFIX } from './config/api.config';
+import { ENV, IS_LOCAL, IS_PRODUCTION } from './config/env.config';
+import { ACCESS_COOKIE } from './modules/auth/auth-cookies';
+
+/** Shared by the server and the integration tests, so both behave the same. */
+export function configureApp(app: NestExpressApplication): void {
+  app.set('trust proxy', ENV.TRUST_PROXY ? 1 : false);
+  app.use(helmet({ hsts: !IS_LOCAL }));
+  app.use(requestContextMiddleware);
+  app.use(cookieParser());
+  app.enableCors({ origin: ENV.CORS_ORIGINS, credentials: true });
+  app.setGlobalPrefix(API_PREFIX);
+  app.useGlobalPipes(createValidationPipe());
+  app.enableShutdownHooks();
+}
+
+export function createApiDocument(app: NestExpressApplication): OpenAPIObject {
+  const config = new DocumentBuilder()
+    .setTitle('RFID System API')
+    .setVersion('1.0')
+    .addCookieAuth(ACCESS_COOKIE)
+    .build();
+  return SwaggerModule.createDocument(app, config, {
+    operationIdFactory: (_controller, method) => method,
+  });
+}
+
+export async function createApp(): Promise<NestExpressApplication> {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    bufferLogs: true,
+  });
+  app.useLogger(app.get(Logger));
+  configureApp(app);
+  return app;
+}
 
 export async function bootstrap(): Promise<void> {
-  const logger = new Logger(bootstrap.name);
-  const app = await NestFactory.create(AppModule);
-  const isDevOrTest =
-    ENV.NODE_ENV === NodeEnv.DEVELOPMENT || ENV.NODE_ENV === NodeEnv.TEST;
-  app.use(
-    helmet({
-      contentSecurityPolicy: false,
-      crossOriginEmbedderPolicy: false,
-      hsts: isDevOrTest
-        ? false
-        : {
-            maxAge: 31_536_000,
-            includeSubDomains: true,
-          },
-    }),
-  );
-
-  app.use(cookieParser());
-
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-      transformOptions: { enableImplicitConversion: true },
-    }),
-  );
-
-  app.enableCors({
-    origin: ENV.CORS_ORIGINS,
-    credentials: true,
-  });
-
-  const config = new DocumentBuilder()
-    .setTitle('RFID API')
-    .setDescription('RFID API description')
-    .setVersion('1.0')
-    .addTag('rfid')
-    .build();
-  const document = SwaggerModule.createDocument(app, config);
-  if (ENV.NODE_ENV !== NodeEnv.PRODUCTION) {
-    SwaggerModule.setup('docs', app, document);
-  }
-
+  const app = await createApp();
+  if (!IS_PRODUCTION) SwaggerModule.setup('docs', app, createApiDocument(app));
   await app.listen(ENV.PORT);
-  logger.log(`Server is running on port ${ENV.PORT}`);
+  app.get(Logger).log(`API listening on port ${ENV.PORT}`);
 }

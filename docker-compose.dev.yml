@@ -1,0 +1,16 @@
+# Local development database only. Uses port 5433 so it can sit next to a
+# PostgreSQL that is already installed on 5432.
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: rfid
+      POSTGRES_PASSWORD: rfid
+      POSTGRES_DB: rfid
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - rfid_pg:/var/lib/postgresql
+      - ./server/prisma/dev-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+volumes:
+  rfid_pg:
