@@ -11,6 +11,8 @@ import { loggerOptions } from './config/logger.config';
 import { ENV } from './config/env.config';
 import { AuthModule } from './modules/auth/auth.module';
 import { MINUTE_MS } from './modules/auth/auth-tokens';
+import { CardsModule } from './modules/cards/cards.module';
+import { DesignsModule } from './modules/designs/designs.module';
 import { HealthController } from './modules/health/health.controller';
 import { ImportsModule } from './modules/imports/imports.module';
 import { LookupsModule } from './modules/lookups/lookups.module';
@@ -47,6 +49,8 @@ const bodyEmail = (req: Request): string => {
     PrismaModule,
     CommonModule,
     AuthModule,
+    CardsModule,
+    DesignsModule,
     ImportsModule,
     LookupsModule,
     PeopleModule,

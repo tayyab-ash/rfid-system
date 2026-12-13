@@ -1,0 +1,159 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Standard card</title>
+    <!-- 54 x 85.6 mm is the size of a bank card -->
+    <meta name="page-size" content="54mm 85.6mm" />
+    <meta name="design-width" content="540" />
+    <style>
+      body {
+        font-family: 'Inter', 'Noto Sans', 'Liberation Sans', sans-serif;
+        color: #16262d;
+      }
+      .front {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        height: 100%;
+        box-sizing: border-box;
+        padding: 36px 32px 0;
+        text-align: center;
+      }
+      /* --brand is the main color from the Branding page */
+      .band {
+        position: absolute;
+        inset: 0 0 auto;
+        height: 250px;
+        background: var(--brand);
+        z-index: -1;
+      }
+      .organization {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        height: 84px;
+        color: #fff;
+        font-size: 25px;
+        font-weight: 700;
+        line-height: 1.15;
+        text-align: left;
+      }
+      .organization img {
+        height: 68px;
+        max-width: 110px;
+        object-fit: contain;
+        background: #fff;
+        border-radius: 10px;
+        padding: 5px;
+      }
+      .photo {
+        width: 252px;
+        height: 300px;
+        margin-top: 26px;
+        border: 8px solid #fff;
+        border-radius: 18px;
+        box-shadow: 0 4px 18px rgb(0 0 0 / 0.22);
+        object-fit: cover;
+        background: #e3e9eb;
+      }
+      .initials {
+        display: grid;
+        place-items: center;
+        font-size: 96px;
+        font-weight: 600;
+        color: #7c9099;
+      }
+      h1 {
+        margin: 24px 0 0;
+        font-size: 35px;
+        line-height: 1.12;
+      }
+      .role {
+        margin: 8px 0 0;
+        font-size: 20px;
+        line-height: 1.3;
+        color: #4b5f68;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: auto auto;
+        justify-content: center;
+        gap: 5px 16px;
+        margin: auto 0 26px;
+        font-size: 19px;
+        text-align: left;
+      }
+      dt {
+        color: #60757e;
+      }
+      dd {
+        margin: 0;
+        font-weight: 600;
+      }
+      .back {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+        box-sizing: border-box;
+        padding: 56px 44px;
+        font-size: 20px;
+        line-height: 1.5;
+      }
+      .back h2 {
+        margin: 0 0 12px;
+        font-size: 24px;
+        color: var(--brand);
+      }
+      .back p {
+        margin: 0 0 14px;
+      }
+      .number {
+        border-top: 3px solid var(--brand);
+        padding-top: 18px;
+        font-size: 18px;
+        color: #4b5f68;
+      }
+      .number strong {
+        display: block;
+        font-size: 25px;
+        letter-spacing: 2px;
+        color: #16262d;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="front" data-page>
+      <div class="band"></div>
+      <div class="organization">
+        <img src="{{brand.logo}}" alt="" />
+        <span>{{brand.name}}</span>
+      </div>
+      <img class="photo" src="{{photo}}" alt="" />
+      <div class="photo initials" data-unless="photo">{{initials}}</div>
+      <h1>{{fullName}}</h1>
+      <p class="role" data-if="designation">{{designation}}</p>
+      <p class="role" data-if="program">{{program}}</p>
+      <p class="role" data-if="department">{{department}}</p>
+      <dl>
+        <dt>ID</dt>
+        <dd>{{identifier}}</dd>
+        <dt data-if="session">Session</dt>
+        <dd data-if="session">{{session}}</dd>
+        <dt data-if="validTill">Valid till</dt>
+        <dd data-if="validTill">{{validTill}}</dd>
+      </dl>
+    </div>
+    <div class="back" data-page>
+      <div>
+        <h2>{{card.type}}</h2>
+        <p>This card belongs to {{brand.name}} and cannot be passed on to anyone else.</p>
+        <p>Please carry it with you on the premises and show it when asked.</p>
+        <p>If you find this card, please return it to {{brand.name}}.</p>
+      </div>
+      <div class="number">Card number <strong>{{card.number}}</strong></div>
+    </div>
+  </body>
+</html>

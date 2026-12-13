@@ -31,8 +31,10 @@ export const usePersonHistory = (id: string) =>
     queryFn: async () => (await api.get<PersonEvent[]>(`/people/${id}/history`)).data,
   });
 
+export type PhotoOwner = Pick<Person, 'id' | 'fullName' | 'photoVersion'>;
+
 /** Loaded through the API client, so an expired session is refreshed first. */
-export const usePhoto = ({ id, photoVersion }: Person) =>
+export const usePhoto = ({ id, photoVersion }: PhotoOwner) =>
   useQuery({
     queryKey: ['photos', id, photoVersion],
     queryFn: async () =>

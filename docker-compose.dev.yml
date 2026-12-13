@@ -1,4 +1,4 @@
-# Local development database only. Uses port 5433 so it can sit next to a
+# For local development only. The database uses port 5433 so it can sit next to a
 # PostgreSQL that is already installed on 5432.
 services:
   postgres:
@@ -12,5 +12,11 @@ services:
     volumes:
       - rfid_pg:/var/lib/postgresql
       - ./server/prisma/dev-init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+  # Only with "--profile pdf", for those who do not run Gotenberg already
+  gotenberg:
+    image: gotenberg/gotenberg:8-chromium
+    profiles: [pdf]
+    ports:
+      - '127.0.0.1:3100:3000'
 volumes:
   rfid_pg:

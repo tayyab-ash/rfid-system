@@ -68,6 +68,9 @@ const envSchema = z
     AUTH_RATE_LIMIT_TTL_MS: z.coerce.number().default(60_000),
     AUTH_RATE_LIMIT_LIMIT: z.coerce.number().default(10),
 
+    /** Address of Gotenberg, which turns card and voucher designs into PDFs. */
+    GOTENBERG_URL: z.url().default('http://localhost:3100'),
+
     /** Folder for uploaded files. They are never served directly. */
     STORAGE_DIR: z.string().default('./storage'),
 

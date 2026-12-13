@@ -1,4 +1,12 @@
 import {
+  Banknote,
+  CreditCard,
+  HandHelping,
+  IdCard,
+  Landmark,
+  LayoutTemplate,
+  Nfc,
+  Printer,
   Building2,
   CalendarRange,
   GraduationCap,
@@ -26,6 +34,16 @@ export type NavGroup = { title: string; items: NavItem[] };
 
 const FIXED_GROUPS: NavGroup[] = [
   {
+    title: 'Cards',
+    items: [
+      { title: 'Print queue', path: '/print-queue', icon: Printer, permission: 'card.print' },
+      { title: 'Assign RFID', path: '/assign-rfid', icon: Nfc, permission: 'card.assign' },
+      { title: 'Delivery', path: '/delivery', icon: HandHelping, permission: 'card.deliver' },
+      { title: 'Payments', path: '/payments', icon: Banknote, permission: 'payment.manage' },
+      { title: 'All cards', path: '/cards', icon: IdCard, permission: 'card.read' },
+    ],
+  },
+  {
     title: 'Organization',
     items: [
       { title: 'Departments', path: '/departments', icon: Building2, permission: 'lookup.manage' },
@@ -40,6 +58,9 @@ const FIXED_GROUPS: NavGroup[] = [
       { title: 'Users', path: '/users', icon: UsersRound, permission: 'user.read' },
       { title: 'Roles', path: '/roles', icon: ShieldCheck, permission: 'role.read' },
       { title: 'Person types', path: '/person-types', icon: UserRoundCog, permission: 'person_type.manage' },
+      { title: 'Card types', path: '/card-types', icon: CreditCard, permission: 'design.manage' },
+      { title: 'Designs', path: '/designs', icon: LayoutTemplate, permission: 'design.manage' },
+      { title: 'Bank details', path: '/bank-details', icon: Landmark, permission: 'settings.manage' },
       { title: 'Branding', path: '/branding', icon: Palette, permission: 'settings.manage' },
     ],
   },

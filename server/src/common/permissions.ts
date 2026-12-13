@@ -19,6 +19,19 @@ export const PERMISSION_GROUPS = [
     ],
   },
   {
+    title: 'Cards',
+    byPersonType: true,
+    permissions: [
+      { key: 'card.read', label: 'View cards' },
+      { key: 'card.request', label: 'Request cards and report them lost' },
+      { key: 'card.print', label: 'Print cards' },
+      { key: 'card.assign', label: 'Assign RFID numbers' },
+      { key: 'card.deliver', label: 'Deliver cards' },
+      { key: 'card.override', label: 'Correct the status of any card' },
+      { key: 'payment.manage', label: 'See and record reprint payments' },
+    ],
+  },
+  {
     title: 'Organization',
     byPersonType: false,
     permissions: [
@@ -27,7 +40,8 @@ export const PERMISSION_GROUPS = [
         key: 'lookup.manage',
         label: 'Manage departments, programs, levels and sessions',
       },
-      { key: 'settings.manage', label: 'Change branding' },
+      { key: 'design.manage', label: 'Manage card types, fees and designs' },
+      { key: 'settings.manage', label: 'Change branding and bank details' },
     ],
   },
   {

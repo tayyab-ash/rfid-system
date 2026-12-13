@@ -1,9 +1,12 @@
 import { Module } from '@nestjs/common';
-import { SettingsController } from './settings.controller';
+import {
+  PaymentSettingsController,
+  SettingsController,
+} from './settings.controller';
 import { SettingsService } from './settings.service';
 
 @Module({
-  controllers: [SettingsController],
+  controllers: [SettingsController, PaymentSettingsController],
   providers: [SettingsService],
   exports: [SettingsService],
 })

@@ -28,6 +28,8 @@ model User {
   roles         UserRole[]
   passwordLinks PasswordLink[]
   importJobs    ImportJob[]
+  cards         Card[]
+  vouchers      Voucher[]
 
   @@map("users")
 }
@@ -224,6 +226,7 @@ model PersonType {
   updatedAt    DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
   people       Person[]
   importJobs   ImportJob[]
+  cardTypes    CardType[]
 
   @@map("person_types")
 }
@@ -264,6 +267,7 @@ model Person {
   department   Department?      @relation(fields: [departmentId], references: [id], onDelete: NoAction)
   program      Program?         @relation(fields: [programId], references: [id], onDelete: NoAction)
   session      AcademicSession? @relation(fields: [sessionId], references: [id], onDelete: NoAction)
+  cards        Card[]
 
   @@unique([typeId, identifier])
   @@unique([typeId, nationalId])
@@ -332,4 +336,145 @@ model ImportRow {
   @@id([jobId, rowNumber])
   @@index([jobId, status, rowNumber])
   @@map("import_rows")
+}
+
+enum DesignKind {
+  CARD
+  VOUCHER
+}
+
+/// A printable page made in HTML. Imported, cleaned and stored by
+/// src/modules/designs; turned into PDF by Gotenberg.
+model Design {
+  id          String     @id @default(uuid()) @db.Uuid
+  name        String     @unique
+  kind        DesignKind
+  /// Cleaned HTML: one <section class="rfid-page"> for each page
+  html        String
+  /// Cleaned styles
+  css         String
+  /// Size of the printed page
+  widthMm     Float      @map("width_mm")
+  heightMm    Float      @map("height_mm")
+  /// Width in pixels the HTML was drawn at. It is scaled to fit widthMm.
+  canvasWidth Int        @map("canvas_width")
+  /// Folder of the stored images and fonts. Changes with every import.
+  version     String     @db.Uuid
+  /// File names in that folder
+  assets      String[]
+  /// What the import removed or did not understand
+  warnings    String[]
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  cardTypes   CardType[]
+
+  @@map("designs")
+}
+
+/// A card that people of one type can get, such as "Student ID card"
+model CardType {
+  id           String     @id @default(uuid()) @db.Uuid
+  personTypeId String     @map("person_type_id") @db.Uuid
+  name         String     @unique
+  /// Needed before cards of this type can be printed
+  designId     String?    @map("design_id") @db.Uuid
+  /// Charged for a reprint, unless the institution caused it. Zero: free.
+  reprintFee   Decimal    @default(0) @map("reprint_fee") @db.Decimal(10, 2)
+  isActive     Boolean    @default(true) @map("is_active")
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  personType   PersonType @relation(fields: [personTypeId], references: [id], onDelete: NoAction)
+  design       Design?    @relation(fields: [designId], references: [id], onDelete: NoAction)
+  cards        Card[]
+
+  @@index([personTypeId])
+  @@map("card_types")
+}
+
+/// The steps and who may take them: src/modules/cards/card-state.ts
+enum CardStatus {
+  PENDING
+  PRINTED
+  /// Has an RFID number and waits for its owner
+  ASSIGNED
+  DELIVERED
+  LOST
+  CANCELLED
+}
+
+/// In rising order, so the database can sort by it
+enum CardPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum ReprintCause {
+  LOST
+  DAMAGED
+  /// A mistake of the institution; never charged
+  INSTITUTION
+}
+
+/// One physical card, from request to the end of its life
+model Card {
+  id            String        @id @default(uuid()) @db.Uuid
+  cardNumber    String        @unique @map("card_number")
+  personId      String        @map("person_id") @db.Uuid
+  cardTypeId    String        @map("card_type_id") @db.Uuid
+  status        CardStatus    @default(PENDING)
+  priority      CardPriority  @default(NORMAL)
+  /// Null for a first card
+  reprintCause  ReprintCause? @map("reprint_cause")
+  notes         String?
+  /// Number of the RFID chip. Always upper case.
+  rfidNumber    String?       @unique @map("rfid_number")
+  requestedById String?       @map("requested_by_id") @db.Uuid
+  /// Last time the print file was downloaded
+  downloadedAt  DateTime?     @map("downloaded_at") @db.Timestamptz(3)
+  printedAt     DateTime?     @map("printed_at") @db.Timestamptz(3)
+  assignedAt    DateTime?     @map("assigned_at") @db.Timestamptz(3)
+  deliveredAt   DateTime?     @map("delivered_at") @db.Timestamptz(3)
+  /// When it was lost or cancelled
+  closedAt      DateTime?     @map("closed_at") @db.Timestamptz(3)
+  createdAt     DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+  person        Person        @relation(fields: [personId], references: [id], onDelete: NoAction)
+  cardType      CardType      @relation(fields: [cardTypeId], references: [id], onDelete: NoAction)
+  requestedBy   User?         @relation(fields: [requestedById], references: [id], onDelete: SetNull)
+  voucher       Voucher?
+
+  @@index([personId, createdAt])
+  @@index([cardTypeId])
+  @@index([status, priority, createdAt])
+  @@map("cards")
+}
+
+enum VoucherStatus {
+  PENDING
+  PAID
+  CANCELLED
+}
+
+/// The fee for one reprint. The card cannot be printed before it is paid.
+model Voucher {
+  id           String        @id @default(uuid()) @db.Uuid
+  /// Shown as "INV-000001"
+  number       Int           @unique @default(autoincrement())
+  cardId       String        @unique @map("card_id") @db.Uuid
+  /// Copied when created, so later fee changes do not alter it
+  amount       Decimal       @db.Decimal(10, 2)
+  currency     String
+  status       VoucherStatus @default(PENDING)
+  /// Bank slip or receipt number, if one was given
+  reference    String?
+  paidAt       DateTime?     @map("paid_at") @db.Timestamptz(3)
+  receivedById String?       @map("received_by_id") @db.Uuid
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  card         Card          @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  receivedBy   User?         @relation(fields: [receivedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@map("vouchers")
 }

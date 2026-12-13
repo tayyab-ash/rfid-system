@@ -222,6 +222,12 @@ export class PeopleService {
   async remove(actor: AuthUser, id: string): Promise<void> {
     const person = await this.prisma.$transaction(async (tx) => {
       const person = await this.find(tx, actor, id, 'person.delete');
+      if ((await tx.card.count({ where: { personId: id } })) > 0) {
+        throw new AppException(
+          'CONFLICT',
+          'This person has cards, and their records must be kept. Block the person instead.',
+        );
+      }
       await tx.person.delete({ where: { id } });
       await this.audit.record(
         {

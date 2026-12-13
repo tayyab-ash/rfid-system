@@ -19,6 +19,10 @@ export const ERROR_CATALOG = {
   PAYLOAD_TOO_LARGE: [413, 'The upload is too large.'],
   RATE_LIMITED: [429, 'Too many attempts. Please wait and try again.'],
   INTERNAL_ERROR: [500, 'Something went wrong on our side.'],
+  PDF_FAILED: [
+    503,
+    'The PDF could not be made. Check that Gotenberg is running and try again.',
+  ],
   MAIL_FAILED: [503, 'We could not send the email. Please try again.'],
 } as const satisfies Record<string, readonly [HttpStatus, string]>;
 

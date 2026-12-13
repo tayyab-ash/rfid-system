@@ -14,6 +14,7 @@ import { ApiBody, ApiConsumes } from '@nestjs/swagger';
 import { Can, Public } from '../../common/auth-user';
 import { AppException } from '../../common/errors/app.exception';
 import { BrandingDto, SaveBrandingDto } from './dto/branding.dto';
+import { PaymentSettingsDto } from './dto/payment-settings.dto';
 import { SettingsService } from './settings.service';
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
@@ -40,9 +41,9 @@ export class SettingsController {
   @Public()
   @Header('Cache-Control', 'public, max-age=31536000, immutable')
   async getLogo(): Promise<StreamableFile> {
-    return new StreamableFile(await this.settings.readLogo(), {
-      type: 'image/webp',
-    });
+    const logo = await this.settings.readLogo();
+    if (!logo) throw new AppException('NOT_FOUND');
+    return new StreamableFile(logo, { type: 'image/webp' });
   }
 
   @Put('logo')
@@ -66,5 +67,24 @@ export class SettingsController {
   @Can('settings.manage')
   removeLogo(): Promise<BrandingDto> {
     return this.settings.removeLogo();
+  }
+}
+
+@Controller('settings/payments')
+export class PaymentSettingsController {
+  constructor(private readonly settings: SettingsService) {}
+
+  @Get()
+  @Can('settings.manage')
+  getPaymentSettings(): Promise<PaymentSettingsDto> {
+    return this.settings.getPayments();
+  }
+
+  @Put()
+  @Can('settings.manage')
+  savePaymentSettings(
+    @Body() dto: PaymentSettingsDto,
+  ): Promise<PaymentSettingsDto> {
+    return this.settings.savePayments(dto);
   }
 }

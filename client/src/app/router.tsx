@@ -98,6 +98,51 @@ export const routes: RouteObject[] = [
                     'person_type.manage',
                     async () => (await import('@/features/person-types/person-type-page')).PersonTypePage,
                   ),
+                  protectedPage(
+                    '/print-queue',
+                    'card.print',
+                    async () => (await import('@/features/cards/print-queue-page')).PrintQueuePage,
+                  ),
+                  protectedPage(
+                    '/assign-rfid',
+                    'card.assign',
+                    async () => (await import('@/features/cards/assign-rfid-page')).AssignRfidPage,
+                  ),
+                  protectedPage(
+                    '/delivery',
+                    'card.deliver',
+                    async () => (await import('@/features/cards/delivery-page')).DeliveryPage,
+                  ),
+                  protectedPage(
+                    '/payments',
+                    'payment.manage',
+                    async () => (await import('@/features/payments/payments-page')).PaymentsPage,
+                  ),
+                  protectedPage(
+                    '/cards',
+                    'card.read',
+                    async () => (await import('@/features/cards/cards-page')).CardsPage,
+                  ),
+                  protectedPage(
+                    '/cards/:id',
+                    'card.read',
+                    async () => (await import('@/features/cards/card-page')).CardPage,
+                  ),
+                  protectedPage(
+                    '/card-types',
+                    'design.manage',
+                    async () => (await import('@/features/card-types/card-types-page')).CardTypesPage,
+                  ),
+                  protectedPage(
+                    '/designs',
+                    'design.manage',
+                    async () => (await import('@/features/designs/designs-page')).DesignsPage,
+                  ),
+                  protectedPage(
+                    '/bank-details',
+                    'settings.manage',
+                    async () => (await import('@/features/payments/bank-details-page')).BankDetailsPage,
+                  ),
                   lookupPage(DEPARTMENTS),
                   lookupPage(PROGRAMS),
                   lookupPage(PROGRAM_LEVELS),

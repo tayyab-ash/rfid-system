@@ -2,6 +2,7 @@ import z from 'zod';
 import { PrismaClient } from '../../generated/prisma/client';
 import { hashPassword } from '../../src/modules/auth/password';
 import { createPrismaAdapter } from '../../src/prisma/prisma.adapter';
+import { seedDesigns } from './designs';
 import { seedPersonTypes } from './person-types';
 import { seedRoles } from './roles';
 import { seedSampleData } from './sample-data';
@@ -46,7 +47,9 @@ async function main(): Promise<void> {
   await seedPersonTypes(prisma); // before the roles, which refer to them
   await seedRoles(prisma);
   await seedAdmin(env.SEED_ADMIN_EMAIL, env.SEED_ADMIN_PASSWORD);
-  if (env.SEED_SAMPLE_DATA === 'true') await seedSampleData(prisma);
+  const withSamples = env.SEED_SAMPLE_DATA === 'true';
+  if (withSamples) await seedSampleData(prisma);
+  await seedDesigns(prisma, withSamples);
 }
 
 main()

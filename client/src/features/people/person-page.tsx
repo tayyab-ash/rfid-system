@@ -7,6 +7,7 @@ import { ErrorState } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCan } from '@/features/auth/current-user';
+import { PersonCards } from '@/features/cards/person-cards';
 import type { PersonType } from '@/features/person-types/api';
 import { formatDateTime } from '@/lib/format';
 import { IMAGE_TYPES } from '@/lib/image-types';
@@ -83,19 +84,24 @@ function Profile({ person, type }: { person: Person; type: PersonType }) {
       />
       <div className="grid items-start gap-6 lg:grid-cols-[15rem_1fr_18rem]">
         <PhotoPanel person={person} canManage={canManage} />
-        <section aria-label="Details" className="bg-card rounded-lg border">
-          <dl className="divide-y text-sm">
-            <DetailRow label="Status">
-              <PersonState state={person.state} />
-              {person.blockReason && <span className="text-muted-foreground block text-xs">{person.blockReason}</span>}
-            </DetailRow>
-            {details.map(({ label, value }) => (
-              <DetailRow key={label} label={label}>
-                {value ?? <span className="text-muted-foreground">Not set</span>}
+        <div className="space-y-6">
+          {can('card.read', type.id) && <PersonCards person={person} />}
+          <section aria-label="Details" className="bg-card rounded-lg border">
+            <dl className="divide-y text-sm">
+              <DetailRow label="Status">
+                <PersonState state={person.state} />
+                {person.blockReason && (
+                  <span className="text-muted-foreground block text-xs">{person.blockReason}</span>
+                )}
               </DetailRow>
-            ))}
-          </dl>
-        </section>
+              {details.map(({ label, value }) => (
+                <DetailRow key={label} label={label}>
+                  {value ?? <span className="text-muted-foreground">Not set</span>}
+                </DetailRow>
+              ))}
+            </dl>
+          </section>
+        </div>
         <History personId={person.id} type={type} />
       </div>
 

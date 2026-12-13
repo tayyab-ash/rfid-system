@@ -50,7 +50,18 @@ function refreshSession(): Promise<unknown> {
 
 type RetriableConfig = InternalAxiosRequestConfig & { isRetry?: boolean };
 
+/** Errors of file downloads arrive as a Blob, like the file would have. */
+async function readBlobError(cause: unknown): Promise<void> {
+  if (!isAxiosError(cause) || !(cause.response?.data instanceof Blob)) return;
+  try {
+    cause.response.data = JSON.parse(await cause.response.data.text());
+  } catch {
+    cause.response.data = undefined;
+  }
+}
+
 api.interceptors.response.use(undefined, async (cause: unknown) => {
+  await readBlobError(cause);
   const error = toApiError(cause);
   const config = isAxiosError(cause) ? (cause.config as RetriableConfig | undefined) : undefined;
   const canRetry = error.code === 'UNAUTHENTICATED' && config && !config.isRetry && config.url !== '/auth/refresh';

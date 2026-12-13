@@ -13,6 +13,7 @@ const testEnv: Record<string, string> = {
   JWT_REFRESH_SECRET: 'r'.repeat(32),
   JWT_OTP_SECRET: 'o'.repeat(32),
   TOKEN_HASH_SECRET: 'h'.repeat(32),
+  GOTENBERG_URL: process.env.GOTENBERG_URL ?? 'http://localhost:3100',
   STORAGE_DIR: join(tmpdir(), 'rfid-test-storage'),
   APP_URL: 'http://localhost:5175',
   CORS_ORIGINS: 'http://localhost:5175',

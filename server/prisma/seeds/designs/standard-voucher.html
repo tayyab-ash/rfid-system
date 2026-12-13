@@ -1,0 +1,185 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Standard voucher</title>
+    <!-- A4 on its side, with three copies to cut apart -->
+    <meta name="page-size" content="297mm 210mm" />
+    <meta name="design-width" content="1123" />
+    <style>
+      body {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        font: 13px/1.45 'Inter', 'Noto Sans', 'Liberation Sans', sans-serif;
+        color: #16262d;
+      }
+      .copy {
+        display: flex;
+        flex-direction: column;
+        padding: 34px 26px 24px;
+      }
+      .copy + .copy {
+        border-left: 1px dashed #9aa9af;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 48px;
+        font-size: 16px;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+      header img {
+        height: 46px;
+        max-width: 90px;
+        object-fit: contain;
+      }
+      h1 {
+        margin: 18px 0 12px;
+        padding: 7px 10px;
+        background: var(--brand);
+        color: #fff;
+        font-size: 15px;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      .facts th {
+        width: 114px;
+        padding: 4px 0;
+        text-align: left;
+        font-weight: 400;
+        color: #5b6f78;
+        vertical-align: top;
+      }
+      .facts td {
+        padding: 4px 0;
+        font-weight: 600;
+      }
+      .amounts {
+        margin: 16px 0;
+      }
+      .amounts th,
+      .amounts td {
+        border: 1px solid #b8c4c9;
+        padding: 8px;
+        text-align: left;
+      }
+      .amounts th:last-child,
+      .amounts td:last-child {
+        text-align: right;
+        white-space: nowrap;
+      }
+      .total {
+        font-weight: 700;
+      }
+      .sign {
+        display: flex;
+        gap: 20px;
+        margin-top: auto;
+      }
+      .sign span {
+        flex: 1;
+        border-top: 1px solid #16262d;
+        padding-top: 4px;
+        font-size: 12px;
+      }
+      footer {
+        margin-top: 18px;
+        text-align: center;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+      <div class="copy">
+        <header>
+          <img src="{{brand.logo}}" alt="" />
+          <span>{{brand.name}}</span>
+        </header>
+        <h1>Payment voucher</h1>
+        <table class="facts">
+          <tr><th>Voucher no.</th><td>{{voucher.number}}</td></tr>
+          <tr><th>Date</th><td>{{voucher.date}}</td></tr>
+          <tr><th>Name</th><td>{{fullName}}</td></tr>
+          <tr data-if="guardianName"><th>Father/guardian</th><td>{{guardianName}}</td></tr>
+          <tr><th>ID</th><td>{{identifier}}</td></tr>
+          <tr data-if="department"><th>Department</th><td>{{department}}</td></tr>
+          <tr data-if="session"><th>Session</th><td>{{session}}</td></tr>
+        </table>
+        <table class="amounts">
+          <tr><th>Description</th><th>Amount ({{voucher.currency}})</th></tr>
+          <tr><td>Reprint: {{card.type}}</td><td>{{voucher.amount}}</td></tr>
+          <tr class="total"><td>Total</td><td>{{voucher.amount}}</td></tr>
+        </table>
+        <table class="facts bank" data-if="bank.accountNumber">
+          <tr data-if="bank.name"><th>Bank</th><td>{{bank.name}}</td></tr>
+          <tr data-if="bank.accountTitle"><th>Account title</th><td>{{bank.accountTitle}}</td></tr>
+          <tr><th>Account no.</th><td>{{bank.accountNumber}}</td></tr>
+          <tr data-if="bank.iban"><th>IBAN</th><td>{{bank.iban}}</td></tr>
+        </table>
+        <div class="sign"><span>Officer</span><span>Accounts</span></div>
+        <footer>Finance copy</footer>
+      </div>
+      <div class="copy">
+        <header>
+          <img src="{{brand.logo}}" alt="" />
+          <span>{{brand.name}}</span>
+        </header>
+        <h1>Payment voucher</h1>
+        <table class="facts">
+          <tr><th>Voucher no.</th><td>{{voucher.number}}</td></tr>
+          <tr><th>Date</th><td>{{voucher.date}}</td></tr>
+          <tr><th>Name</th><td>{{fullName}}</td></tr>
+          <tr data-if="guardianName"><th>Father/guardian</th><td>{{guardianName}}</td></tr>
+          <tr><th>ID</th><td>{{identifier}}</td></tr>
+          <tr data-if="department"><th>Department</th><td>{{department}}</td></tr>
+          <tr data-if="session"><th>Session</th><td>{{session}}</td></tr>
+        </table>
+        <table class="amounts">
+          <tr><th>Description</th><th>Amount ({{voucher.currency}})</th></tr>
+          <tr><td>Reprint: {{card.type}}</td><td>{{voucher.amount}}</td></tr>
+          <tr class="total"><td>Total</td><td>{{voucher.amount}}</td></tr>
+        </table>
+        <table class="facts bank" data-if="bank.accountNumber">
+          <tr data-if="bank.name"><th>Bank</th><td>{{bank.name}}</td></tr>
+          <tr data-if="bank.accountTitle"><th>Account title</th><td>{{bank.accountTitle}}</td></tr>
+          <tr><th>Account no.</th><td>{{bank.accountNumber}}</td></tr>
+          <tr data-if="bank.iban"><th>IBAN</th><td>{{bank.iban}}</td></tr>
+        </table>
+        <div class="sign"><span>Officer</span><span>Accounts</span></div>
+        <footer>Office copy</footer>
+      </div>
+      <div class="copy">
+        <header>
+          <img src="{{brand.logo}}" alt="" />
+          <span>{{brand.name}}</span>
+        </header>
+        <h1>Payment voucher</h1>
+        <table class="facts">
+          <tr><th>Voucher no.</th><td>{{voucher.number}}</td></tr>
+          <tr><th>Date</th><td>{{voucher.date}}</td></tr>
+          <tr><th>Name</th><td>{{fullName}}</td></tr>
+          <tr data-if="guardianName"><th>Father/guardian</th><td>{{guardianName}}</td></tr>
+          <tr><th>ID</th><td>{{identifier}}</td></tr>
+          <tr data-if="department"><th>Department</th><td>{{department}}</td></tr>
+          <tr data-if="session"><th>Session</th><td>{{session}}</td></tr>
+        </table>
+        <table class="amounts">
+          <tr><th>Description</th><th>Amount ({{voucher.currency}})</th></tr>
+          <tr><td>Reprint: {{card.type}}</td><td>{{voucher.amount}}</td></tr>
+          <tr class="total"><td>Total</td><td>{{voucher.amount}}</td></tr>
+        </table>
+        <table class="facts bank" data-if="bank.accountNumber">
+          <tr data-if="bank.name"><th>Bank</th><td>{{bank.name}}</td></tr>
+          <tr data-if="bank.accountTitle"><th>Account title</th><td>{{bank.accountTitle}}</td></tr>
+          <tr><th>Account no.</th><td>{{bank.accountNumber}}</td></tr>
+          <tr data-if="bank.iban"><th>IBAN</th><td>{{bank.iban}}</td></tr>
+        </table>
+        <div class="sign"><span>Officer</span><span>Accounts</span></div>
+        <footer>Cardholder copy</footer>
+      </div>
+  </body>
+</html>

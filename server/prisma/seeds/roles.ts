@@ -11,12 +11,23 @@ type SeedRole = {
   permissionsFor?: Partial<Record<'students' | 'employees', Permission[]>>;
 };
 
-const READ_EVERYTHING: Permission[] = ['person.read', 'user.read', 'role.read'];
+const READ_EVERYTHING: Permission[] = [
+  'person.read',
+  'card.read',
+  'user.read',
+  'role.read',
+];
 const MANAGE_PEOPLE: Permission[] = [
   'person.read',
   'person.manage',
   'person.block',
   'person.import',
+];
+
+const HANDLE_CARDS: Permission[] = [
+  'card.read',
+  'card.request',
+  'card.deliver',
 ];
 
 /**
@@ -37,6 +48,12 @@ export const SEED_ROLES: SeedRole[] = [
     permissions: [
       ...READ_EVERYTHING,
       ...MANAGE_PEOPLE,
+      ...HANDLE_CARDS,
+      'card.print',
+      'card.assign',
+      'card.override',
+      'payment.manage',
+      'design.manage',
       'person.delete',
       'person_type.manage',
       'lookup.manage',
@@ -53,28 +70,30 @@ export const SEED_ROLES: SeedRole[] = [
     name: 'Student Affairs',
     description: 'Student records, card requests and delivery.',
     permissions: [],
-    permissionsFor: { students: MANAGE_PEOPLE },
+    permissionsFor: { students: [...MANAGE_PEOPLE, ...HANDLE_CARDS] },
   },
   {
     name: 'HR',
     description: 'Employee records, card requests and delivery.',
     permissions: [],
-    permissionsFor: { employees: [...MANAGE_PEOPLE, 'person.delete'] },
+    permissionsFor: {
+      employees: [...MANAGE_PEOPLE, ...HANDLE_CARDS, 'person.delete'],
+    },
   },
   {
     name: 'Procurement',
     description: 'Prints cards.',
-    permissions: ['person.read'],
+    permissions: ['person.read', 'card.read', 'card.print'],
   },
   {
     name: 'RFID Team',
     description: 'Assigns RFID numbers to printed cards.',
-    permissions: ['person.read'],
+    permissions: ['person.read', 'card.read', 'card.assign'],
   },
   {
     name: 'Finance',
     description: 'Records reprint payments.',
-    permissions: [],
+    permissions: ['payment.manage'],
   },
   {
     name: 'Gate Operator',

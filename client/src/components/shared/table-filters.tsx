@@ -5,10 +5,15 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 
 const TYPING_PAUSE_MS = 300;
 
-type SearchBoxProps = { label: string; value: string | undefined; onChange: (value: string) => void };
+type SearchBoxProps = {
+  label: string;
+  value: string | undefined;
+  onChange: (value: string) => void;
+  autoFocus?: boolean;
+};
 
 /** Applies the search after a short pause in typing. */
-export function SearchBox({ label, value = '', onChange }: SearchBoxProps) {
+export function SearchBox({ label, value = '', onChange, autoFocus }: SearchBoxProps) {
   const [text, setText] = useState(value);
   const apply = useEffectEvent(() => {
     if (text.trim() !== value) onChange(text.trim());
@@ -26,8 +31,11 @@ export function SearchBox({ label, value = '', onChange }: SearchBoxProps) {
         aria-label={label}
         placeholder={label}
         className="ps-8"
+        autoFocus={autoFocus}
         value={text}
         onChange={(event) => setText(event.target.value)}
+        // A card reader ends with Enter. The next scan then replaces this one
+        onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.select()}
       />
     </div>
   );

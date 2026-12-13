@@ -55,3 +55,7 @@ export const fromDbDate = (date: Date | null): string | null =>
 export const today = (now = new Date()): string =>
   // The Swedish locale formats dates as YYYY-MM-DD
   new Intl.DateTimeFormat('sv-SE', { timeZone: ENV.TIMEZONE }).format(now);
+
+/** Dates on printed cards and vouchers: "31/01/2026". */
+export const toPrintDate = (iso: string | null): string =>
+  iso ? iso.split('-').reverse().join('/') : '';

@@ -13,6 +13,7 @@ import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/bootstrap';
 import { Grant, parseGrant } from '../src/common/permissions';
 import { Mail, MailService } from '../src/common/mail/mail.service';
+import { HtmlBundle, PdfService } from '../src/common/pdf/pdf.service';
 import { hashPassword } from '../src/modules/auth/password';
 import {
   PERSON_FIELD_KEYS,
@@ -27,14 +28,16 @@ export type Browser = ReturnType<typeof request.agent>;
 
 export class Harness {
   readonly sentMail: Mail[] = [];
+  /** What was sent to Gotenberg, unless the real one is used. */
+  readonly printed: HtmlBundle[] = [];
   /** Set to make the next emails fail. */
   mailError: Error | null = null;
   app: NestExpressApplication;
   prisma: PrismaService;
 
-  static async start(): Promise<Harness> {
+  static async start({ realPdf = false } = {}): Promise<Harness> {
     const harness = new Harness();
-    const module = await Test.createTestingModule({
+    const builder = Test.createTestingModule({
       imports: [AppModule, DiscoveryModule],
     })
       .overrideProvider(MailService)
@@ -44,20 +47,32 @@ export class Harness {
           harness.sentMail.push(mail);
           return Promise.resolve();
         },
-      })
-      .compile();
+      });
+    if (!realPdf) {
+      const print = (bundle: HtmlBundle): Promise<Buffer> => {
+        harness.printed.push(bundle);
+        return Promise.resolve(Buffer.from('%PDF-fake'));
+      };
+      builder
+        .overrideProvider(PdfService)
+        .useValue({ toPdf: print, toPng: print });
+    }
+    const module = await builder.compile();
     harness.app = module.createNestApplication<NestExpressApplication>();
     configureApp(harness.app);
-    await harness.app.init();
+    // Otherwise supertest opens a new port on all addresses for each request,
+    // and another program using that port on 127.0.0.1 gets the request instead
+    await harness.app.listen(0, '127.0.0.1');
     harness.prisma = harness.app.get(PrismaService);
     return harness;
   }
 
   async reset(): Promise<void> {
     this.sentMail.length = 0;
+    this.printed.length = 0;
     this.mailError = null;
     await this.prisma
-      .$executeRaw`TRUNCATE users, audit_logs, roles, settings, departments, programs, program_levels, academic_sessions, person_types RESTART IDENTITY CASCADE`;
+      .$executeRaw`TRUNCATE users, audit_logs, roles, settings, departments, programs, program_levels, academic_sessions, person_types, card_types, designs, cards, vouchers RESTART IDENTITY CASCADE`;
   }
 
   createRole(permissions: Grant[] | 'all'): Promise<Role> {

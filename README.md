@@ -10,6 +10,8 @@ ID card management: people records, card requests, printing, RFID assignment, de
 Needs Node 22 or later and Docker (or any PostgreSQL 16+).
 
 1. Start PostgreSQL on port 5433: `docker compose -f docker-compose.dev.yml up -d`
+
+   Cards and vouchers also need [Gotenberg](https://gotenberg.dev). If you have none running yet, add `--profile pdf` before `up` to start it on port 3100. Otherwise set `GOTENBERG_URL` in `server/.env` to yours.
 2. In `server/`:
    1. `npm install`
    2. Copy `.env.example` to `.env`, then fill in the secrets and the first administrator's password.
@@ -25,11 +27,33 @@ After pulling changes, run `npm install`, `npx prisma migrate deploy` and `npm r
 
 | Where | Command | Purpose |
 |---|---|---|
-| `server/` | `npm test` | Unit and integration tests; uses the `rfid_test` database |
+| `server/` | `npm test` | Unit and integration tests; uses the `rfid_test` database. Tests of real PDFs are skipped when Gotenberg is not running |
 | `server/` | `npm run db:migrate` | Create a migration after editing `prisma/schema.prisma` |
 | `server/` | `npm run openapi` | Regenerate the client's API types after changing a route or DTO |
 | `client/` | `npm test` | Client tests |
 | both | `npm run lint`, `npm run typecheck`, `npm run build` | Checks before finishing a change |
+
+## Cards
+
+| Status | Next step | Permission |
+|---|---|---|
+| `PENDING` | Print. A reprint with a fee waits here until its voucher is paid | `card.print` |
+| `PRINTED` | Assign an RFID number | `card.assign` |
+| `ASSIGNED` | Deliver, after comparing a number the person shows | `card.deliver` |
+| `DELIVERED` | In use, until it is reported lost or replaced | `card.request` |
+| `LOST`, `CANCELLED` | The end | |
+
+The steps are in `server/src/modules/cards/card-state.ts`. Only `card.override` can set a status outside them, with a reason.
+
+## Card and voucher designs
+
+A design is an HTML file, or a ZIP with the HTML, its images and fonts. Import it on the Designs screen, which lists every placeholder, then choose it under Card types (cards) or Bank details (vouchers). The files in `server/prisma/seeds/designs/` are good examples to start from.
+
+- Each element with `data-page` is one side of the card.
+- `<meta name="page-size" content="54mm 85.6mm">` is the paper size, and `<meta name="design-width" content="638">` the width in pixels the design was drawn at.
+- `{{fullName}}` shows a value. `data-if="photo"` prints an element only when there is one, `data-unless="photo"` only when there is none.
+- Scripts, links to other websites and unknown tags are removed on import, and the screen says what was removed.
+- Gotenberg only has a few fonts. Put others in the ZIP and use `@font-face`.
 
 ## Conventions
 
@@ -41,4 +65,5 @@ After pulling changes, run `npm install`, `npx prisma migrate deploy` and `npm r
 - Names, colors, roles and lists belong in the database, not in code, so each customer can change them.
 - Throw `AppException` with a code from `server/src/common/errors/app.exception.ts`. Every error response has the shape `{ error: { code, message, fields?, requestId } }`.
 - Record changes with `AuditService`, passing the transaction so both are saved together.
+- Everything sent to Gotenberg goes through `renderDocument()` or `renderPreview()` in `server/src/modules/designs/render-design.ts`. They add the policy that blocks scripts and network access.
 - Lists use `PageQueryDto` on the server, and `DataTable` with `useTableParams` on the client.

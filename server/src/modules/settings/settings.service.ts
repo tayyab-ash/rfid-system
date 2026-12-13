@@ -3,19 +3,36 @@ import { randomUUID } from 'node:crypto';
 import z from 'zod';
 import type { Prisma } from '../../../generated/prisma/client';
 import { AuditService } from '../../common/audit/audit.service';
-import { AppException } from '../../common/errors/app.exception';
 import { toSafeWebp } from '../../common/storage/images';
 import { StorageService } from '../../common/storage/storage.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { BrandingDto, SaveBrandingDto } from './dto/branding.dto';
+import type { PaymentSettingsDto } from './dto/payment-settings.dto';
 
-/** Defaults apply to anything not saved yet, so new settings need no migration. */
-const brandingSchema = z.object({
-  name: z.string().default('RFID System'),
-  color: z.string().default('#0d6b84'),
-  logoVersion: z.string().nullable().default(null),
-});
-const BRANDING_KEY = 'branding';
+type Section<T> = { key: string; schema: z.ZodType<T> };
+
+// Defaults apply to anything not saved yet, so new settings need no migration
+
+const BRANDING: Section<BrandingDto> = {
+  key: 'branding',
+  schema: z.object({
+    name: z.string().default('RFID System'),
+    color: z.string().default('#0d6b84'),
+    logoVersion: z.string().nullable().default(null),
+  }),
+};
+
+const PAYMENTS: Section<PaymentSettingsDto> = {
+  key: 'payments',
+  schema: z.object({
+    currency: z.string().default('Rs.'),
+    bankName: z.string().default(''),
+    accountTitle: z.string().default(''),
+    accountNumber: z.string().default(''),
+    iban: z.string().default(''),
+    voucherDesignId: z.string().nullable().default(null),
+  }),
+};
 const LOGO_MAX_SIZE = 512;
 
 const logoKey = (version: string): string => `branding/logo-${version}.webp`;
@@ -28,11 +45,8 @@ export class SettingsService {
     private readonly audit: AuditService,
   ) {}
 
-  async getBranding(
-    db: Prisma.TransactionClient = this.prisma,
-  ): Promise<BrandingDto> {
-    const row = await db.setting.findUnique({ where: { key: BRANDING_KEY } });
-    return brandingSchema.parse(row?.value ?? {});
+  getBranding(): Promise<BrandingDto> {
+    return this.read(this.prisma, BRANDING);
   }
 
   saveBranding({ name, color }: SaveBrandingDto): Promise<BrandingDto> {
@@ -52,31 +66,59 @@ export class SettingsService {
     return this.changeBranding({ logoVersion: null });
   }
 
-  async readLogo(): Promise<Buffer> {
+  /** Null when there is no logo. */
+  async readLogo(): Promise<Buffer | null> {
     const { logoVersion } = await this.getBranding();
-    const logo = logoVersion && (await this.storage.read(logoKey(logoVersion)));
-    if (!logo) throw new AppException('NOT_FOUND');
-    return logo;
+    return logoVersion ? this.storage.read(logoKey(logoVersion)) : null;
+  }
+
+  async getPayments(): Promise<PaymentSettingsDto> {
+    return this.read(this.prisma, PAYMENTS);
+  }
+
+  async savePayments(dto: PaymentSettingsDto): Promise<PaymentSettingsDto> {
+    return (await this.change(PAYMENTS, dto)).after;
   }
 
   private async changeBranding(
     changes: Partial<BrandingDto>,
   ): Promise<BrandingDto> {
-    const { before, after } = await this.prisma.$transaction(async (tx) => {
+    const { before, after } = await this.change(BRANDING, changes);
+    if (before.logoVersion && before.logoVersion !== after.logoVersion) {
+      await this.storage.remove(logoKey(before.logoVersion));
+    }
+    return after;
+  }
+
+  private async read<T>(
+    db: Prisma.TransactionClient,
+    section: Section<T>,
+  ): Promise<T> {
+    const row = await db.setting.findUnique({ where: { key: section.key } });
+    return section.schema.parse(row?.value ?? {});
+  }
+
+  private change<T extends object>(
+    section: Section<T>,
+    changes: Partial<T>,
+  ): Promise<{ before: T; after: T }> {
+    const { key } = section;
+    return this.prisma.$transaction(async (tx) => {
       // Serializes changes, so two admins saving together both take effect
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('settings'))`;
-      const before = await this.getBranding(tx);
+      const before = await this.read(tx, section);
       const after = { ...before, ...changes };
+      const value = after as Prisma.InputJsonObject;
       await tx.setting.upsert({
-        where: { key: BRANDING_KEY },
-        create: { key: BRANDING_KEY, value: after },
-        update: { value: after },
+        where: { key },
+        create: { key, value },
+        update: { value },
       });
       await this.audit.record(
         {
-          action: 'settings.branding_updated',
+          action: `settings.${key}_updated`,
           entityType: 'setting',
-          entityId: BRANDING_KEY,
+          entityId: key,
           before,
           after,
         },
@@ -84,9 +126,5 @@ export class SettingsService {
       );
       return { before, after };
     });
-    if (before.logoVersion && before.logoVersion !== after.logoVersion) {
-      await this.storage.remove(logoKey(before.logoVersion));
-    }
-    return after;
   }
 }

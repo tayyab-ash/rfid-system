@@ -2,8 +2,8 @@ import { parse } from 'csv-parse/sync';
 import { readSheet } from 'read-excel-file/node';
 import writeSheet from 'write-excel-file/node';
 import { AppException } from '../../common/errors/app.exception';
+import { assertReasonableZip } from '../../common/zip';
 import type { RawValue } from '../people/person-rules';
-import { assertReasonableZip } from './archive';
 
 export const MAX_ROWS = 20_000;
 const MAX_COLUMNS = 100;

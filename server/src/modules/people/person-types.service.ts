@@ -96,6 +96,12 @@ export class PersonTypesService {
           'There are still people of this type. Make it inactive instead.',
         );
       }
+      if ((await tx.cardType.count({ where: { personTypeId: id } })) > 0) {
+        throw new AppException(
+          'CONFLICT',
+          'There are still card types for these people. Delete those first.',
+        );
+      }
       await tx.rolePermission.deleteMany({ where: { scope: id } });
       await tx.personType.delete({ where: { id } });
       await this.audit.record(

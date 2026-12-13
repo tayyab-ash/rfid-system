@@ -1,0 +1,147 @@
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Param,
+  ParseUUIDPipe,
+  Post,
+  Query,
+  StreamableFile,
+} from '@nestjs/common';
+import { Can, CurrentUser } from '../../common/auth-user';
+import type { AuthUser } from '../../common/auth-user';
+import { CardsService } from './cards.service';
+import {
+  AssignRfidDto,
+  CardDto,
+  CardEventDto,
+  CardIdsDto,
+  CardPageDto,
+  CardQueryDto,
+  ChangedCountDto,
+  CloseCardDto,
+  DeliverCardDto,
+  OverrideCardDto,
+  RequestCardDto,
+} from './dto/card.dto';
+
+@Controller('cards')
+export class CardsController {
+  constructor(private readonly cards: CardsService) {}
+
+  @Get()
+  @Can('card.read')
+  listCards(
+    @CurrentUser() actor: AuthUser,
+    @Query() query: CardQueryDto,
+  ): Promise<CardPageDto> {
+    return this.cards.list(actor, query);
+  }
+
+  @Post()
+  @Can('card.request')
+  requestCard(
+    @CurrentUser() actor: AuthUser,
+    @Body() dto: RequestCardDto,
+  ): Promise<CardDto> {
+    return this.cards.request(actor, dto);
+  }
+
+  /** One PDF with the chosen cards. Does not change their status. */
+  @Post('print-file')
+  @Can('card.print')
+  @HttpCode(200)
+  async downloadPrintFile(
+    @CurrentUser() actor: AuthUser,
+    @Body() { ids }: CardIdsDto,
+  ): Promise<StreamableFile> {
+    return new StreamableFile(await this.cards.printFile(actor, ids), {
+      type: 'application/pdf',
+      disposition: `attachment; filename="cards-${ids.length}.pdf"`,
+    });
+  }
+
+  @Post('printed')
+  @Can('card.print')
+  @HttpCode(200)
+  markCardsPrinted(
+    @CurrentUser() actor: AuthUser,
+    @Body() { ids }: CardIdsDto,
+  ): Promise<ChangedCountDto> {
+    return this.cards.markPrinted(actor, ids);
+  }
+
+  @Get(':id')
+  @Can('card.read')
+  getCard(
+    @CurrentUser() actor: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<CardDto> {
+    return this.cards.get(actor, id);
+  }
+
+  @Get(':id/history')
+  @Can('card.read')
+  getCardHistory(
+    @CurrentUser() actor: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<CardEventDto[]> {
+    return this.cards.history(actor, id);
+  }
+
+  @Post(':id/rfid')
+  @Can('card.assign')
+  @HttpCode(200)
+  assignRfid(
+    @CurrentUser() actor: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: AssignRfidDto,
+  ): Promise<CardDto> {
+    return this.cards.assign(actor, id, dto);
+  }
+
+  @Post(':id/deliver')
+  @Can('card.deliver')
+  @HttpCode(200)
+  deliverCard(
+    @CurrentUser() actor: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: DeliverCardDto,
+  ): Promise<CardDto> {
+    return this.cards.deliver(actor, id, dto);
+  }
+
+  @Post(':id/lost')
+  @Can('card.request')
+  @HttpCode(200)
+  reportCardLost(
+    @CurrentUser() actor: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CloseCardDto,
+  ): Promise<CardDto> {
+    return this.cards.reportLost(actor, id, dto);
+  }
+
+  @Post(':id/cancel')
+  @Can('card.request')
+  @HttpCode(200)
+  cancelCard(
+    @CurrentUser() actor: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: CloseCardDto,
+  ): Promise<CardDto> {
+    return this.cards.cancel(actor, id, dto);
+  }
+
+  @Post(':id/status')
+  @Can('card.override')
+  @HttpCode(200)
+  overrideCardStatus(
+    @CurrentUser() actor: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: OverrideCardDto,
+  ): Promise<CardDto> {
+    return this.cards.override(actor, id, dto);
+  }
+}

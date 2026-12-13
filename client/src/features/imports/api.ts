@@ -61,7 +61,7 @@ export function useStartImport() {
 export const useDiscardImport = () => useMutation({ mutationFn: (id: string) => api.delete(`/imports/${id}`) });
 
 export const useDownloadTemplate = () =>
-  useMutation({ mutationFn: (typeId: string) => downloadFile('/imports/template', { typeId }) });
+  useMutation({ mutationFn: (typeId: string) => downloadFile('/imports/template', { params: { typeId } }) });
 
 export const useDownloadProblems = () =>
   useMutation({ mutationFn: (id: string) => downloadFile(`/imports/${id}/problems`) });

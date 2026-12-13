@@ -234,6 +234,348 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPaymentSettings"];
+        put: operations["savePaymentSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listCards"];
+        put?: never;
+        post: operations["requestCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards/print-file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** One PDF with the chosen cards. Does not change their status. */
+        post: operations["downloadPrintFile"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards/printed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["markCardsPrinted"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getCard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards/{id}/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getCardHistory"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards/{id}/rfid": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["assignRfid"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards/{id}/deliver": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["deliverCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards/{id}/lost": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reportCardLost"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["cancelCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards/{id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["overrideCardStatus"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/card-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open to everyone signed in: it fills forms and filters. */
+        get: operations["listCardTypes"];
+        put?: never;
+        post: operations["createCardType"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/card-types/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateCardType"];
+        post?: never;
+        delete: operations["deleteCardType"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vouchers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listVouchers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vouchers/{id}/pay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["payVoucher"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vouchers/{id}/pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Needs card.request or payment.manage, which the service checks. */
+        get: operations["downloadVoucher"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/designs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listDesigns"];
+        put?: never;
+        /** Imports an .html file, or a .zip with one .html file and its images. */
+        post: operations["createDesign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/designs/placeholders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Everything a design can show. */
+        get: operations["listPlaceholders"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/designs/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateDesign"];
+        post?: never;
+        delete: operations["deleteDesign"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/designs/{id}/file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sent as a download, so the browser never shows the HTML on our address. */
+        get: operations["downloadDesign"];
+        put: operations["replaceDesignFile"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/designs/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["previewDesign"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/imports": {
         parameters: {
             query?: never;
@@ -760,6 +1102,211 @@ export interface components {
             /** @description Main color as #rrggbb. The client adjusts its lightness for contrast. */
             color: string;
         };
+        PaymentSettingsDto: {
+            /** @description Written before amounts, such as "Rs." or "USD". */
+            currency: string;
+            bankName: string;
+            accountTitle: string;
+            accountNumber: string;
+            iban: string;
+            /**
+             * Format: uuid
+             * @description Null uses the oldest voucher design.
+             */
+            voucherDesignId: string | null;
+        };
+        CardPersonDto: {
+            id: string;
+            typeId: string;
+            fullName: string;
+            identifier: string;
+            departmentName: string | null;
+            photoVersion: string | null;
+        };
+        CardTypeRefDto: {
+            id: string;
+            name: string;
+        };
+        CardVoucherDto: {
+            /** @enum {string} */
+            status: "PENDING" | "PAID" | "CANCELLED";
+            id: string;
+            /** @description Such as "INV-000123". */
+            number: string;
+            amount: number;
+            currency: string;
+        };
+        CardDto: {
+            /** @enum {string} */
+            status: "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST" | "CANCELLED";
+            /** @enum {string} */
+            priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
+            /**
+             * @description Null for a first card.
+             * @enum {string|null}
+             */
+            reprintCause: "LOST" | "DAMAGED" | "INSTITUTION" | null;
+            id: string;
+            cardNumber: string;
+            notes: string | null;
+            rfidNumber: string | null;
+            person: components["schemas"]["CardPersonDto"];
+            cardType: components["schemas"]["CardTypeRefDto"];
+            requestedByName: string | null;
+            /** @description The reprint fee, if there is one. */
+            voucher: components["schemas"]["CardVoucherDto"] | null;
+            /** Format: date-time */
+            downloadedAt: string | null;
+            /** Format: date-time */
+            printedAt: string | null;
+            /** Format: date-time */
+            assignedAt: string | null;
+            /** Format: date-time */
+            deliveredAt: string | null;
+            /** Format: date-time */
+            closedAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        CardPageDto: {
+            items: components["schemas"]["CardDto"][];
+            total: number;
+        };
+        RequestCardDto: {
+            /** Format: uuid */
+            personId: string;
+            /** Format: uuid */
+            cardTypeId: string;
+            /** @enum {string} */
+            priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
+            /**
+             * @description Set to replace a card the person already had.
+             * @enum {string|null}
+             */
+            reprintCause?: "LOST" | "DAMAGED" | "INSTITUTION" | null;
+            notes?: string | null;
+        };
+        CardIdsDto: {
+            ids: string[];
+        };
+        ChangedCountDto: {
+            changed: number;
+        };
+        CardEventDto: {
+            id: string;
+            action: string;
+            actorName: string | null;
+            /** @description A reason or note that was given with it. */
+            note: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AssignRfidDto: {
+            /** @description As the reader sends it. Spaces, colons and hyphens are removed. */
+            rfidNumber: string;
+        };
+        DeliverCardDto: {
+            /**
+             * @description What the person showed.
+             * @enum {string}
+             */
+            proof: "identifier" | "nationalId";
+            value: string;
+            notes?: string | null;
+        };
+        CloseCardDto: {
+            reason?: string | null;
+        };
+        OverrideCardDto: {
+            /** @enum {string} */
+            status: "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST" | "CANCELLED";
+            reason: string;
+        };
+        CardTypeDto: {
+            id: string;
+            name: string;
+            personTypeId: string;
+            designId: string | null;
+            designName: string | null;
+            reprintFee: number;
+            isActive: boolean;
+        };
+        SaveCardTypeDto: {
+            name: string;
+            /**
+             * Format: uuid
+             * @description Who can get it. Cannot change once there are cards.
+             */
+            personTypeId: string;
+            /** Format: uuid */
+            designId?: string | null;
+            reprintFee: number;
+            isActive: boolean;
+        };
+        VoucherDto: {
+            /** @enum {string} */
+            status: "PENDING" | "PAID" | "CANCELLED";
+            /** @enum {string} */
+            cardStatus: "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST" | "CANCELLED";
+            reference: string | null;
+            /** Format: date-time */
+            paidAt: string | null;
+            receivedByName: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            person: components["schemas"]["CardPersonDto"];
+            cardType: components["schemas"]["CardTypeRefDto"];
+            cardId: string;
+            cardNumber: string;
+            id: string;
+            /** @description Such as "INV-000123". */
+            number: string;
+            amount: number;
+            currency: string;
+        };
+        VoucherPageDto: {
+            items: components["schemas"]["VoucherDto"][];
+            total: number;
+            /** @description Sum of all that match the filters, not just this page. */
+            totalAmount: number;
+        };
+        PayVoucherDto: {
+            /** @description Bank slip or receipt number. */
+            reference?: string | null;
+        };
+        DesignDto: {
+            /** @enum {string} */
+            kind: "CARD" | "VOUCHER";
+            id: string;
+            pageCount: number;
+            /** @description What the import left out or did not understand. */
+            warnings: string[];
+            /** @description Names of the card types that use it. */
+            usedBy: string[];
+            /** Format: date-time */
+            updatedAt: string;
+            name: string;
+            widthMm: number;
+            heightMm: number;
+            /** @description Width in pixels the HTML was drawn at. */
+            canvasWidth: number;
+        };
+        PlaceholderDto: {
+            name: string;
+            label: string;
+        };
+        PlaceholderGroupDto: {
+            kinds: ("CARD" | "VOUCHER")[];
+            title: string;
+            items: components["schemas"]["PlaceholderDto"][];
+        };
+        UpdateDesignDto: {
+            name: string;
+            widthMm: number;
+            heightMm: number;
+            /** @description Width in pixels the HTML was drawn at. */
+            canvasWidth: number;
+        };
         ImportCountsDto: {
             ready: number;
             invalid: number;
@@ -773,7 +1320,7 @@ export interface components {
             typeId: string;
             fileName: string;
             /** @enum {string} */
-            status: "preview" | "done" | "running" | "failed";
+            status: "done" | "preview" | "running" | "failed";
             counts: components["schemas"]["ImportCountsDto"];
             /** @description Columns that match no field and are left out. */
             ignoredColumns: string[];
@@ -1012,7 +1559,7 @@ export interface components {
         };
         PermissionDto: {
             /** @enum {string} */
-            key: "person.read" | "person.manage" | "person.block" | "person.delete" | "person.import" | "person_type.manage" | "lookup.manage" | "settings.manage" | "user.read" | "user.manage" | "role.read" | "role.manage";
+            key: "person.read" | "person.manage" | "person.block" | "person.delete" | "person.import" | "card.read" | "card.request" | "card.print" | "card.assign" | "card.deliver" | "card.override" | "payment.manage" | "person_type.manage" | "lookup.manage" | "design.manage" | "settings.manage" | "user.read" | "user.manage" | "role.read" | "role.manage";
             label: string;
         };
         PermissionGroupDto: {
@@ -1427,6 +1974,649 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["BrandingDto"];
                 };
+            };
+        };
+    };
+    getPaymentSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentSettingsDto"];
+                };
+            };
+        };
+    };
+    savePaymentSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentSettingsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentSettingsDto"];
+                };
+            };
+        };
+    };
+    listCards: {
+        parameters: {
+            query: {
+                status?: "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST" | "CANCELLED";
+                /** @description "printable": waiting for print, with nothing left to pay. */
+                queue?: "printable";
+                priority?: "LOW" | "NORMAL" | "HIGH" | "URGENT";
+                kind?: "first" | "reprint";
+                cardTypeId?: string;
+                departmentId?: string;
+                personId?: string;
+                /** @description "priority" puts the most urgent first, then the oldest. */
+                sort: "createdAt" | "updatedAt" | "priority";
+                q?: string;
+                page: number;
+                pageSize: number;
+                order: "asc" | "desc";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardPageDto"];
+                };
+            };
+        };
+    };
+    requestCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestCardDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardDto"];
+                };
+            };
+        };
+    };
+    downloadPrintFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardIdsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    markCardsPrinted: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CardIdsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangedCountDto"];
+                };
+            };
+        };
+    };
+    getCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardDto"];
+                };
+            };
+        };
+    };
+    getCardHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardEventDto"][];
+                };
+            };
+        };
+    };
+    assignRfid: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignRfidDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardDto"];
+                };
+            };
+        };
+    };
+    deliverCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeliverCardDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardDto"];
+                };
+            };
+        };
+    };
+    reportCardLost: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseCardDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardDto"];
+                };
+            };
+        };
+    };
+    cancelCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseCardDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardDto"];
+                };
+            };
+        };
+    };
+    overrideCardStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OverrideCardDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardDto"];
+                };
+            };
+        };
+    };
+    listCardTypes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardTypeDto"][];
+                };
+            };
+        };
+    };
+    createCardType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveCardTypeDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardTypeDto"];
+                };
+            };
+        };
+    };
+    updateCardType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveCardTypeDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardTypeDto"];
+                };
+            };
+        };
+    };
+    deleteCardType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listVouchers: {
+        parameters: {
+            query: {
+                status?: "PENDING" | "PAID" | "CANCELLED";
+                sort: "createdAt" | "paidAt" | "number";
+                q?: string;
+                page: number;
+                pageSize: number;
+                order: "asc" | "desc";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoucherPageDto"];
+                };
+            };
+        };
+    };
+    payVoucher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PayVoucherDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoucherDto"];
+                };
+            };
+        };
+    };
+    downloadVoucher: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listDesigns: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesignDto"][];
+                };
+            };
+        };
+    };
+    createDesign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    name?: string;
+                    /** @enum {string} */
+                    kind?: "CARD" | "VOUCHER";
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesignDto"];
+                };
+            };
+        };
+    };
+    listPlaceholders: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlaceholderGroupDto"][];
+                };
+            };
+        };
+    };
+    updateDesign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateDesignDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesignDto"];
+                };
+            };
+        };
+    };
+    deleteDesign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    downloadDesign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    replaceDesignFile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file?: string;
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DesignDto"];
+                };
+            };
+        };
+    };
+    previewDesign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
