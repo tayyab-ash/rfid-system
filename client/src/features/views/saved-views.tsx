@@ -17,6 +17,7 @@ import { useDeleteView, useSaveView, useViews } from './api';
 function toQuery(search: URLSearchParams): string {
   const query = new URLSearchParams(search);
   query.delete('page');
+  query.delete('import'); // an open dialog, not a filter
   query.sort();
   return query.toString();
 }

@@ -74,6 +74,7 @@ export function AuditLogPage() {
         label="Audit log"
         columns={columns}
         getRowId={(entry) => entry.id}
+        getRowAction={(entry) => () => setOpened(entry)}
         data={log.data}
         error={log.error}
         isFetching={log.isFetching}

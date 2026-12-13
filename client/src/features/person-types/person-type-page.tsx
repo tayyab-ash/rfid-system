@@ -195,20 +195,20 @@ function BuiltInFields({ form }: { form: UseFormReturn<Values> }) {
   const { errors: formErrors } = useFormState({ control: form.control });
   return (
     <section aria-labelledby="built-in-heading">
-      <h2 id="built-in-heading" className="text-sm font-semibold">
+      <h2 id="built-in-heading" className="text-lg font-semibold">
         Standard fields
       </h2>
       <p className="text-muted-foreground mb-3 text-xs">
         Rename them to match your own words. Everyone also has a name.
       </p>
-      <div className="bg-card rounded-lg border">
+      <div className="panel">
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <TableHead className="px-3">Name</TableHead>
-              <TableHead className="px-3">What it is</TableHead>
-              <TableHead className="px-3">Use</TableHead>
-              <TableHead className="px-3">Number layout</TableHead>
+              <TableHead>Name</TableHead>
+              <TableHead>What it is</TableHead>
+              <TableHead>Use</TableHead>
+              <TableHead>Number layout</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -216,7 +216,7 @@ function BuiltInFields({ form }: { form: UseFormReturn<Values> }) {
               const errors = formErrors.fields?.[index];
               return (
                 <TableRow key={id} className="align-top hover:bg-transparent">
-                  <TableCell className="px-3">
+                  <TableCell>
                     <Input
                       aria-label={`Name of ${FIELD_PURPOSE[field]}`}
                       aria-invalid={!!errors?.label}
@@ -226,7 +226,7 @@ function BuiltInFields({ form }: { form: UseFormReturn<Values> }) {
                     <FieldError errors={[errors?.label]} />
                   </TableCell>
                   <TableCell className="text-muted-foreground px-3 py-3.5">{FIELD_PURPOSE[field]}</TableCell>
-                  <TableCell className="px-3">
+                  <TableCell>
                     {field === 'identifier' ? (
                       <span className="block py-1.5">Always required</span>
                     ) : (
@@ -241,7 +241,7 @@ function BuiltInFields({ form }: { form: UseFormReturn<Values> }) {
                       </NativeSelect>
                     )}
                   </TableCell>
-                  <TableCell className="px-3">
+                  <TableCell>
                     {field === 'nationalId' && (
                       <>
                         <Input
@@ -270,7 +270,7 @@ function CustomFields({ form }: { form: UseFormReturn<Values> }) {
   const { errors: formErrors } = useFormState({ control: form.control });
   return (
     <section aria-labelledby="custom-heading">
-      <h2 id="custom-heading" className="text-sm font-semibold">
+      <h2 id="custom-heading" className="text-lg font-semibold">
         Your own fields
       </h2>
       <p className="text-muted-foreground mb-3 text-xs">Anything else you want to record, such as a blood group.</p>
@@ -278,7 +278,7 @@ function CustomFields({ form }: { form: UseFormReturn<Values> }) {
         {fields.map(({ id }, index) => {
           const errors = formErrors.customFields?.[index];
           return (
-            <fieldset key={id} className="bg-card flex flex-wrap items-start gap-3 rounded-lg border p-3">
+            <fieldset key={id} className="panel flex flex-wrap items-start gap-3 p-3">
               <legend className="sr-only">Field {index + 1}</legend>
               <div className="min-w-48 flex-1">
                 <TextField

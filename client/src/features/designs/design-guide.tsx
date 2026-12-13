@@ -5,7 +5,7 @@ export function DesignGuide() {
   const { data: groups } = usePlaceholders();
   return (
     <section aria-labelledby="guide-heading" className="mt-8 max-w-4xl text-xs">
-      <h2 id="guide-heading" className="text-sm font-semibold">
+      <h2 id="guide-heading" className="text-lg font-semibold">
         How to make your own design
       </h2>
       <ul className="text-muted-foreground mt-2 list-disc space-y-1 ps-4">

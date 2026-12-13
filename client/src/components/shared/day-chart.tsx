@@ -37,7 +37,7 @@ export function DayChart({ title, series, days }: DayChartProps) {
   return (
     <figure aria-labelledby={id} className="space-y-3">
       <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-        <span id={id} className="text-sm font-semibold">
+        <span id={id} className="text-lg font-semibold">
           {title}
         </span>
         {series.length > 1 && (
@@ -65,7 +65,7 @@ export function DayChart({ title, series, days }: DayChartProps) {
             role="group"
             aria-label={`${title}. Use the arrow keys to go through the days.`}
             tabIndex={0}
-            className="focus-visible:ring-ring relative flex h-40 items-stretch rounded-sm outline-none focus-visible:ring-2"
+            className="relative flex h-40 items-stretch rounded-sm outline-none"
             onKeyDown={({ key }) => {
               if (key === 'ArrowLeft') move(-1);
               if (key === 'ArrowRight') move(1);
@@ -88,13 +88,13 @@ export function DayChart({ title, series, days }: DayChartProps) {
                 onPointerEnter={() => setActive(index)}
               >
                 {/* The first series is at the bottom. Two pixels keep the parts apart. */}
-                <div className="flex h-full w-3/4 max-w-6 flex-col-reverse gap-0.5">
+                <div className="flex h-full w-3/4 max-w-4.5 flex-col-reverse gap-0.5">
                   {values.map(
                     (value, part) =>
                       value > 0 && (
                         <div
                           key={series[part].label}
-                          className={cn('min-h-0.5 last:rounded-t-sm', series[part].color)}
+                          className={cn('min-h-0.5 last:rounded-t-[3px]', series[part].color)}
                           style={{ height: `${(value / top) * 100}%` }}
                         />
                       ),
@@ -105,7 +105,7 @@ export function DayChart({ title, series, days }: DayChartProps) {
             {shown && active !== null && (
               <div
                 role="status"
-                className="bg-popover text-popover-foreground ring-foreground/10 pointer-events-none absolute bottom-full z-10 mb-1 rounded-md px-2.5 py-1.5 text-xs whitespace-nowrap shadow-md ring-1"
+                className="bg-popover text-popover-foreground shadow-floating pointer-events-none absolute bottom-full z-10 mb-1 rounded-md border px-2.5 py-1.5 text-xs whitespace-nowrap"
                 style={
                   active < days.length / 2
                     ? { left: `${(active / days.length) * 100}%` }

@@ -36,7 +36,7 @@ export function WorkQueue({ status, searchLabel, startsWithSearch, empty, childr
   if (cards.isLoadingError) return <ErrorState error={cards.error} onRetry={() => void cards.refetch()} />;
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[20rem_1fr]">
-      <section aria-label="Queue" className="bg-card rounded-lg border max-lg:order-2">
+      <section aria-label="Queue" className="panel max-lg:order-2">
         <div className="border-b p-2">
           {/* Starts anew after each card, empty and focused */}
           <SearchBox key={doneIds.size} label={searchLabel} value={q} onChange={setQ} autoFocus={startsWithSearch} />
@@ -50,7 +50,7 @@ export function WorkQueue({ status, searchLabel, startsWithSearch, empty, childr
                 aria-current={card.id === current?.id}
                 onClick={() => setChosenId(card.id)}
                 className={cn(
-                  'hover:bg-muted focus-visible:ring-ring flex w-full items-center justify-between gap-2 px-3 py-2 text-start text-xs outline-none focus-visible:ring-2 focus-visible:ring-inset',
+                  'hover:bg-hover focus-inset flex w-full items-center justify-between gap-2 px-3 py-2 text-start text-xs outline-none',
                   card.id === current?.id && 'bg-accent',
                 )}
               >
@@ -66,7 +66,7 @@ export function WorkQueue({ status, searchLabel, startsWithSearch, empty, childr
           </p>
         )}
       </section>
-      <section aria-label="Current card" aria-live="polite" className="bg-card rounded-lg border">
+      <section aria-label="Current card" aria-live="polite" className="panel">
         {current ? (
           <div key={current.id} className="p-5">
             {children(current, () => {

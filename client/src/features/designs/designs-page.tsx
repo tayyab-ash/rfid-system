@@ -77,11 +77,11 @@ function DesignItem({ design, onEdit, onDelete }: DesignItemProps) {
     design.usedBy.length > 0 && `used for ${design.usedBy.join(', ')}`,
   ].filter(Boolean);
   return (
-    <article aria-label={design.name} className="bg-card flex flex-col rounded-lg border">
+    <article aria-label={design.name} className="panel flex flex-col">
       <DesignPreview design={design} />
       <div className="flex flex-1 flex-col gap-3 p-4">
         <div>
-          <h2 className="text-sm font-semibold">{design.name}</h2>
+          <h2 className="text-lg font-semibold">{design.name}</h2>
           <p className="text-muted-foreground text-xs">{facts.join(', ')}</p>
         </div>
         {design.warnings.length > 0 && (

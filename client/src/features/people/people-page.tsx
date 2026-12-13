@@ -1,15 +1,17 @@
 import { useState } from 'react';
 import { FileUp, Plus } from 'lucide-react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { Code } from '@/components/shared/code';
 import { DataTable, type DataColumn } from '@/components/shared/data-table';
 import { ExportMenu } from '@/components/shared/export-menu';
 import { PageHeader } from '@/components/shared/page-header';
 import { FilterSelect, SearchBox } from '@/components/shared/table-filters';
 import { useTableParams } from '@/components/shared/use-table-params';
-import { Button, buttonVariants } from '@/components/ui/button';
+import { Button } from '@/components/ui/button';
 import { useCan } from '@/features/auth/current-user';
 import { useCardTypes } from '@/features/card-types/api';
 import { CARD_STATUSES } from '@/features/cards/card-labels';
+import { ImportDialog, NEW_IMPORT } from '@/features/imports/import-dialog';
 import { useLookupOptions } from '@/features/lookups/api';
 import type { PersonType } from '@/features/person-types/api';
 import { SavedViews } from '@/features/views/saved-views';
@@ -23,8 +25,8 @@ import { PERSON_STATE_OPTIONS } from './person-states';
 import { WithPersonType } from './with-person-type';
 
 const SORTABLE = new Set<BuiltInField>(['identifier', 'validTill']);
-/** Too long for a table, or of little use there. They are on the profile. */
-const NOT_IN_TABLE = new Set<BuiltInField>(['address', 'notes', 'guardianName', 'dateOfBirth', 'issueDate']);
+/** Shown under the name, too long for a table, or of little use there. All are on the profile. */
+const NOT_IN_TABLE = new Set<BuiltInField>(['email', 'address', 'notes', 'guardianName', 'dateOfBirth', 'issueDate']);
 const FILTERS = ['q', 'state', 'card', 'cardTypeId', 'departmentId', 'programId', 'sessionId'] as const;
 const CARD_OPTIONS = [
   { value: 'none', label: 'No card requested' },
@@ -48,6 +50,16 @@ function PeopleOfType({ type }: { type: PersonType }) {
   const can = useCan();
   const navigate = useNavigate();
   const [params, setParams] = useTableParams({ sort: 'createdAt', order: 'desc', filters: FILTERS });
+  // In the address, so a reload or a notification opens the same import
+  const [search, setSearch] = useSearchParams();
+  const importId = search.get('import');
+  const setImport = (id: string | null) =>
+    setSearch((current) => {
+      const next = new URLSearchParams(current);
+      if (id) next.set('import', id);
+      else next.delete('import');
+      return next;
+    });
   const people = usePeople(type.id, params);
   const { data: cardTypes } = useCardTypes();
   const setBlocked = useSetBlocked();
@@ -64,13 +76,14 @@ function PeopleOfType({ type }: { type: PersonType }) {
       header: 'Name',
       sortable: true,
       enableHiding: false,
+      isRowHeader: true,
       cell: ({ row: { original: person } }) => (
-        <Link
-          to={`/people/${type.key}/${person.id}`}
-          className="flex items-center gap-2.5 font-medium underline-offset-4 hover:underline"
-        >
-          <PersonPhoto person={person} className="size-8 text-[11px]" />
-          {person.fullName}
+        <Link to={`/people/${type.key}/${person.id}`} className="group flex items-center gap-3">
+          <PersonPhoto person={person} className="size-8 text-[0.75rem]" />
+          <span>
+            <span className="block font-medium underline-offset-4 group-hover:underline">{person.fullName}</span>
+            {person.email && <span className="text-muted-foreground block text-xs">{person.email}</span>}
+          </span>
         </Link>
       ),
     },
@@ -83,7 +96,12 @@ function PeopleOfType({ type }: { type: PersonType }) {
           id: field,
           header: label,
           sortable: SORTABLE.has(field),
-          cell: ({ row }) => <Truncated text={displayField(row.original, field)} />,
+          cell: ({ row }) =>
+            field === 'identifier' ? (
+              <Code>{row.original.identifier}</Code>
+            ) : (
+              <Truncated text={displayField(row.original, field)} />
+            ),
         }),
       ),
     ...type.customFields.map(
@@ -102,9 +120,9 @@ function PeopleOfType({ type }: { type: PersonType }) {
         actions={
           <>
             {can('person.import', type.id) && (
-              <Link to={`/people/${type.key}/import`} className={buttonVariants({ variant: 'outline' })}>
+              <Button variant="outline" onClick={() => setImport(NEW_IMPORT)}>
                 <FileUp /> Import
-              </Link>
+              </Button>
             )}
             {canManage && (
               <Button onClick={() => setAdding(true)}>
@@ -119,6 +137,7 @@ function PeopleOfType({ type }: { type: PersonType }) {
         label={type.pluralName}
         columns={columns}
         getRowId={(person) => person.id}
+        getRowAction={(person) => `/people/${type.key}/${person.id}`}
         data={people.data}
         error={people.error}
         isFetching={people.isFetching}
@@ -206,6 +225,9 @@ function PeopleOfType({ type }: { type: PersonType }) {
             : undefined
         }
       />
+      {importId && can('person.import', type.id) && (
+        <ImportDialog type={type} importId={importId} onChange={setImport} onClose={() => setImport(null)} />
+      )}
       {isAdding && (
         <PersonForm
           type={type}

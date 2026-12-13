@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Code } from '@/components/shared/code';
 import { DataTable, type DataColumn } from '@/components/shared/data-table';
 import { ExportMenu } from '@/components/shared/export-menu';
 import { PageHeader } from '@/components/shared/page-header';
@@ -65,7 +66,7 @@ export function ScansPage() {
           </>
         ),
     },
-    { id: 'rfidNumber', header: 'RFID number', cell: ({ row }) => row.original.rfidNumber },
+    { id: 'rfidNumber', header: 'RFID number', cell: ({ row }) => <Code>{row.original.rfidNumber}</Code> },
   ];
   const isFiltered = FILTERS.some((name) => params[name]);
 
@@ -77,6 +78,9 @@ export function ScansPage() {
         label="Scans"
         columns={columns}
         getRowId={(scan) => scan.id}
+        getRowAction={({ person, cardId }) =>
+          person && can('card.read', person.typeId) ? `/cards/${cardId}` : undefined
+        }
         data={scans.data}
         error={scans.error}
         isFetching={scans.isFetching}

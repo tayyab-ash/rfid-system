@@ -54,7 +54,7 @@ function BankDetailsForm({ details }: { details: BankDetails }) {
   });
 
   return (
-    <form noValidate onSubmit={save.submit} className="bg-card max-w-2xl rounded-lg border p-4">
+    <form noValidate onSubmit={save.submit} className="panel max-w-2xl p-4">
       <FieldGroup className="gap-4">
         <FormAlert error={save.formError} />
         <TextField

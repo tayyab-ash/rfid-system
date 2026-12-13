@@ -38,6 +38,8 @@ export type NavItem = {
   permission?: Permission | readonly Permission[];
   /** Shows how many cards wait there. */
   queue?: keyof QueueCounts;
+  /** The key of a person type. Shows how many people there are. */
+  peopleKey?: string;
 };
 export type NavGroup = { title: string; items: NavItem[] };
 
@@ -118,6 +120,7 @@ export function useNavigation(): NavGroup[] {
     items: usePermittedTypes('person.read').map(({ key, pluralName }) => ({
       title: pluralName,
       path: `/people/${key}`,
+      peopleKey: key,
       icon: Contact,
     })),
   };

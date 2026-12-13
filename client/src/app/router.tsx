@@ -81,11 +81,6 @@ export const routes: RouteObject[] = [
                     async () => (await import('@/features/people/people-page')).PeoplePage,
                   ),
                   protectedPage(
-                    '/people/:typeKey/import',
-                    'person.import',
-                    async () => (await import('@/features/imports/import-page')).ImportPage,
-                  ),
-                  protectedPage(
                     '/people/:typeKey/:id',
                     'person.read',
                     async () => (await import('@/features/people/person-page')).PersonPage,

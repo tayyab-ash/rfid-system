@@ -148,6 +148,17 @@ describe('people', () => {
     expect(screen.queryByText('2 selected')).not.toBeInTheDocument();
   });
 
+  it('opens a profile from anywhere on the row, except its checkbox', async () => {
+    useFakePeople(['person.read', 'person.block']);
+    const { user, location } = renderApp('/people/students');
+    const row = within(await screen.findByRole('row', { name: /Ada Lovelace/ }));
+    await user.click(row.getByRole('checkbox'));
+    expect(screen.getByText('1 selected')).toBeInTheDocument();
+    expect(location()).toBe('/people/students');
+    await user.click(row.getByText('Active'));
+    await waitFor(() => expect(location()).toBe('/people/students/person-1'));
+  });
+
   it('shows a profile in the words of its type, with history', async () => {
     useFakePeople([`person.read:${students.id}`]);
     renderApp('/people/students/person-1');

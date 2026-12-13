@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
+import { BackButton } from '@/components/shared/back-button';
+import { Code } from '@/components/shared/code';
 import { FileButton } from '@/components/shared/file-button';
 import { PageHeader } from '@/components/shared/page-header';
 import { ErrorState } from '@/components/shared/states';
@@ -16,6 +18,7 @@ import {
   useDeletePerson,
   usePerson,
   usePersonHistory,
+  usePhoto,
   useSetBlocked,
   type Person,
   type PersonEvent,
@@ -26,6 +29,9 @@ import { PersonForm } from './person-form';
 import { PersonPhoto } from './person-photo';
 import { PersonState } from './person-state';
 import { WithPersonType } from './with-person-type';
+
+// Loaded only when someone crops a photo
+const CropPhotoDialog = lazy(async () => ({ default: (await import('./crop-photo-dialog')).CropPhotoDialog }));
 
 export function PersonPage() {
   const { id = '' } = useParams();
@@ -56,7 +62,21 @@ function Profile({ person, type }: { person: Person; type: PersonType }) {
   return (
     <>
       <PageHeader
+        isBand
+        media={
+          <>
+            <BackButton fallback={`/people/${type.key}`} />
+            <PersonPhoto person={person} className="size-14 text-lg" />
+          </>
+        }
         title={person.fullName}
+        badge={<PersonState state={person.state} />}
+        description={
+          <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
+            <Code>{person.identifier}</Code>
+            {[person.designation ?? person.programName, person.departmentName].filter(Boolean).join(' · ')}
+          </span>
+        }
         actions={
           <>
             {can('scan.read', type.id) && (
@@ -87,27 +107,32 @@ function Profile({ person, type }: { person: Person; type: PersonType }) {
           </>
         }
       />
-      <div className="grid items-start gap-6 lg:grid-cols-[15rem_1fr_18rem]">
-        <PhotoPanel person={person} canManage={canManage} />
-        <div className="space-y-6">
-          {can('card.read', type.id) && <PersonCards person={person} />}
-          <section aria-label="Details" className="bg-card rounded-lg border">
-            <dl className="divide-y text-sm">
-              <DetailRow label="Status">
-                <PersonState state={person.state} />
-                {person.blockReason && (
-                  <span className="text-muted-foreground block text-xs">{person.blockReason}</span>
-                )}
-              </DetailRow>
+      <div className="grid items-start gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+          <section aria-label="Details" className="panel p-6">
+            <h2 className="mb-4 text-lg font-semibold">Details</h2>
+            {person.blockReason && (
+              <p className="bg-destructive-soft text-destructive mb-5 rounded-md px-3 py-2">
+                Blocked: {person.blockReason}
+              </p>
+            )}
+            <dl className="grid gap-x-6 gap-y-5 sm:grid-cols-2 xl:grid-cols-3">
               {details.map(({ label, value }) => (
-                <DetailRow key={label} label={label}>
-                  {value ?? <span className="text-muted-foreground">Not set</span>}
-                </DetailRow>
+                <div key={label} className="min-w-0">
+                  <dt className="overline-label">{label}</dt>
+                  <dd className="mt-1 break-words tabular-nums">
+                    {value ?? <span className="text-subtle">Not set</span>}
+                  </dd>
+                </div>
               ))}
             </dl>
           </section>
+          {can('card.read', type.id) && <PersonCards person={person} />}
         </div>
-        <History personId={person.id} type={type} />
+        <div className="space-y-6">
+          <PhotoPanel person={person} canManage={canManage} />
+          <History personId={person.id} type={type} />
+        </div>
       </div>
 
       {open === 'edit' && <PersonForm type={type} person={person} onClose={close} />}
@@ -127,37 +152,46 @@ function Profile({ person, type }: { person: Person; type: PersonType }) {
   );
 }
 
-function DetailRow({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="grid gap-1 px-4 py-2.5 sm:grid-cols-[10rem_1fr]">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 break-words tabular-nums">{children}</dd>
-    </div>
-  );
-}
-
 function PhotoPanel({ person, canManage }: { person: Person; canManage: boolean }) {
   const change = useChangePhoto(person.id);
+  const current = usePhoto(person);
+  const [cropping, setCropping] = useState<Blob | null>(null);
   return (
-    <section aria-label="Photo" className="max-w-60">
-      <PersonPhoto person={person} className="aspect-4/5 w-full text-5xl" />
+    <section aria-label="Photo" className="panel p-6">
+      <h2 className="mb-4 text-lg font-semibold">Photo</h2>
+      <PersonPhoto person={person} className="mx-auto aspect-square w-full max-w-52 rounded-lg text-5xl" />
       {canManage && (
-        <div className="mt-2 flex gap-2">
+        <div className="mt-4 flex gap-2">
           <FileButton
             variant="outline"
             className="flex-1"
             accept={IMAGE_TYPES}
             disabled={change.isPending}
-            onFile={(file) => change.mutate(file)}
+            onFile={setCropping}
           >
-            {person.photoVersion ? 'Replace photo' : 'Add photo'}
+            {person.photoVersion ? 'Replace' : 'Add photo'}
           </FileButton>
+          {current.data && (
+            <Button variant="outline" disabled={change.isPending} onClick={() => setCropping(current.data)}>
+              Crop
+            </Button>
+          )}
           {person.photoVersion && (
             <Button variant="ghost" disabled={change.isPending} onClick={() => change.mutate(null)}>
               Remove
             </Button>
           )}
         </div>
+      )}
+      {cropping && (
+        <Suspense fallback={null}>
+          <CropPhotoDialog
+            image={cropping}
+            isSaving={change.isPending}
+            onSave={(photo) => change.mutate(photo, { onSuccess: () => setCropping(null) })}
+            onClose={() => setCropping(null)}
+          />
+        </Suspense>
       )}
     </section>
   );
@@ -177,16 +211,19 @@ function History({ personId, type }: { personId: string; type: PersonType }) {
   const describe = ({ changedFields }: PersonEvent) =>
     [...new Set(changedFields.map((name) => fieldLabel(type, name)))].join(', ');
   return (
-    <section aria-label="History">
-      <h2 className="mb-3 text-sm font-semibold">History</h2>
+    <section aria-label="History" className="panel p-6">
+      <h2 className="mb-4 text-lg font-semibold">History</h2>
       {history.isPending && <Skeleton className="h-24" />}
       {history.isError && <ErrorState error={history.error} onRetry={() => void history.refetch()} />}
-      <ol className="space-y-3 border-s ps-4 text-xs">
+      <ol className="space-y-4">
         {history.data?.map((event) => (
-          <li key={event.id}>
+          <li
+            key={event.id}
+            className="before:bg-primary relative ps-5 before:absolute before:start-0 before:top-1.5 before:size-2 before:rounded-full"
+          >
             <p className="font-medium">{EVENTS[event.action] ?? event.action}</p>
             {event.changedFields.length > 0 && <p>{describe(event)}</p>}
-            <p className="text-muted-foreground">
+            <p className="text-subtle text-xs">
               {event.actorName && `${event.actorName}, `}
               {formatDateTime(event.createdAt)}
             </p>

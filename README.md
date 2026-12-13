@@ -86,6 +86,7 @@ The answer is always status 200 for a valid key, with `allowed` (open the gate o
 
 ## Conventions
 
+- New screens follow [docs/DESIGN.md](docs/DESIGN.md).
 - Every API route declares who may use it: `@Can('user.read')`, `@SignedIn()` or `@Public()`. A route with none is refused, and a test fails.
 - Permissions are listed in `server/src/common/permissions.ts`. Add one there and it appears in the roles screen. The Super Admin role has new permissions automatically; add them to the other starting roles in `server/prisma/seeds/roles.ts`.
 - Some permissions can be limited to a person type, such as `person.read` for students only. Routes using them must also check the type, with `assertCan()` or `permittedTypes()`.

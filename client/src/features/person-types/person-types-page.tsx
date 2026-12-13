@@ -9,11 +9,13 @@ import { StatusBadge } from '@/components/shared/status-badge';
 import { buttonVariants } from '@/components/ui/button';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useRowClick } from '@/components/shared/use-row-click';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useDeletePersonType, usePersonTypes, type PersonType } from './api';
 
 export function PersonTypesPage() {
   const navigate = useNavigate();
+  const rowClick = useRowClick();
   const types = usePersonTypes();
   const remove = useDeletePersonType();
   const [deleting, setDeleting] = useState<PersonType | null>(null);
@@ -32,13 +34,13 @@ export function PersonTypesPage() {
       {types.isPending && <Skeleton className="h-40" />}
       {types.isLoadingError && <ErrorState error={types.error} onRetry={() => void types.refetch()} />}
       {types.data && (
-        <section aria-label="Person types" className="bg-card rounded-lg border">
+        <section aria-label="Person types" className="panel">
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead className="px-3">Name</TableHead>
-                <TableHead className="px-3">Fields</TableHead>
-                <TableHead className="px-3">Status</TableHead>
+                <TableHead>Name</TableHead>
+                <TableHead>Fields</TableHead>
+                <TableHead>Status</TableHead>
                 <TableHead aria-label="Actions" />
               </TableRow>
             </TableHeader>
@@ -48,8 +50,8 @@ export function PersonTypesPage() {
                   ({ label }) => label,
                 );
                 return (
-                  <TableRow key={type.id}>
-                    <TableCell className="px-3 font-medium">
+                  <TableRow key={type.id} {...rowClick(`/person-types/${type.id}`)}>
+                    <TableCell className="font-medium">
                       <Link to={`/person-types/${type.id}`} className="underline-offset-4 hover:underline">
                         {type.pluralName}
                       </Link>
@@ -57,14 +59,14 @@ export function PersonTypesPage() {
                     <TableCell className="text-muted-foreground max-w-xl px-3 whitespace-normal">
                       {labels.join(', ')}
                     </TableCell>
-                    <TableCell className="px-3">
+                    <TableCell>
                       {type.isActive ? (
                         <StatusBadge tone="success">Active</StatusBadge>
                       ) : (
                         <StatusBadge tone="neutral">Inactive</StatusBadge>
                       )}
                     </TableCell>
-                    <TableCell className="px-3">
+                    <TableCell>
                       <RowMenu label={`Actions for ${type.pluralName}`}>
                         <DropdownMenuItem onClick={() => void navigate(`/person-types/${type.id}`)}>
                           Edit

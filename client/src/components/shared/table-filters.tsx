@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useState } from 'react';
 import { Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 
 const TYPING_PAUSE_MS = 300;
@@ -36,13 +37,13 @@ export function SearchBox({ label, value = '', onChange, autoFocus }: SearchBoxP
   }, [text]);
 
   return (
-    <div className="relative w-full sm:w-64">
-      <Search className="text-muted-foreground pointer-events-none absolute inset-s-2.5 top-2 size-4" />
+    <div className="relative w-full sm:w-72">
+      <Search className="text-muted-foreground pointer-events-none absolute inset-s-3 top-2.5 size-4" />
       <Input
         type="search"
         aria-label={label}
         placeholder={label}
-        className="ps-8"
+        className="ps-9"
         autoFocus={autoFocus}
         value={text}
         onChange={(event) => setText(event.target.value)}
@@ -65,7 +66,12 @@ export function FilterSelect({ label, value = '', options, onChange }: FilterSel
   return (
     <NativeSelect
       aria-label={label}
-      className="max-w-44"
+      className={cn(
+        'max-w-48',
+        // Shows at a glance that this filter hides something
+        value &&
+          '[&_select]:border-primary [&_select]:bg-accent [&_select]:text-accent-foreground [&_select]:font-medium',
+      )}
       value={value}
       onChange={(event) => onChange(event.target.value)}
     >

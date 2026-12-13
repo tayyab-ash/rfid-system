@@ -14,7 +14,7 @@ const codeBlock = (otp: string): string => `
         <div style="font-family:Inter, Roboto, Arial, sans-serif;font-size:12px;line-height:18px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#667085;margin:0 0 10px 0;">
           Sign-in code
         </div>
-        <div style="background:linear-gradient(180deg,#0d6b84 0%,#015f78 100%);padding:18px 16px;text-align:center;font-family:Roboto, Inter, Arial, sans-serif;font-size:34px;line-height:38px;font-weight:700;letter-spacing:10px;color:#ecfeff;">
+        <div style="background:#0e6b5c;padding:18px 16px;text-align:center;font-family:Roboto, Inter, Arial, sans-serif;font-size:34px;line-height:38px;font-weight:700;letter-spacing:10px;color:#ecfeff;">
           ${otp}
         </div>
         <div style="font-family:Inter, Roboto, Arial, sans-serif;font-size:13px;line-height:20px;color:#667085;margin:12px 0 0 0;text-align:center;">
@@ -26,7 +26,7 @@ const codeBlock = (otp: string): string => `
 
 const buttonBlock = (label: string, url: string): string => `
   <p style="margin:0 0 20px 0;">
-    <a href="${escapeHtml(url)}" style="display:inline-block;background-color:#015f78;border-radius:8px;padding:14px 24px;font-family:Inter, Roboto, Arial, sans-serif;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;">${escapeHtml(label)}</a>
+    <a href="${escapeHtml(url)}" style="display:inline-block;background-color:#0e6b5c;border-radius:8px;padding:14px 24px;font-family:Inter, Roboto, Arial, sans-serif;font-size:15px;font-weight:600;color:#ffffff;text-decoration:none;">${escapeHtml(label)}</a>
   </p>`;
 
 export function otpEmail(

@@ -1,17 +1,16 @@
 import { useState } from 'react';
 import { Download, FileUp } from 'lucide-react';
-import { Link, useSearchParams } from 'react-router-dom';
 import { DataTable, type DataColumn } from '@/components/shared/data-table';
 import { FileButton } from '@/components/shared/file-button';
 import { FormAlert } from '@/components/shared/form-alert';
-import { PageHeader } from '@/components/shared/page-header';
 import { ErrorState } from '@/components/shared/states';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { FilterSelect } from '@/components/shared/table-filters';
-import { useTableParams } from '@/components/shared/use-table-params';
-import { Button, buttonVariants } from '@/components/ui/button';
+import type { TableParams } from '@/components/shared/use-table-params';
+import { Button } from '@/components/ui/button';
+import { Dialog } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
-import { WithPersonType } from '@/features/people/with-person-type';
+import { useRefreshPeople } from '@/features/people/api';
 import type { PersonType } from '@/features/person-types/api';
 import { cn } from '@/lib/utils';
 import {
@@ -26,26 +25,36 @@ import {
   type ImportRow,
 } from './api';
 
-export function ImportPage() {
-  return <WithPersonType permission="person.import">{(type) => <Importer key={type.id} type={type} />}</WithPersonType>;
-}
+/** In place of an import's id while no file was uploaded yet. */
+export const NEW_IMPORT = 'new';
 
-/** The import's id is kept in the address, so a reload continues where it was. */
-function Importer({ type }: { type: PersonType }) {
-  const [search, setSearch] = useSearchParams();
-  const jobId = search.get('import');
+type ImportDialogProps = {
+  type: PersonType;
+  /** The id of an import, or NEW_IMPORT. */
+  importId: string;
+  onChange: (importId: string) => void;
+  onClose: () => void;
+};
+
+/** Closing it does not stop an import that is running. */
+export function ImportDialog({ type, importId, onChange, onClose }: ImportDialogProps) {
+  const refreshPeople = useRefreshPeople();
+  const close = () => {
+    void refreshPeople();
+    onClose();
+  };
   return (
-    <>
-      <PageHeader
-        title={`Import ${type.pluralName.toLowerCase()}`}
-        description="You check the result before anything is saved."
-      />
-      {jobId ? (
-        <ImportLoader id={jobId} type={type} onRestart={() => setSearch({})} />
+    <Dialog
+      title={`Import ${type.pluralName.toLowerCase()}`}
+      description="You check the result before anything is saved."
+      onClose={close}
+    >
+      {importId === NEW_IMPORT ? (
+        <UploadStep type={type} onUploaded={(job) => onChange(job.id)} />
       ) : (
-        <UploadStep type={type} onUploaded={(job) => setSearch({ import: job.id })} />
+        <ImportLoader key={importId} id={importId} onRestart={() => onChange(NEW_IMPORT)} onClose={close} />
       )}
-    </>
+    </Dialog>
   );
 }
 
@@ -60,7 +69,7 @@ function UploadStep({ type, onUploaded }: { type: PersonType; onUploaded: (job: 
   };
 
   return (
-    <div className="max-w-2xl space-y-4">
+    <div className="space-y-4">
       <FormAlert error={upload.error} />
       <div
         className={cn(
@@ -107,7 +116,7 @@ function UploadStep({ type, onUploaded }: { type: PersonType; onUploaded: (job: 
   );
 }
 
-type JobProps = { type: PersonType; onRestart: () => void };
+type JobProps = { onRestart: () => void; onClose: () => void };
 
 function ImportLoader({ id, ...props }: JobProps & { id: string }) {
   const job = useImportJob(id);
@@ -157,8 +166,13 @@ const COLUMNS: DataColumn<ImportRow>[] = [
 
 const people = (count: number) => (count === 1 ? '1 person' : `${count.toLocaleString()} people`);
 
-function ImportResult({ job, type, onRestart }: JobProps & { job: ImportJob }) {
-  const [params, setParams] = useTableParams({ sort: 'rowNumber', order: 'asc', filters: ['state'] as const });
+const FIRST_ROWS: TableParams<'state'> = { page: 1, pageSize: 10, sort: 'rowNumber', order: 'asc' };
+
+function ImportResult({ job, onRestart, onClose }: JobProps & { job: ImportJob }) {
+  // Not in the address, which belongs to the list behind this dialog
+  const [params, setAllParams] = useState(FIRST_ROWS);
+  const setParams = (changes: Partial<TableParams<'state'>>) =>
+    setAllParams((current) => ({ ...current, page: 1, ...changes }));
   const rows = useImportRows(job, params);
   const start = useStartImport();
   const discard = useDiscardImport();
@@ -169,7 +183,7 @@ function ImportResult({ job, type, onRestart }: JobProps & { job: ImportJob }) {
 
   return (
     <div className="space-y-4">
-      <section aria-label="Summary" className="bg-card rounded-lg border p-4">
+      <section aria-label="Summary" className="bg-muted rounded-lg p-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 aria-live="polite" className="text-base font-semibold tabular-nums">
@@ -209,9 +223,7 @@ function ImportResult({ job, type, onRestart }: JobProps & { job: ImportJob }) {
                 <Button variant="outline" onClick={onRestart}>
                   Import another file
                 </Button>
-                <Link to={`/people/${type.key}`} className={buttonVariants()}>
-                  Go to {type.pluralName.toLowerCase()}
-                </Link>
+                <Button onClick={onClose}>Done</Button>
               </>
             )}
           </div>
@@ -247,7 +259,7 @@ function ImportResult({ job, type, onRestart }: JobProps & { job: ImportJob }) {
             label="All rows"
             value={params.state}
             options={ROW_STATE_OPTIONS}
-            onChange={(state) => setParams({ state })}
+            onChange={(state) => setParams({ state: state || undefined })}
           />
         }
       />

@@ -75,7 +75,7 @@ function ReportOfType({ types, type, param, setParams }: ReportOfTypeProps) {
   };
 
   return (
-    <section aria-label="Cards" className="bg-card rounded-lg border">
+    <section aria-label="Cards" className="panel">
       <div className="flex items-center justify-between gap-2 border-b px-3 py-2">
         <div className="flex flex-wrap items-center gap-2">
           {types.length > 1 && (
@@ -132,9 +132,9 @@ function ReportOfType({ types, type, param, setParams }: ReportOfTypeProps) {
         <Table aria-busy={report.isFetching}>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <TableHead className="px-3">{GROUPS[groupBy].title}</TableHead>
+              <TableHead>{GROUPS[groupBy].title}</TableHead>
               {COLUMNS.map(({ key, title }) => (
-                <TableHead key={key} className="px-3 text-end">
+                <TableHead key={key} className="text-end">
                   {title}
                 </TableHead>
               ))}
@@ -143,11 +143,11 @@ function ReportOfType({ types, type, param, setParams }: ReportOfTypeProps) {
           <TableBody>
             {rows.map((row) => (
               <TableRow key={row.id ?? 'none'}>
-                <TableCell className="px-3 font-medium">
+                <TableCell className="font-medium">
                   {row.name ?? <span className="text-muted-foreground">Not set</span>}
                 </TableCell>
                 {COLUMNS.map(({ key, card }) => (
-                  <TableCell key={key} className="px-3 text-end tabular-nums">
+                  <TableCell key={key} className="text-end tabular-nums">
                     {/* The people list cannot filter on "not set" */}
                     {canOpenPeople && row.id && row[key] > 0 ? (
                       <Link to={linkTo(row, card)} className="underline-offset-4 hover:underline">
@@ -163,9 +163,9 @@ function ReportOfType({ types, type, param, setParams }: ReportOfTypeProps) {
           </TableBody>
           <TableFooter>
             <TableRow>
-              <TableCell className="px-3">All</TableCell>
+              <TableCell>All</TableCell>
               {COLUMNS.map(({ key }) => (
-                <TableCell key={key} className="px-3 text-end tabular-nums">
+                <TableCell key={key} className="text-end tabular-nums">
                   {rows.reduce((total, row) => total + row[key], 0).toLocaleString()}
                 </TableCell>
               ))}

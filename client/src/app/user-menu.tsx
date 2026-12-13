@@ -8,6 +8,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { useSignOut } from '@/features/auth/api';
+import { cn } from '@/lib/utils';
+import { tintOf } from '@/lib/tint';
 import { useCurrentUser } from '@/features/auth/current-user';
 
 export function UserMenu() {
@@ -19,16 +21,16 @@ export function UserMenu() {
         <DropdownMenu>
           <DropdownMenuTrigger render={<SidebarMenuButton size="lg" />}>
             <Avatar className="size-8">
-              <AvatarFallback className="bg-sidebar-primary text-sidebar-primary-foreground font-medium">
+              <AvatarFallback className={cn('text-xs font-semibold', tintOf(`${user.firstName} ${user.lastName}`))}>
                 {user.firstName.charAt(0)}
                 {user.lastName.charAt(0)}
               </AvatarFallback>
             </Avatar>
             <span className="grid min-w-0 flex-1 leading-tight">
-              <span className="truncate font-medium">
+              <span className="text-foreground truncate font-medium">
                 {user.firstName} {user.lastName}
               </span>
-              <span className="text-sidebar-foreground/70 truncate">{user.email}</span>
+              <span className="truncate text-xs font-normal">{user.email}</span>
             </span>
             <ChevronsUpDown />
           </DropdownMenuTrigger>

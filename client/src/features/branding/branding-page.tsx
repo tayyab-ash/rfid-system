@@ -17,7 +17,7 @@ import { BrandLogo } from './brand';
 
 const schema = z.object({
   name: z.string().trim().min(1, 'Enter a name').max(80, 'Use at most 80 characters'),
-  color: z.string().regex(/^#[0-9a-f]{6}$/i, 'Use a color code like #0d6b84'),
+  color: z.string().regex(/^#[0-9a-f]{6}$/i, 'Use a color code like #0e6b5c'),
 });
 
 export function BrandingPage() {
@@ -52,7 +52,7 @@ function BrandingForm({ branding }: { branding: Branding }) {
   const isValidColor = schema.shape.color.safeParse(color).success;
 
   return (
-    <div className="bg-card max-w-2xl divide-y rounded-lg border">
+    <div className="panel max-w-2xl divide-y">
       <LogoField hasLogo={!!branding.logoVersion} />
       <form noValidate onSubmit={save.submit} className="p-4">
         <FieldGroup className="gap-4">

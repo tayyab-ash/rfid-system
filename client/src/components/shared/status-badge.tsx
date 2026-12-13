@@ -1,23 +1,21 @@
-import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
 
-const TONES = {
-  success: 'text-success before:bg-success',
-  warning: 'text-warning before:bg-warning',
-  info: 'text-primary before:bg-primary',
-  danger: 'text-destructive before:bg-destructive',
-  neutral: 'text-muted-foreground before:bg-muted-foreground',
-};
+const VARIANTS = {
+  success: 'success',
+  warning: 'warning',
+  info: 'info',
+  danger: 'destructive',
+  neutral: 'secondary',
+} as const;
 
-/** A dot and a word, so the meaning never depends on color alone. */
-export function StatusBadge({ tone, children }: { tone: keyof typeof TONES; children: string }) {
+/** A tinted word with a dot. The meaning is in the word, never in the color alone. */
+export function StatusBadge({ tone, children }: { tone: keyof typeof VARIANTS; children: string }) {
   return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1.5 font-medium before:size-1.5 before:shrink-0 before:rounded-full',
-        TONES[tone],
-      )}
+    <Badge
+      variant={VARIANTS[tone]}
+      className="gap-1.5 before:size-1.5 before:shrink-0 before:rounded-full before:bg-current"
     >
       {children}
-    </span>
+    </Badge>
   );
 }

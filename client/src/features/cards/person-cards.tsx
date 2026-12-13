@@ -21,9 +21,9 @@ export function PersonCards({ person }: { person: Person }) {
   const canRequest = can('card.request', person.typeId);
 
   return (
-    <section aria-label="Cards" className="bg-card rounded-lg border">
-      <div className="flex items-center justify-between gap-2 border-b px-4 py-2">
-        <h2 className="text-sm font-semibold">Cards</h2>
+    <section aria-label="Cards" className="panel">
+      <div className="flex items-center justify-between gap-2 border-b px-6 py-4">
+        <h2 className="text-lg font-semibold">Cards</h2>
         {canRequest && (
           <Button
             size="sm"
@@ -35,12 +35,12 @@ export function PersonCards({ person }: { person: Person }) {
           </Button>
         )}
       </div>
-      {cards.isPending && <Skeleton className="m-4 h-10" />}
+      {cards.isPending && <Skeleton className="m-6 h-10" />}
       {cards.isLoadingError && <ErrorState error={cards.error} onRetry={() => void cards.refetch()} />}
-      {cards.data?.items.length === 0 && <p className="text-muted-foreground px-4 py-3 text-xs">No cards yet.</p>}
-      <ul className="divide-y text-xs">
+      {cards.data?.items.length === 0 && <p className="text-muted-foreground px-6 py-4">No cards yet.</p>}
+      <ul className="divide-y">
         {cards.data?.items.map((card) => (
-          <li key={card.id} className="flex items-center justify-between gap-3 px-4 py-2.5">
+          <li key={card.id} className="flex items-center justify-between gap-3 px-6 py-3">
             <div>
               <Link to={`/cards/${card.id}`} className="font-medium underline-offset-4 hover:underline">
                 {card.cardType.name}

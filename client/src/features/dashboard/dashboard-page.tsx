@@ -1,95 +1,111 @@
 import { Link } from 'react-router-dom';
 import { DayChart } from '@/components/shared/day-chart';
 import { PageHeader } from '@/components/shared/page-header';
+import { StatCard } from '@/components/shared/stat-card';
 import { ErrorState } from '@/components/shared/states';
+import { useRowClick } from '@/components/shared/use-row-click';
+import { Badge } from '@/components/ui/badge';
+import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useCan, useCurrentUser } from '@/features/auth/current-user';
-import { useQueueCounts, type QueueCounts } from '@/features/cards/api';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useCan } from '@/features/auth/current-user';
+import { useCards, useQueueCounts, type QueueCounts } from '@/features/cards/api';
+import { CardPerson, CardStatus } from '@/features/cards/card-bits';
 import { CARD_STATUSES, formatMoney } from '@/features/cards/card-labels';
-import { cn } from '@/lib/utils';
+import { daysAgo, formatDateTime, formatLongDate } from '@/lib/format';
 import { useDashboard, type Dashboard } from './api';
 
 /** One page for everyone. What it shows follows from the permissions. */
 export function DashboardPage() {
-  const { firstName } = useCurrentUser();
+  const can = useCan();
   const dashboard = useDashboard();
+  const { data } = dashboard;
+  const hasQueues = QUEUES.some(({ permission }) => can(permission));
   return (
     <>
-      <PageHeader title={`Welcome, ${firstName}`} description="What waits for you, and how things are going." />
+      <PageHeader title="Overview" description={formatLongDate(daysAgo(0))} />
+      {dashboard.isPending && <Skeleton className="mb-6 h-80" />}
+      {dashboard.isLoadingError && <ErrorState error={dashboard.error} onRetry={() => void dashboard.refetch()} />}
       <div className="space-y-6">
-        <WaitingWork />
-        {dashboard.data && <Overview dashboard={dashboard.data} />}
-        {dashboard.isPending && <Skeleton className="h-96" />}
-        {dashboard.isLoadingError && <ErrorState error={dashboard.error} onRetry={() => void dashboard.refetch()} />}
+        {data && <Stats dashboard={data} />}
+        {data && (data.gate || data.cards) && (
+          <div className="grid items-start gap-6 lg:grid-cols-3">
+            {data.gate && (
+              <Panel className="lg:col-span-2">
+                <DayChart
+                  title="Gate checks in the last 14 days"
+                  series={[
+                    { label: 'Allowed', color: 'bg-chart-1' },
+                    { label: 'Refused', color: 'bg-chart-2' },
+                  ]}
+                  days={data.gate.map(({ date, allowed, refused }) => ({ date, values: [allowed, refused] }))}
+                />
+              </Panel>
+            )}
+            {data.cards && <CardStatuses statuses={data.cards.byStatus} />}
+            {data.cards && (
+              <Panel className={data.gate ? 'lg:col-span-3' : 'lg:col-span-2'}>
+                <DayChart
+                  title="Cards requested in the last 30 days"
+                  series={[{ label: 'Requested', color: 'bg-chart-1' }]}
+                  days={data.cards.requested.map(({ date, count }) => ({ date, values: [count] }))}
+                />
+              </Panel>
+            )}
+          </div>
+        )}
+        {(can('card.read') || hasQueues) && (
+          <div className="grid items-start gap-6 lg:grid-cols-3">
+            {can('card.read') && <RecentCards />}
+            {hasQueues && <WaitingWork />}
+          </div>
+        )}
       </div>
     </>
   );
 }
 
-const QUEUES = [
-  { key: 'print', permission: 'card.print', path: '/print-queue', label: 'to print' },
-  { key: 'assign', permission: 'card.assign', path: '/assign-rfid', label: 'need an RFID number' },
-  { key: 'deliver', permission: 'card.deliver', path: '/delivery', label: 'ready for delivery' },
-  { key: 'pay', permission: 'payment.manage', path: '/payments?status=PENDING', label: 'reprints not paid' },
-] as const satisfies { key: keyof QueueCounts; [key: string]: string }[];
-
-function WaitingWork() {
-  const can = useCan();
-  const { data: counts } = useQueueCounts();
-  const queues = QUEUES.filter(({ permission }) => can(permission));
-  if (queues.length === 0) return null;
+function Panel({ title, className = '', children }: { title?: string; className?: string; children: React.ReactNode }) {
   return (
-    <section aria-label="Waiting for you" className="bg-card grid rounded-lg border sm:auto-cols-fr sm:grid-flow-col">
-      {queues.map(({ key, path, label }) => (
-        <Link
-          key={key}
-          to={path}
-          className="hover:bg-muted focus-visible:ring-ring px-4 py-3 outline-none first:rounded-s-lg last:rounded-e-lg focus-visible:ring-2 max-sm:border-b max-sm:last:border-b-0 sm:border-e sm:last:border-e-0"
-        >
-          <span className="block text-2xl font-semibold tabular-nums">{counts?.[key].toLocaleString() ?? '–'}</span>
-          <span className="text-muted-foreground text-xs">{label}</span>
-        </Link>
-      ))}
+    <section aria-label={title} className={`panel min-w-0 p-6 ${className}`}>
+      {title && <h2 className="mb-4 text-lg font-semibold">{title}</h2>}
+      {children}
     </section>
   );
 }
 
-function Overview({ dashboard: { people, cards, payments, gate } }: { dashboard: Dashboard }) {
+function Stats({ dashboard: { people, payments, gate } }: { dashboard: Dashboard }) {
+  const today = gate?.at(-1);
+  const yesterday = gate?.at(-2);
+  const paid = payments?.paidThisMonth ?? [];
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-2">
-      {cards && <CardStatuses statuses={cards.byStatus} />}
-      {cards && (
-        <Panel>
-          <DayChart
-            title="Cards requested in the last 30 days"
-            series={[{ label: 'Requested', color: 'bg-chart-1' }]}
-            days={cards.requested.map(({ date, count }) => ({ date, values: [count] }))}
-          />
-        </Panel>
+    <section
+      aria-label="Key numbers"
+      className="grid gap-4 empty:hidden sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none"
+    >
+      {people?.slice(0, 3).map(({ id, name, total, expired, blocked }) => (
+        <StatCard
+          key={id}
+          label={name}
+          value={total.toLocaleString()}
+          caption={`${expired.toLocaleString()} expired · ${blocked.toLocaleString()} blocked`}
+        />
+      ))}
+      {today && yesterday && (
+        <StatCard
+          label="Refused at the gate today"
+          value={today.refused.toLocaleString()}
+          delta={{ value: today.refused - yesterday.refused, isGood: today.refused <= yesterday.refused }}
+          caption={`vs yesterday · ${today.allowed.toLocaleString()} allowed`}
+        />
       )}
-      {gate && (
-        <Panel>
-          <DayChart
-            title="Gate checks in the last 14 days"
-            series={[
-              { label: 'Allowed', color: 'bg-chart-1' },
-              { label: 'Refused', color: 'bg-chart-2' },
-            ]}
-            days={gate.map(({ date, allowed, refused }) => ({ date, values: [allowed, refused] }))}
-          />
-        </Panel>
+      {payments && (
+        <StatCard
+          label="Reprint fees paid this month"
+          value={paid.length > 0 ? paid.map(formatMoney).join(', ') : '0'}
+          caption={`${payments.unpaid.reduce((sum, { count }) => sum + count, 0).toLocaleString()} vouchers not paid yet`}
+        />
       )}
-      {people && people.length > 0 && <People types={people} />}
-      {payments && <Payments payments={payments} />}
-    </div>
-  );
-}
-
-function Panel({ title, children }: { title?: string; children: React.ReactNode }) {
-  return (
-    <section aria-label={title} className="bg-card min-w-0 rounded-lg border p-4">
-      {title && <h2 className="mb-3 text-sm font-semibold">{title}</h2>}
-      {children}
     </section>
   );
 }
@@ -101,20 +117,20 @@ function CardStatuses({ statuses }: { statuses: NonNullable<Dashboard['cards']>[
   const highest = Math.max(1, ...statuses.map(({ count }) => count));
   return (
     <Panel title="Cards by status">
-      <ul>
+      <ul className="space-y-4">
         {STATUS_ORDER.map((status) => (
           <li key={status}>
-            <Link
-              to={`/cards?status=${status}`}
-              className="hover:bg-muted focus-visible:ring-ring -mx-2 grid grid-cols-[8rem_1fr_auto] items-center gap-3 rounded-md px-2 py-1.5 text-xs outline-none focus-visible:ring-2"
-            >
-              <span>{CARD_STATUSES[status].label}</span>
-              <span
-                aria-hidden
-                className={cn('bg-chart-1 h-3 rounded-e-sm', countOf(status) > 0 && 'min-w-0.5')}
-                style={{ width: `${(countOf(status) / highest) * 100}%` }}
-              />
-              <span className="font-medium tabular-nums">{countOf(status).toLocaleString()}</span>
+            <Link to={`/cards?status=${status}`} className="group block rounded-sm text-xs">
+              <span className="flex justify-between gap-3">
+                <span className="underline-offset-4 group-hover:underline">{CARD_STATUSES[status].label}</span>{' '}
+                <span className="text-muted-foreground tabular-nums">{countOf(status).toLocaleString()}</span>
+              </span>
+              <span aria-hidden className="bg-muted mt-1.5 block h-2 overflow-hidden rounded-full">
+                <span
+                  className="bg-chart-1 block h-full rounded-full"
+                  style={{ width: `${(countOf(status) / highest) * 100}%` }}
+                />
+              </span>
             </Link>
           </li>
         ))}
@@ -123,67 +139,107 @@ function CardStatuses({ statuses }: { statuses: NonNullable<Dashboard['cards']>[
   );
 }
 
-function People({ types }: { types: NonNullable<Dashboard['people']> }) {
-  const cell = (key: string, count: number, state = '') => (
-    <td className="py-2 text-end tabular-nums">
-      {count > 0 ? (
-        <Link to={`/people/${key}${state}`} className="font-medium underline-offset-4 hover:underline">
-          {count.toLocaleString()}
-        </Link>
-      ) : (
-        <span className="text-muted-foreground">0</span>
-      )}
-    </td>
-  );
+const RECENT = { pageSize: 5, sort: 'createdAt', order: 'desc' };
+
+function RecentCards() {
+  const cards = useCards(RECENT);
+  const rowClick = useRowClick();
   return (
-    <Panel title="People">
-      <table className="w-full text-xs">
-        <thead>
-          <tr className="text-muted-foreground">
-            <th className="pb-1 text-start font-normal">Type</th>
-            <th className="pb-1 text-end font-normal">All</th>
-            <th className="pb-1 text-end font-normal">Expired</th>
-            <th className="pb-1 text-end font-normal">Blocked</th>
-          </tr>
-        </thead>
-        <tbody>
-          {types.map(({ id, key, name, total, expired, blocked }) => (
-            <tr key={id} className="border-t">
-              <td className="py-2">{name}</td>
-              {cell(key, total)}
-              {cell(key, expired, '?state=expired')}
-              {cell(key, blocked, '?state=blocked')}
-            </tr>
+    <section aria-label="Latest card requests" className="panel min-w-0 overflow-hidden lg:col-span-2">
+      <div className="flex items-center justify-between gap-3 px-6 py-4">
+        <h2 className="text-lg font-semibold">Latest card requests</h2>
+        <Link to="/cards" className="text-primary text-sm font-medium underline-offset-4 hover:underline">
+          View all cards
+        </Link>
+      </div>
+      <Table>
+        <TableHeader>
+          <TableRow className="border-t hover:bg-transparent">
+            {['Person', 'Card', 'Status', 'Requested'].map((title) => (
+              <TableHead key={title}>{title}</TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {cards.data?.items.map((card) => (
+            <TableRow key={card.id} {...rowClick(`/cards/${card.id}`)}>
+              <TableCell isRowHeader>
+                <Link to={`/cards/${card.id}`} className="block underline-offset-4 hover:underline">
+                  <CardPerson person={card.person} />
+                </Link>
+              </TableCell>
+              <TableCell>{card.cardType.name}</TableCell>
+              <TableCell>
+                <CardStatus card={card} />
+              </TableCell>
+              <TableCell className="text-muted-foreground">{formatDateTime(card.createdAt)}</TableCell>
+            </TableRow>
           ))}
-        </tbody>
-      </table>
-    </Panel>
+          {cards.data?.items.length === 0 && (
+            <TableRow className="hover:bg-transparent">
+              <TableCell colSpan={4} className="text-muted-foreground py-8 text-center">
+                No cards requested yet.
+              </TableCell>
+            </TableRow>
+          )}
+          {cards.isPending && (
+            <TableRow>
+              <TableCell colSpan={4}>
+                <Skeleton className="h-40" />
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
+    </section>
   );
 }
 
-function Payments({ payments: { unpaid, paidThisMonth } }: { payments: NonNullable<Dashboard['payments']> }) {
-  const rows = [
-    { label: 'Paid this month', amounts: paidThisMonth },
-    { label: 'Not paid yet', amounts: unpaid },
-  ];
+const QUEUES = [
+  { key: 'print', permission: 'card.print', path: '/print-queue', title: 'Cards to print', action: 'Open print queue' },
+  {
+    key: 'assign',
+    permission: 'card.assign',
+    path: '/assign-rfid',
+    title: 'Cards without an RFID number',
+    action: 'Assign numbers',
+  },
+  {
+    key: 'deliver',
+    permission: 'card.deliver',
+    path: '/delivery',
+    title: 'Cards ready for delivery',
+    action: 'Hand out cards',
+  },
+  {
+    key: 'pay',
+    permission: 'payment.manage',
+    path: '/payments?status=PENDING',
+    title: 'Reprints not paid',
+    action: 'Record payments',
+  },
+] as const satisfies { key: keyof QueueCounts; [key: string]: string }[];
+
+function WaitingWork() {
+  const can = useCan();
+  const { data: counts } = useQueueCounts();
+  const waiting = QUEUES.filter(({ key, permission }) => can(permission) && !!counts?.[key]);
   return (
-    <Panel title="Reprint payments">
-      <dl className="grid grid-cols-2 gap-4">
-        {rows.map(({ label, amounts }) => (
-          <div key={label}>
-            <dt className="text-muted-foreground text-xs">{label}</dt>
-            {amounts.length === 0 && <dd className="text-2xl font-semibold">0</dd>}
-            {amounts.map((money) => (
-              <dd key={money.currency}>
-                <span className="block text-2xl font-semibold tabular-nums">{formatMoney(money)}</span>
-                <span className="text-muted-foreground text-xs">
-                  {money.count === 1 ? '1 voucher' : `${money.count.toLocaleString()} vouchers`}
-                </span>
-              </dd>
-            ))}
-          </div>
+    <Panel title="Waiting on you">
+      {counts && waiting.length === 0 && <p className="text-muted-foreground text-sm">Nothing. All caught up.</p>}
+      {!counts && <Skeleton className="h-24" />}
+      <ul className="divide-y">
+        {waiting.map(({ key, path, title, action }) => (
+          <li key={key} className="space-y-2.5 py-4 first:pt-0 last:pb-0">
+            <p className="flex items-center justify-between gap-3 font-medium">
+              {title} <Badge variant="saffron">{counts![key].toLocaleString()}</Badge>
+            </p>
+            <Link to={path} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+              {action}
+            </Link>
+          </li>
         ))}
-      </dl>
+      </ul>
     </Panel>
   );
 }

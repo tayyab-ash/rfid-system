@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import type { DataColumn } from '@/components/shared/data-table';
+import { Code } from '@/components/shared/code';
 import { formatDateTime } from '@/lib/format';
 import type { Card } from './api';
 import { CardPerson, CardStatus, PriorityMark } from './card-bits';
@@ -19,6 +20,7 @@ const COLUMNS: Record<ColumnName, DataColumn<Card>> = {
     id: 'person',
     header: 'Person',
     enableHiding: false,
+    isRowHeader: true,
     cell: ({ row }) => (
       <Link to={`/cards/${row.original.id}`} className="block underline-offset-4 hover:underline">
         <CardPerson person={row.original.person} />
@@ -42,8 +44,8 @@ const COLUMNS: Record<ColumnName, DataColumn<Card>> = {
     header: 'Priority',
     cell: ({ row }) => <PriorityMark priority={row.original.priority} />,
   },
-  cardNumber: { id: 'cardNumber', header: 'Card number', cell: ({ row }) => row.original.cardNumber },
-  rfidNumber: { id: 'rfidNumber', header: 'RFID number', cell: ({ row }) => row.original.rfidNumber },
+  cardNumber: { id: 'cardNumber', header: 'Card number', cell: ({ row }) => <Code>{row.original.cardNumber}</Code> },
+  rfidNumber: { id: 'rfidNumber', header: 'RFID number', cell: ({ row }) => <Code>{row.original.rfidNumber}</Code> },
   createdAt: {
     id: 'createdAt',
     header: 'Requested',

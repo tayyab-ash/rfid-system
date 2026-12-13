@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { students } from '@/test/people';
 import { renderApp } from '@/test/render-app';
@@ -26,6 +26,7 @@ beforeEach(() =>
       HttpResponse.json({ ...me, permissions: [`person.import:${students.id}`, `person.read:${students.id}`] }),
     ),
     http.get(`${API}/person-types`, () => HttpResponse.json([students])),
+    http.get(`${API}/people`, () => HttpResponse.json({ items: [], total: 0 })),
     http.get(`${API}/imports/job-1/rows`, () =>
       HttpResponse.json({
         items: [
@@ -55,7 +56,8 @@ describe('importing people', () => {
         ),
       ),
     );
-    const { user, location } = renderApp('/people/students/import');
+    const { user, location } = renderApp('/people/students');
+    await user.click(await screen.findByRole('button', { name: 'Import' }));
     await user.upload(await screen.findByTestId('file-input'), csv);
 
     expect(await screen.findByRole('heading', { name: '2 people ready to import' })).toBeInTheDocument();
@@ -67,12 +69,15 @@ describe('importing people', () => {
     expect(await screen.findByRole('progressbar')).toBeInTheDocument();
     act(() => receive('changed', ['import']));
     expect(await screen.findByRole('heading', { name: '2 people imported' }, { timeout: 3000 })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Go to students' })).toHaveAttribute('href', '/people/students');
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(location()).toBe('/people/students'));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
   it('explains why a file cannot be used and lets the user try again', async () => {
     server.use(http.post(`${API}/imports`, () => apiError(400, 'BAD_REQUEST', 'These columns are missing: CMS No.')));
-    const { user } = renderApp('/people/students/import');
+    const { user } = renderApp('/people/students');
+    await user.click(await screen.findByRole('button', { name: 'Import' }));
     await user.upload(await screen.findByTestId('file-input'), csv);
     expect(await screen.findByText('These columns are missing: CMS No.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Choose file' })).toBeEnabled();

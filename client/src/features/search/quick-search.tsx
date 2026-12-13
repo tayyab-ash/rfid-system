@@ -32,16 +32,22 @@ export function QuickSearch() {
     <Dialog.Root open={isOpen} onOpenChange={setOpen}>
       <Dialog.Trigger
         render={
-          <Button variant="outline" className="text-muted-foreground justify-start sm:w-56" aria-label="Search" />
+          <Button
+            variant="outline"
+            className="text-subtle w-full max-w-125 justify-start font-normal max-sm:w-9 max-sm:justify-center max-sm:px-0"
+            aria-label="Search"
+          />
         }
       >
         <Search />
-        <span className="max-sm:hidden">Search</span>
-        <kbd className="ms-auto font-sans text-[11px] max-sm:hidden">{isMac ? '⌘ K' : 'Ctrl K'}</kbd>
+        <span className="max-sm:hidden">Search people, cards and pages…</span>
+        <kbd className="ms-auto rounded-sm border px-1.5 font-sans text-[11px] leading-5 max-sm:hidden">
+          {isMac ? '⌘ K' : 'Ctrl K'}
+        </kbd>
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-black/30" />
-        <Dialog.Popup className="bg-popover text-popover-foreground ring-foreground/10 fixed inset-x-4 top-[12vh] z-50 mx-auto flex max-h-[70vh] max-w-xl flex-col overflow-hidden rounded-lg shadow-lg ring-1 outline-none">
+        <Dialog.Popup className="bg-popover text-popover-foreground shadow-floating fixed inset-x-4 top-[12vh] z-50 mx-auto flex max-h-[70vh] max-w-xl flex-col overflow-hidden rounded-lg border outline-none">
           <Dialog.Title className="sr-only">Search</Dialog.Title>
           {/* Inside the popup, so each opening starts empty */}
           <SearchPanel onClose={() => setOpen(false)} />
@@ -88,7 +94,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
           autoComplete="off"
           maxLength={100}
           placeholder="Search pages, people and cards"
-          className="placeholder:text-muted-foreground h-12 w-full bg-transparent text-sm outline-none"
+          className="quiet-focus h-12 w-full bg-transparent text-sm outline-none"
           value={text}
           onChange={(event) => {
             setText(event.target.value);
@@ -111,7 +117,7 @@ function SearchPanel({ onClose }: { onClose: () => void }) {
       <div id="quick-search-results" role="listbox" aria-label="Results" className="overflow-y-auto p-2">
         {groups.map(({ title, options: entries }) => (
           <div key={title} role="group" aria-label={title} className="pb-1">
-            <p aria-hidden className="text-muted-foreground px-2 py-1.5 text-xs">
+            <p aria-hidden className="overline-label px-2 py-2">
               {title}
             </p>
             {entries.map((option) => (

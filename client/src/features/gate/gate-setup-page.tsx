@@ -46,8 +46,8 @@ function GateRules() {
   const current = rules.data;
 
   return (
-    <section aria-labelledby="gate-rules" className="bg-card rounded-lg border p-4">
-      <h2 id="gate-rules" className="mb-1 text-sm font-semibold">
+    <section aria-labelledby="gate-rules" className="panel p-4">
+      <h2 id="gate-rules" className="mb-1 text-lg font-semibold">
         Rules
       </h2>
       <p className="text-muted-foreground mb-3 text-xs">
@@ -104,10 +104,10 @@ function Devices() {
   const close = () => setAction(null);
 
   return (
-    <section aria-label="Devices" className="bg-card rounded-lg border">
+    <section aria-label="Devices" className="panel">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b p-4">
         <div>
-          <h2 className="text-sm font-semibold">Devices</h2>
+          <h2 className="text-lg font-semibold">Devices</h2>
           <p className="text-muted-foreground text-xs">
             Only for readers connected to the network. USB readers work on the gate screen without any setup.
           </p>
@@ -126,9 +126,7 @@ function Devices() {
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               {['Name', 'Status', 'Last used', 'Key ends in'].map((title) => (
-                <TableHead key={title} className="px-4">
-                  {title}
-                </TableHead>
+                <TableHead key={title}>{title}</TableHead>
               ))}
               <TableHead aria-label="Actions" />
             </TableRow>
@@ -136,17 +134,15 @@ function Devices() {
           <TableBody>
             {devices.data.map((device) => (
               <TableRow key={device.id}>
-                <TableCell className="px-4 font-medium">{device.name}</TableCell>
-                <TableCell className="px-4">
+                <TableCell className="font-medium">{device.name}</TableCell>
+                <TableCell>
                   <StatusBadge tone={device.isActive ? 'success' : 'neutral'}>
                     {device.isActive ? 'Switched on' : 'Switched off'}
                   </StatusBadge>
                 </TableCell>
-                <TableCell className="px-4">
-                  {device.lastSeenAt ? formatDateTime(device.lastSeenAt) : 'Never'}
-                </TableCell>
-                <TableCell className="px-4">{device.keyHint}</TableCell>
-                <TableCell className="px-4">
+                <TableCell>{device.lastSeenAt ? formatDateTime(device.lastSeenAt) : 'Never'}</TableCell>
+                <TableCell>{device.keyHint}</TableCell>
+                <TableCell>
                   <RowMenu label={`Actions for ${device.name}`}>
                     <DropdownMenuItem onClick={() => setAction({ name: 'edit', device })}>Edit</DropdownMenuItem>
                     <DropdownMenuItem onClick={() => setAction({ name: 'replace', device })}>

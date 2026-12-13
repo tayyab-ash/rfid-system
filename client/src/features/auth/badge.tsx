@@ -16,7 +16,7 @@ export function Badge({ children, side }: { children: React.ReactNode; side: 'fr
       <div
         key={side}
         className={cn(
-          'bg-card w-full max-w-92 rounded-2xl border px-7 pt-3 pb-8 shadow-xl shadow-slate-900/10',
+          'bg-card shadow-floating w-full max-w-92 rounded-2xl border px-7 pt-3 pb-8',
           side === 'back' && 'motion-safe:animate-badge-turn',
         )}
       >

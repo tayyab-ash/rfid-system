@@ -34,6 +34,7 @@ export function CardsPage() {
         label="Cards"
         columns={COLUMNS}
         getRowId={(card) => card.id}
+        getRowAction={(card) => `/cards/${card.id}`}
         data={cards.data}
         error={cards.error}
         isFetching={cards.isFetching}

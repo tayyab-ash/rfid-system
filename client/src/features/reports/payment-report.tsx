@@ -18,28 +18,28 @@ export function PaymentReport() {
   if (report.isPending) return <Skeleton className="h-64" />;
   if (report.isError) return <ErrorState error={report.error} onRetry={() => void report.refetch()} />;
   return (
-    <section aria-label="Payments for each month" className="bg-card max-w-2xl rounded-lg border">
+    <section aria-label="Payments for each month" className="panel max-w-2xl">
       {report.data.length === 0 ? (
         <MessageState title="No payments yet" description="Paid reprints of the last 12 months appear here." />
       ) : (
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <TableHead className="px-3">Month</TableHead>
-              <TableHead className="px-3 text-end">Vouchers paid</TableHead>
-              <TableHead className="px-3 text-end">Amount</TableHead>
+              <TableHead>Month</TableHead>
+              <TableHead className="text-end">Vouchers paid</TableHead>
+              <TableHead className="text-end">Amount</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {report.data.map(({ month, currency, count, amount }) => (
               <TableRow key={`${month} ${currency}`}>
-                <TableCell className="px-3">
+                <TableCell>
                   <Link to={paymentsOf(month)} className="font-medium underline-offset-4 hover:underline">
                     {formatMonth(month)}
                   </Link>
                 </TableCell>
-                <TableCell className="px-3 text-end tabular-nums">{count.toLocaleString()}</TableCell>
-                <TableCell className="px-3 text-end tabular-nums">{formatMoney({ amount, currency })}</TableCell>
+                <TableCell className="text-end tabular-nums">{count.toLocaleString()}</TableCell>
+                <TableCell className="text-end tabular-nums">{formatMoney({ amount, currency })}</TableCell>
               </TableRow>
             ))}
           </TableBody>

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FileDown } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { DataTable, type DataColumn } from '@/components/shared/data-table';
 import { ExportMenu } from '@/components/shared/export-menu';
 import { PageHeader } from '@/components/shared/page-header';
@@ -45,7 +46,18 @@ export function PaymentsPage() {
       enableHiding: false,
       cell: ({ row }) => <span className="font-medium">{row.original.number}</span>,
     },
-    { id: 'person', header: 'Person', cell: ({ row }) => <CardPerson person={row.original.person} /> },
+    {
+      id: 'person',
+      header: 'Person',
+      cell: ({ row: { original: voucher } }) =>
+        can('card.read', voucher.person.typeId) ? (
+          <Link to={`/cards/${voucher.cardId}`} className="block underline-offset-4 hover:underline">
+            <CardPerson person={voucher.person} />
+          </Link>
+        ) : (
+          <CardPerson person={voucher.person} />
+        ),
+    },
     { id: 'cardType', header: 'Card', cell: ({ row }) => row.original.cardType.name },
     { id: 'amount', header: 'Amount', cell: ({ row }) => formatMoney(row.original) },
     {
@@ -110,6 +122,7 @@ export function PaymentsPage() {
         label="Vouchers"
         columns={columns}
         getRowId={(voucher) => voucher.id}
+        getRowAction={(voucher) => (can('card.read', voucher.person.typeId) ? `/cards/${voucher.cardId}` : undefined)}
         data={vouchers.data}
         error={vouchers.error}
         isFetching={vouchers.isFetching}

@@ -58,11 +58,11 @@ type RoleMatrixProps = { list: RoleList; onEdit: (role: Role) => void; onDelete:
 function RoleMatrix({ list, onEdit, onDelete }: RoleMatrixProps) {
   const canManage = useCan()('role.manage');
   return (
-    <section aria-label="Roles and permissions" className="bg-card rounded-lg border">
+    <section aria-label="Roles and permissions" className="panel">
       <Table>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <TableHead rowSpan={2} className="bg-card sticky inset-s-0 z-1 min-w-52 px-3 align-bottom">
+            <TableHead rowSpan={2} className="bg-muted sticky inset-s-0 z-1 min-w-52 px-3 align-bottom">
               Role
             </TableHead>
             {list.groups.map((group) => (
@@ -75,7 +75,7 @@ function RoleMatrix({ list, onEdit, onDelete }: RoleMatrixProps) {
                 {group.title}
               </TableHead>
             ))}
-            {canManage && <TableHead rowSpan={2} aria-label="Actions" className="bg-card sticky inset-e-0" />}
+            {canManage && <TableHead rowSpan={2} aria-label="Actions" className="bg-muted sticky inset-e-0" />}
           </TableRow>
           <TableRow className="hover:bg-transparent">
             {list.groups.map((group) => (
@@ -98,7 +98,7 @@ function RoleMatrix({ list, onEdit, onDelete }: RoleMatrixProps) {
             <TableRow key={role.id} className="group">
               <TableHead
                 scope="row"
-                className="bg-card group-hover:bg-muted sticky inset-s-0 h-auto max-w-72 px-3 py-2.5 whitespace-normal"
+                className="bg-card group-hover:bg-hover sticky inset-s-0 h-auto max-w-72 px-3 py-2.5 whitespace-normal"
               >
                 {role.name}
                 <span className="text-muted-foreground block font-normal">
@@ -115,7 +115,7 @@ function RoleMatrix({ list, onEdit, onDelete }: RoleMatrixProps) {
                 </Fragment>
               ))}
               {canManage && (
-                <TableCell className="bg-card group-hover:bg-muted sticky inset-e-0 pe-3">
+                <TableCell className="bg-card group-hover:bg-hover sticky inset-e-0 pe-3">
                   {!role.isSuper && (
                     <RowMenu label={`Actions for ${role.name}`}>
                       <DropdownMenuItem onClick={() => onEdit(role)}>Edit</DropdownMenuItem>

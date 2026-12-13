@@ -23,3 +23,13 @@ export function daysAgo(days: number): string {
   const pad = (value: number) => String(value).padStart(2, '0');
   return `${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}`;
 }
+
+const longDate = new Intl.DateTimeFormat(undefined, {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  timeZone: 'UTC',
+});
+
+/** "Monday, 14 December" */
+export const formatLongDate = (iso: string): string => longDate.format(new Date(`${iso}T00:00:00Z`));

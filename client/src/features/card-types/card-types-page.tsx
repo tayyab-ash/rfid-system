@@ -34,14 +34,12 @@ export function CardTypesPage() {
       {cardTypes.isPending && <Skeleton className="h-40" />}
       {cardTypes.isLoadingError && <ErrorState error={cardTypes.error} onRetry={() => void cardTypes.refetch()} />}
       {cardTypes.data && (
-        <section aria-label="Card types" className="bg-card rounded-lg border">
+        <section aria-label="Card types" className="panel">
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 {['Name', 'For', 'Design', 'Reprint fee', 'Status'].map((title) => (
-                  <TableHead key={title} className="px-3">
-                    {title}
-                  </TableHead>
+                  <TableHead key={title}>{title}</TableHead>
                 ))}
                 <TableHead aria-label="Actions" />
               </TableRow>
@@ -56,22 +54,20 @@ export function CardTypesPage() {
               )}
               {cardTypes.data.map((type) => (
                 <TableRow key={type.id}>
-                  <TableCell className="px-3 font-medium">{type.name}</TableCell>
-                  <TableCell className="px-3">
-                    {personTypes?.find(({ id }) => id === type.personTypeId)?.pluralName}
-                  </TableCell>
-                  <TableCell className="px-3">
+                  <TableCell className="font-medium">{type.name}</TableCell>
+                  <TableCell>{personTypes?.find(({ id }) => id === type.personTypeId)?.pluralName}</TableCell>
+                  <TableCell>
                     {type.designName ?? <span className="text-warning font-medium">Needed before printing</span>}
                   </TableCell>
-                  <TableCell className="px-3 tabular-nums">
+                  <TableCell className="tabular-nums">
                     {type.reprintFee > 0 ? type.reprintFee.toLocaleString() : 'Free'}
                   </TableCell>
-                  <TableCell className="px-3">
+                  <TableCell>
                     <StatusBadge tone={type.isActive ? 'success' : 'neutral'}>
                       {type.isActive ? 'Active' : 'Inactive'}
                     </StatusBadge>
                   </TableCell>
-                  <TableCell className="px-3">
+                  <TableCell>
                     <RowMenu label={`Actions for ${type.name}`}>
                       <DropdownMenuItem onClick={() => setEditing(type)}>Edit</DropdownMenuItem>
                       <DropdownMenuItem variant="destructive" onClick={() => setDeleting(type)}>

@@ -58,6 +58,7 @@ export function PrintQueuePage() {
         label="Print queue"
         columns={COLUMNS}
         getRowId={(card) => card.id}
+        getRowAction={(card) => `/cards/${card.id}`}
         data={cards.data}
         error={cards.error}
         isFetching={cards.isFetching}

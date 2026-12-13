@@ -42,7 +42,6 @@ describe('users page', () => {
     useFakeUsers([]);
     renderApp('/users');
     expect(await screen.findByText("You don't have access to this page")).toBeInTheDocument();
-    // The breadcrumb also names the page, so look only at links that lead somewhere
     const targets = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
     expect(targets).toContain('/account/profile');
     expect(targets).not.toContain('/users');

@@ -10,7 +10,7 @@ export function OpenImport() {
   const job = useImportJob(id);
   const types = usePersonTypes();
   const type = types.data?.find((candidate) => candidate.id === job.data?.typeId);
-  if (type) return <Navigate to={`/people/${type.key}/import?import=${id}`} replace />;
+  if (type) return <Navigate to={`/people/${type.key}?import=${id}`} replace />;
   if (job.isError) return <ErrorState error={job.error} onRetry={() => void job.refetch()} />;
   return <Skeleton className="h-96" />;
 }

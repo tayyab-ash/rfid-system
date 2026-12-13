@@ -24,7 +24,7 @@ describe('organization', () => {
       const before = await harness.browser().get(BRANDING).expect(200);
       expect(before.body).toEqual({
         name: 'RFID System',
-        color: '#0d6b84',
+        color: '#0e6b5c',
         logoVersion: null,
       });
 

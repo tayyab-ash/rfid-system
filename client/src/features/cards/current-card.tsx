@@ -13,13 +13,13 @@ export function CurrentCard({ card, children }: { card: Card; children: React.Re
   ].filter((fact): fact is [string, string] => !!fact[1]);
   return (
     <div className="flex flex-col gap-6 sm:flex-row">
-      <PersonPhoto person={person} className="aspect-4/5 w-36 self-start text-4xl" />
+      <PersonPhoto person={person} className="aspect-square w-36 self-start rounded-lg text-4xl" />
       <div className="min-w-0 flex-1 space-y-5">
         <div>
-          <h2 className="flex flex-wrap items-center gap-2 text-xl font-semibold">
+          <h2 className="flex flex-wrap items-center gap-2 text-2xl font-semibold">
             {person.fullName} <PriorityMark priority={card.priority} />
           </h2>
-          <p className="text-muted-foreground text-sm tabular-nums">{person.identifier}</p>
+          <p className="text-muted-foreground mt-0.5 font-mono text-xs">{person.identifier}</p>
         </div>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
           {facts.map(([label, value]) => (

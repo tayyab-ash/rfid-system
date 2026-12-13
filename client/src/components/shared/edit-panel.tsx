@@ -20,17 +20,17 @@ export function EditPanel(props: EditPanelProps) {
     <Sheet open onOpenChange={(open) => !open && props.onClose()}>
       <SheetContent className="w-full data-[side=right]:w-full data-[side=right]:sm:max-w-md">
         <form noValidate onSubmit={props.onSubmit} className="flex min-h-0 flex-1 flex-col">
-          <SheetHeader className="border-b">
-            <SheetTitle className="text-base font-semibold">{props.title}</SheetTitle>
+          <SheetHeader className="border-b px-6">
+            <SheetTitle className="text-lg font-semibold">{props.title}</SheetTitle>
             <SheetDescription className={props.description ? undefined : 'sr-only'}>
               {props.description ?? props.title}
             </SheetDescription>
           </SheetHeader>
-          <FieldGroup className="flex-1 gap-4 overflow-y-auto p-4">
+          <FieldGroup className="flex-1 gap-5 overflow-y-auto p-6">
             <FormAlert error={props.error} />
             {props.children}
           </FieldGroup>
-          <SheetFooter className="flex-row justify-end border-t">
+          <SheetFooter className="flex-row justify-end gap-3 border-t px-6">
             <Button type="button" variant="outline" onClick={props.onClose}>
               Cancel
             </Button>

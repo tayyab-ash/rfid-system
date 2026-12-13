@@ -18,7 +18,7 @@ const BRANDING: Section<BrandingDto> = {
   key: 'branding',
   schema: z.object({
     name: z.string().default('RFID System'),
-    color: z.string().default('#0d6b84'),
+    color: z.string().default('#0e6b5c'),
     logoVersion: z.string().nullable().default(null),
   }),
 };

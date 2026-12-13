@@ -29,7 +29,7 @@ export function GatePage() {
   };
 
   return (
-    <main className={cn('flex min-h-svh flex-col', colorsOf(state))}>
+    <main className={cn('flex min-h-svh flex-col [--ring:currentColor]', colorsOf(state))}>
       <GateHeader hasSound={hasSound} onToggleSound={toggleSound} />
       <section
         role="status"
@@ -122,10 +122,10 @@ function CheckResult({ check: { result, person, rfidNumber } }: { check: GateChe
           <img
             src={person.photo}
             alt={`Photo of ${person.fullName}`}
-            className="aspect-4/5 w-48 rounded-xl border-4 border-white object-cover md:w-80"
+            className="aspect-square w-48 rounded-xl border-4 border-white object-cover object-[50%_25%] md:w-80"
           />
         ) : (
-          <p className="grid aspect-4/5 w-48 place-items-center rounded-xl border-4 border-white text-xl font-medium md:w-80 md:text-2xl">
+          <p className="grid aspect-square w-48 place-items-center rounded-xl border-4 border-white text-xl font-medium md:w-80 md:text-2xl">
             No photo
           </p>
         ))}

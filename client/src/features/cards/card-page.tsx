@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { FileDown } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
+import { BackButton } from '@/components/shared/back-button';
 import { PageHeader } from '@/components/shared/page-header';
 import { ErrorState } from '@/components/shared/states';
 import { Button } from '@/components/ui/button';
@@ -47,6 +48,7 @@ function CardDetails({ card }: { card: Card }) {
   return (
     <>
       <PageHeader
+        media={<BackButton fallback="/cards" />}
         title={card.cardType.name}
         actions={
           <>
@@ -77,9 +79,9 @@ function CardDetails({ card }: { card: Card }) {
           </>
         }
       />
-      <div className="grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
-        <section aria-label="Details" className="bg-card rounded-lg border">
-          <div className="flex items-center gap-4 border-b p-4">
+      <div className="grid items-start gap-6 lg:grid-cols-[2fr_1fr]">
+        <section aria-label="Details" className="panel">
+          <div className="flex items-center gap-4 border-b p-6">
             <PersonPhoto person={person} className="size-16 text-xl" />
             <div>
               {typeKey && can('person.read', person.typeId) ? (
@@ -92,7 +94,7 @@ function CardDetails({ card }: { card: Card }) {
               ) : (
                 <span className="text-base font-semibold">{person.fullName}</span>
               )}
-              <p className="text-muted-foreground text-xs">
+              <p className="text-muted-foreground text-sm">
                 {[person.identifier, person.departmentName].filter(Boolean).join(', ')}
               </p>
             </div>
@@ -104,7 +106,7 @@ function CardDetails({ card }: { card: Card }) {
             {facts.map(
               ([label, value]) =>
                 value && (
-                  <div key={label} className="grid gap-1 px-4 py-2.5 sm:grid-cols-[10rem_1fr]">
+                  <div key={label} className="grid gap-1 px-6 py-3 sm:grid-cols-[10rem_1fr]">
                     <dt className="text-muted-foreground">{label}</dt>
                     <dd className="min-w-0 break-words tabular-nums">{value}</dd>
                   </div>
@@ -125,16 +127,19 @@ function CardDetails({ card }: { card: Card }) {
 function CardHistory({ id }: { id: string }) {
   const history = useCardHistory(id);
   return (
-    <section aria-label="History">
-      <h2 className="mb-3 text-sm font-semibold">History</h2>
+    <section aria-label="History" className="panel p-6">
+      <h2 className="mb-4 text-lg font-semibold">History</h2>
       {history.isPending && <Skeleton className="h-24" />}
       {history.isError && <ErrorState error={history.error} onRetry={() => void history.refetch()} />}
-      <ol className="space-y-3 border-s ps-4 text-xs">
+      <ol className="space-y-4">
         {history.data?.map((event) => (
-          <li key={event.id}>
+          <li
+            key={event.id}
+            className="before:bg-primary relative ps-5 before:absolute before:start-0 before:top-1.5 before:size-2 before:rounded-full"
+          >
             <p className="font-medium">{CARD_EVENTS[event.action] ?? event.action}</p>
             {event.note && <p>{event.note}</p>}
-            <p className="text-muted-foreground">
+            <p className="text-subtle text-xs">
               {event.actorName && `${event.actorName}, `}
               {formatDateTime(event.createdAt)}
             </p>
