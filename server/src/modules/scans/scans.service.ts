@@ -94,7 +94,7 @@ export class ScansService {
         status: card.status,
         person: {
           status: card.person.status,
-          validTill: fromDbDate(card.person.validTill),
+          validTill: fromDbDate(card.validTill ?? card.person.validTill),
         },
       },
       rules,

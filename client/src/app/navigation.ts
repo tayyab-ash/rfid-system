@@ -1,5 +1,6 @@
 import {
   Banknote,
+  CopyPlus,
   CreditCard,
   DoorOpen,
   History,
@@ -71,6 +72,7 @@ const FIXED_GROUPS: NavGroup[] = [
   {
     title: 'Cards',
     items: [
+      { title: 'Request cards', path: '/request-cards', icon: CopyPlus, permission: 'card.request' },
       { title: 'Print queue', path: '/print-queue', icon: Printer, permission: 'card.print', queue: 'print' },
       { title: 'Assign RFID', path: '/assign-rfid', icon: Nfc, permission: 'card.assign', queue: 'assign' },
       { title: 'Delivery', path: '/delivery', icon: HandHelping, permission: 'card.deliver', queue: 'deliver' },

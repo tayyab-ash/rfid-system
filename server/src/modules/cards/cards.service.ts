@@ -7,6 +7,7 @@ import type {
   Prisma,
 } from '../../../generated/prisma/client';
 import { AuditService } from '../../common/audit/audit.service';
+import { fromDbDate, toDbDate, today, toPrintDate } from '../../common/dates';
 import { assertCan, limitedTo, permittedTypes } from '../../common/auth-user';
 import type { AuthUser } from '../../common/auth-user';
 import { AppException } from '../../common/errors/app.exception';
@@ -35,6 +36,8 @@ import { cardValues, PRINT_INCLUDE, PrintableCard } from './card-values';
 import { normalizeRfid } from './rfid-number';
 import type {
   AssignRfidDto,
+  BulkRequestDto,
+  BulkRequestResultDto,
   CardDto,
   CardEventDto,
   CardQueryDto,
@@ -193,6 +196,7 @@ export class CardsService {
       if (!locked) throw new AppException('NOT_FOUND');
       const person = await tx.person.findUniqueOrThrow({
         where: { id: dto.personId },
+        include: { session: { select: { name: true } } },
       });
       assertCan(actor, 'card.request', person.typeId);
       if (person.status === 'BLOCKED') {
@@ -207,6 +211,8 @@ export class CardsService {
       if (!cardType?.isActive || cardType.personTypeId !== person.typeId) {
         throw invalid('cardTypeId', 'This person cannot get this card type');
       }
+      if (dto.validTill) checkValidity(dto.validTill, person.session?.name);
+      const validTill = dto.validTill ?? fromDbDate(person.validTill);
 
       const earlier = await tx.card.findMany({
         where: {
@@ -242,6 +248,7 @@ export class CardsService {
           personId: person.id,
           cardTypeId: cardType.id,
           priority: dto.priority,
+          validTill: validTill ? toDbDate(validTill) : null,
           reprintCause: dto.reprintCause ?? null,
           notes: dto.notes ?? null,
           requestedById: actor.id,
@@ -261,6 +268,41 @@ export class CardsService {
       await this.record(tx, 'card.requested', id, { note: dto.notes });
       return this.load(tx, id);
     });
+  }
+
+  /**
+   * Each person on their own, so one who cannot get a card does not stop the
+   * others. Returns who got none and why.
+   */
+  async requestMany(
+    actor: AuthUser,
+    { personIds, ...card }: BulkRequestDto,
+  ): Promise<BulkRequestResultDto> {
+    const problems: BulkRequestResultDto['problems'] = [];
+    for (const personId of personIds) {
+      try {
+        await this.request(actor, { ...card, personId });
+      } catch (error) {
+        if (!(error instanceof AppException)) throw error;
+        const [field] = Object.values(error.fields ?? {});
+        problems.push({
+          personId,
+          fullName: '',
+          identifier: '',
+          message: field?.[0] ?? error.message,
+        });
+      }
+    }
+    const names = await this.prisma.person.findMany({
+      where: { id: { in: problems.map(({ personId }) => personId) } },
+      select: { id: true, fullName: true, identifier: true },
+    });
+    for (const problem of problems) {
+      const person = names.find(({ id }) => id === problem.personId);
+      problem.fullName = person?.fullName ?? 'Unknown person';
+      problem.identifier = person?.identifier ?? '';
+    }
+    return { requested: personIds.length - problems.length, problems };
   }
 
   /** One PDF with all chosen cards, in the order they were chosen. */
@@ -559,6 +601,28 @@ function assertStep(card: Card, name: StepName): void {
     throw new AppException(
       'CONFLICT',
       `This is not possible because the card is ${STATUS_NAMES[card.status]}.`,
+    );
+  }
+}
+
+/** The year a session such as "2025-2029" ends: the last year in its name. */
+export function sessionEnd(name: string | undefined): string | null {
+  const year = name && /(\d{4})\D*$/.exec(name)?.[1];
+  return year ? `${year}-12-31` : null;
+}
+
+function checkValidity(
+  validTill: string,
+  sessionName: string | undefined,
+): void {
+  if (validTill < today()) {
+    throw invalid('validTill', 'Choose a day that is not in the past');
+  }
+  const end = sessionEnd(sessionName);
+  if (end && validTill > end) {
+    throw invalid(
+      'validTill',
+      `Choose a day no later than ${toPrintDate(end)}, when session ${sessionName} ends`,
     );
   }
 }

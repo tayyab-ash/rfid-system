@@ -20,6 +20,7 @@ export const card = (changes: Partial<Card> = {}): Card => ({
   reprintCause: null,
   notes: null,
   rfidNumber: null,
+  validTill: '2030-12-31',
   person: {
     id: 'person-1',
     typeId: students.id,

@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
 import type { PersonType } from '../generated/prisma/client';
 import { Browser, Harness } from './harness';
@@ -346,6 +347,36 @@ describe('people', () => {
       expect(response.body.error.fields).toHaveProperty([
         'customFields.0.options',
       ]);
+    });
+  });
+
+  describe('drafts', () => {
+    it('keeps each one to its author and person type', async () => {
+      const type = await harness.createPersonType();
+      const ann = await harness.signInWith(['person.manage']);
+      const bob = await harness.signInWith(['person.manage']);
+      const DRAFTS = '/api/v1/person-drafts';
+      const id = randomUUID();
+      const draft = { typeId: type.id, values: { fullName: 'Ada' } };
+      await ann.browser.put(`${DRAFTS}/${id}`).send(draft).expect(200);
+      await ann.browser
+        .put(`${DRAFTS}/${id}`)
+        .send({ ...draft, values: { fullName: 'Ada L' } })
+        .expect(200);
+      const mine = await ann.browser.get(`${DRAFTS}?typeId=${type.id}`);
+      expect(mine.body).toMatchObject([{ id, values: { fullName: 'Ada L' } }]);
+
+      expect(
+        (await bob.browser.get(`${DRAFTS}?typeId=${type.id}`)).body,
+      ).toEqual([]);
+      await bob.browser.put(`${DRAFTS}/${id}`).send(draft).expect(404);
+      await bob.browser.delete(`${DRAFTS}/${id}`).expect(204);
+      expect(
+        (await ann.browser.get(`${DRAFTS}?typeId=${type.id}`)).body,
+      ).toHaveLength(1);
+
+      const reader = await harness.signInWith(['person.read']);
+      await reader.browser.get(`${DRAFTS}?typeId=${type.id}`).expect(403);
     });
   });
 });

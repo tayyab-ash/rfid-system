@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FileUp, Plus } from 'lucide-react';
+import { FilePen, FileUp, Plus } from 'lucide-react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Code } from '@/components/shared/code';
 import { DataTable, type DataColumn } from '@/components/shared/data-table';
@@ -7,10 +7,21 @@ import { ExportMenu } from '@/components/shared/export-menu';
 import { PageHeader } from '@/components/shared/page-header';
 import { FilterSelect, SearchBox } from '@/components/shared/table-filters';
 import { useTableParams } from '@/components/shared/use-table-params';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { useCan } from '@/features/auth/current-user';
 import { useCardTypes } from '@/features/card-types/api';
-import { CARD_STATUSES } from '@/features/cards/card-labels';
+import { formatDateTime } from '@/lib/format';
+import { PersonCardStatus } from '@/features/cards/card-bits';
+import { CARD_SUMMARIES } from '@/features/cards/card-labels';
 import { ImportDialog, NEW_IMPORT } from '@/features/imports/import-dialog';
 import { useLookupOptions } from '@/features/lookups/api';
 import type { PersonType } from '@/features/person-types/api';
@@ -18,6 +29,7 @@ import { SavedViews } from '@/features/views/saved-views';
 import { usePeople, useSetBlocked, type Person } from './api';
 import { BlockDialog } from './block-dialog';
 import { displayCustomField, displayField, LOOKUPS, visibleFields, type BuiltInField } from './fields';
+import { draftTitle, usePersonDrafts, type PersonDraft } from './drafts';
 import { PersonForm } from './person-form';
 import { PersonPhoto } from './person-photo';
 import { PersonState } from './person-state';
@@ -28,12 +40,14 @@ const SORTABLE = new Set<BuiltInField>(['identifier', 'validTill']);
 /** Shown under the name, too long for a table, or of little use there. All are on the profile. */
 const NOT_IN_TABLE = new Set<BuiltInField>(['email', 'address', 'notes', 'guardianName', 'dateOfBirth', 'issueDate']);
 const FILTERS = ['q', 'state', 'card', 'cardTypeId', 'departmentId', 'programId', 'sessionId'] as const;
+/** One filter for the card status column, including blocked people. */
 const CARD_OPTIONS = [
-  { value: 'none', label: 'No card requested' },
-  ...(['PENDING', 'PRINTED', 'ASSIGNED', 'DELIVERED', 'LOST'] as const).map((status) => ({
-    value: status,
-    label: `Card: ${CARD_STATUSES[status].label.toLowerCase()}`,
+  ...Object.entries(CARD_SUMMARIES).map(([value, { label }]) => ({
+    // The API names "no card" in lower case
+    value: value === 'NONE' ? 'none' : value,
+    label,
   })),
+  { value: 'blocked', label: 'Blocked' },
 ];
 const NOBODY: ReadonlySet<string> = new Set();
 
@@ -63,12 +77,15 @@ function PeopleOfType({ type }: { type: PersonType }) {
   const people = usePeople(type.id, params);
   const { data: cardTypes } = useCardTypes();
   const setBlocked = useSetBlocked();
-  const [isAdding, setAdding] = useState(false);
+  /** Open while adding someone, perhaps from a draft. */
+  const [adding, setAdding] = useState<{ draft?: PersonDraft } | null>(null);
+  const drafts = usePersonDrafts(type.id);
   const [isBlocking, setBlocking] = useState(false);
   const [selected, setSelected] = useState(NOBODY);
   const fields = visibleFields(type);
   const plural = type.pluralName.toLowerCase();
   const canManage = can('person.manage', type.id);
+  const canSeeCards = can('card.read', type.id);
 
   const columns: DataColumn<Person>[] = [
     {
@@ -88,7 +105,9 @@ function PeopleOfType({ type }: { type: PersonType }) {
       ),
     },
     // Before the other fields, so it is visible without scrolling
-    { id: 'state', header: 'Status', cell: ({ row }) => <PersonState state={row.original.state} /> },
+    canSeeCards
+      ? { id: 'state', header: 'Card status', cell: ({ row }) => <PersonCardStatus person={row.original} /> }
+      : { id: 'state', header: 'Status', cell: ({ row }) => <PersonState state={row.original.state} /> },
     ...fields
       .filter(({ field }) => !NOT_IN_TABLE.has(field))
       .map(
@@ -124,8 +143,26 @@ function PeopleOfType({ type }: { type: PersonType }) {
                 <FileUp /> Import
               </Button>
             )}
+            {!!drafts.data?.length && (
+              <DropdownMenu>
+                <DropdownMenuTrigger render={<Button variant="outline" />}>
+                  <FilePen /> Drafts <Badge variant="saffron">{drafts.data.length}</Badge>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-72">
+                  <DropdownMenuGroup>
+                    <DropdownMenuLabel>Not added yet. Open one to finish it.</DropdownMenuLabel>
+                    {drafts.data.map((draft) => (
+                      <DropdownMenuItem key={draft.id} onClick={() => setAdding({ draft })}>
+                        <span className="min-w-0 flex-1 truncate">{draftTitle(draft)}</span>
+                        <span className="text-subtle shrink-0 text-xs">{formatDateTime(draft.updatedAt)}</span>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuGroup>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
             {canManage && (
-              <Button onClick={() => setAdding(true)}>
+              <Button onClick={() => setAdding({})}>
                 <Plus /> Add {type.name.toLowerCase()}
               </Button>
             )}
@@ -158,19 +195,24 @@ function PeopleOfType({ type }: { type: PersonType }) {
         toolbar={
           <>
             <SearchBox label={`Search ${plural}`} value={params.q} onChange={(q) => setParams({ q })} />
-            <FilterSelect
-              label="All statuses"
-              value={params.state}
-              options={PERSON_STATE_OPTIONS}
-              onChange={(state) => setParams({ state })}
-            />
-            {can('card.read', type.id) && (
+            {canSeeCards ? (
               <FilterSelect
-                label="With or without card"
-                value={params.card}
+                label="Any card status"
+                value={params.state === 'blocked' ? 'blocked' : params.card}
                 options={CARD_OPTIONS}
-                // The card type only says which cards are meant
-                onChange={(card) => setParams(card ? { card } : { card, cardTypeId: '' })}
+                onChange={(value) =>
+                  value === 'blocked'
+                    ? setParams({ state: 'blocked', card: '', cardTypeId: '' })
+                    : // The card type only says which cards are meant
+                      setParams({ state: '', card: value, ...(!value && { cardTypeId: '' }) })
+                }
+              />
+            ) : (
+              <FilterSelect
+                label="All statuses"
+                value={params.state}
+                options={PERSON_STATE_OPTIONS}
+                onChange={(state) => setParams({ state })}
               />
             )}
             {params.card && (
@@ -228,11 +270,12 @@ function PeopleOfType({ type }: { type: PersonType }) {
       {importId && can('person.import', type.id) && (
         <ImportDialog type={type} importId={importId} onChange={setImport} onClose={() => setImport(null)} />
       )}
-      {isAdding && (
+      {adding && (
         <PersonForm
           type={type}
           person={null}
-          onClose={() => setAdding(false)}
+          draft={adding.draft}
+          onClose={() => setAdding(null)}
           // Their page is where a photo is added next
           onSaved={(person) => navigate(`/people/${type.key}/${person.id}`)}
         />

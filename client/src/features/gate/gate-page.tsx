@@ -13,11 +13,16 @@ import { useGateChecks, type GateState } from './use-gate-checks';
 
 const SOUND_KEY = 'gate:sound';
 
-/** Fixed colors, the same for every organization and theme: green always means "let them in". */
+/**
+ * Fixed colors, the same for every organization and theme: green always means
+ * "let them in", yellow "expired" and red any other refusal.
+ */
 function colorsOf(state: GateState): string {
-  if (state.step === 'failed') return 'bg-amber-400 text-black';
+  // Not a result about the card, so neither green, yellow nor red
+  if (state.step === 'failed') return 'bg-zinc-700 text-white';
   if (state.step !== 'checked') return 'bg-background text-foreground';
-  return state.check.result === 'VALID' ? 'bg-emerald-700 text-white' : 'bg-red-700 text-white';
+  if (state.check.result === 'VALID') return 'bg-emerald-700 text-white';
+  return state.check.result === 'EXPIRED' ? 'bg-amber-400 text-black' : 'bg-red-700 text-white';
 }
 
 export function GatePage() {

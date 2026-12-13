@@ -47,6 +47,12 @@ After pulling changes, run `npm install`, `npx prisma migrate deploy` and `npm r
 
 The steps are in `server/src/modules/cards/card-state.ts`. Only `card.override` can set a status outside them, with a reason.
 
+- **Validity:** each card has its own "Valid till" date, chosen when it is requested. For anyone with a session it can be no later than 31 December of the session's last year (2025-2029 → 31/12/2029). The gate, the card status and printing use the card's date, not the person's.
+- **Card status** in the people lists is the person's newest card that is not cancelled: "Not requested yet", "To be printed" and so on, or "Expired" once a card in use is past its date. A blocked person shows "Blocked".
+- **Reprints** for a lost, damaged or expired card cost the card type's fee. Only "our own mistake" is free.
+- **Request cards** (`/request-cards`) requests first cards for up to 500 people at once. People who could not get one are listed with the reason.
+- **Drafts:** while someone new is added, the form is kept as a draft on the server, for that user only. Drafts are under the Drafts button on the people list and are deleted after 30 days.
+
 ## Card and voucher designs
 
 A design is an HTML file, or a ZIP with the HTML, its images and fonts. Import it on the Designs screen, which lists every placeholder, then choose it under Card types (cards) or Bank details (vouchers). The files in `server/prisma/seeds/designs/` are good examples to start from.
@@ -68,7 +74,7 @@ Cards are checked in two ways. Both write to the scan log and follow the rules o
 curl http://localhost:3009/api/v1/device/scans -H "X-Device-Key: <key>" -H "Content-Type: application/json" -d '{"rfidNumber":"04:A2:1B:9F"}'
 ```
 
-The answer is always status 200 for a valid key, with `allowed` (open the gate or not), `result`, a short `message` for a display, and `person`. `GET /api/v1/device` tests the address and key. What decides a result is in `server/src/modules/scans/judge-scan.ts`.
+The answer is always status 200 for a valid key, with `allowed` (open the gate or not), `result`, a short `message` for a display, and `person`. `GET /api/v1/device` tests the address and key. What decides a result is in `server/src/modules/scans/judge-scan.ts`. The gate screen is green for allowed, yellow for an expired card, red for every other refusal and gray when the server could not be reached.
 
 ## Live updates and notifications
 

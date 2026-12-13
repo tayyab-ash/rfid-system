@@ -21,6 +21,7 @@ const STATUSES: Record<CardStatusName, string> = {
 const CAUSES: Record<ReprintCauseName, string> = {
   LOST: 'Lost',
   DAMAGED: 'Damaged',
+  EXPIRED: 'Expired',
   INSTITUTION: 'Our own mistake',
 };
 const PAYMENTS: Record<VoucherStatusName, string> = {
@@ -42,6 +43,7 @@ export const CARD_COLUMNS: Column<CardDto>[] = [
   },
   { title: 'Card number', value: ({ cardNumber }) => cardNumber },
   { title: 'RFID number', value: ({ rfidNumber }) => rfidNumber },
+  { title: 'Valid till', value: ({ validTill }) => validTill },
   { title: 'Requested', value: ({ createdAt }) => toLocalDateTime(createdAt) },
   { title: 'Requested by', value: ({ requestedByName }) => requestedByName },
   { title: 'Printed', value: ({ printedAt }) => toLocalDateTime(printedAt) },

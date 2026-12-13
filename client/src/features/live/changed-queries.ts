@@ -3,7 +3,8 @@ import { ME_KEY } from '@/lib/api/query-client';
 
 /** What to load again when records of a kind changed. Kinds come from the API's audit log. */
 const QUERIES: Record<string, QueryKey[]> = {
-  card: [['cards'], ['vouchers']],
+  // The dashboard also gives the people counts in the sidebar
+  card: [['cards'], ['vouchers'], ['dashboard']],
   card_type: [['card-types'], ['designs']],
   design: [['designs'], ['card-types']],
   device: [['devices'], ['scans', 'devices']],
@@ -11,7 +12,7 @@ const QUERIES: Record<string, QueryKey[]> = {
   import: [['imports']],
   notification: [['notifications']],
   // Lists of cards and scans show people as well
-  person: [['people'], ['cards']],
+  person: [['people'], ['cards'], ['dashboard']],
   person_type: [['person-types']],
   // What a user may do can change with their roles
   role: [['roles'], ['users'], ME_KEY],

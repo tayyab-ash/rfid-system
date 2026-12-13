@@ -84,7 +84,7 @@ export class ReportsService {
       FROM people p
       LEFT JOIN ${table} g ON g.id = ${column}
       LEFT JOIN cards c
-        ON c.person_id = p.id ${and(Prisma.raw('c.card_type_id'), query.cardTypeId)}
+        ON c.person_id = p.id AND c.status <> 'CANCELLED' ${and(Prisma.raw('c.card_type_id'), query.cardTypeId)}
       WHERE p.type_id = ${typeId}::uuid
         ${and(Prisma.raw('p.program_id'), query.programId)}
         ${and(Prisma.raw('p.department_id'), query.departmentId)}

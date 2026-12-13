@@ -16,6 +16,8 @@ import type { ExportFormat } from '../../common/export/export.service';
 import { CardsService } from './cards.service';
 import {
   AssignRfidDto,
+  BulkRequestDto,
+  BulkRequestResultDto,
   CardDto,
   CardEventDto,
   CardIdsDto,
@@ -49,6 +51,17 @@ export class CardsController {
     @Body() dto: RequestCardDto,
   ): Promise<CardDto> {
     return this.cards.request(actor, dto);
+  }
+
+  /** Needs card.request for each person, which the service checks. */
+  @Post('bulk')
+  @Can('card.request')
+  @HttpCode(200)
+  requestCards(
+    @CurrentUser() actor: AuthUser,
+    @Body() dto: BulkRequestDto,
+  ): Promise<BulkRequestResultDto> {
+    return this.cards.requestMany(actor, dto);
   }
 
   @Get('export/:format')

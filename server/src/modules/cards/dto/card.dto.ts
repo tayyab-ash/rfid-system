@@ -12,7 +12,7 @@ import {
   MaxLength,
 } from 'class-validator';
 import { SearchQueryDto } from '../../../common/pagination';
-import { Trim, TrimToNull } from '../../../common/transforms';
+import { IsCalendarDate, Trim, TrimToNull } from '../../../common/transforms';
 
 export const CARD_STATUSES = [
   'PENDING',
@@ -27,7 +27,12 @@ export type CardStatusName = (typeof CARD_STATUSES)[number];
 export const PRIORITIES = ['LOW', 'NORMAL', 'HIGH', 'URGENT'] as const;
 export type PriorityName = (typeof PRIORITIES)[number];
 
-export const REPRINT_CAUSES = ['LOST', 'DAMAGED', 'INSTITUTION'] as const;
+export const REPRINT_CAUSES = [
+  'LOST',
+  'DAMAGED',
+  'EXPIRED',
+  'INSTITUTION',
+] as const;
 export type ReprintCauseName = (typeof REPRINT_CAUSES)[number];
 
 export const VOUCHER_STATUSES = ['PENDING', 'PAID', 'CANCELLED'] as const;
@@ -79,6 +84,14 @@ export class RequestCardDto {
   @IsIn(PRIORITIES)
   priority: PriorityName;
 
+  /**
+   * Last day the card opens the gate, "YYYY-MM-DD". At most the end of the
+   * person's session. Left out, the person's own date is used.
+   */
+  @IsCalendarDate()
+  @IsOptional()
+  validTill?: string;
+
   /** Set to replace a card the person already had. */
   @IsIn(REPRINT_CAUSES)
   @IsOptional()
@@ -89,6 +102,38 @@ export class RequestCardDto {
   @MaxLength(500)
   @IsOptional()
   notes?: string | null;
+}
+
+/** First cards for many people at once. Reprints are requested one by one. */
+export class BulkRequestDto {
+  @IsUUID(undefined, { each: true })
+  @ArrayUnique()
+  @ArrayMinSize(1, { message: 'Choose at least one person' })
+  @ArrayMaxSize(500, { message: 'Choose at most 500 people at a time' })
+  personIds: string[];
+
+  @IsUUID(undefined, { message: 'Choose a card type' })
+  cardTypeId: string;
+
+  @IsIn(PRIORITIES)
+  priority: PriorityName;
+
+  /** Last day the cards open the gate, "YYYY-MM-DD". */
+  @IsCalendarDate()
+  validTill: string;
+}
+
+export class BulkProblemDto {
+  personId: string;
+  fullName: string;
+  identifier: string;
+  message: string;
+}
+
+export class BulkRequestResultDto {
+  requested: number;
+  /** The people who got no card, and why. */
+  problems: BulkProblemDto[];
 }
 
 export class CardIdsDto {
@@ -182,6 +227,8 @@ export class CardDto {
   reprintCause: ReprintCauseName | null;
   notes: string | null;
   rfidNumber: string | null;
+  /** Last day the card opens the gate, "YYYY-MM-DD". */
+  validTill: string | null;
   person: CardPersonDto;
   cardType: CardTypeRefDto;
   requestedByName: string | null;

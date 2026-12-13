@@ -9,6 +9,7 @@ import { ErrorState } from '@/components/shared/states';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCan } from '@/features/auth/current-user';
+import { PersonCardStatus } from '@/features/cards/card-bits';
 import { PersonCards } from '@/features/cards/person-cards';
 import type { PersonType } from '@/features/person-types/api';
 import { formatDateTime } from '@/lib/format';
@@ -70,7 +71,7 @@ function Profile({ person, type }: { person: Person; type: PersonType }) {
           </>
         }
         title={person.fullName}
-        badge={<PersonState state={person.state} />}
+        badge={can('card.read', type.id) ? <PersonCardStatus person={person} /> : <PersonState state={person.state} />}
         description={
           <span className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
             <Code>{person.identifier}</Code>

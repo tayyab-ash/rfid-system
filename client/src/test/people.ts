@@ -48,6 +48,7 @@ export const person = (changes: Partial<Person> = {}): Person => ({
   notes: null,
   photoVersion: null,
   state: 'active',
+  cardStatus: 'NONE',
   blockReason: null,
   customFields: { hostel: true },
   createdAt: '2026-01-01T00:00:00Z',

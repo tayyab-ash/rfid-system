@@ -282,6 +282,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cards/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Needs card.request for each person, which the service checks. */
+        post: operations["requestCards"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cards/export/{format}": {
         parameters: {
             query?: never;
@@ -896,6 +913,39 @@ export interface paths {
         put: operations["updatePersonType"];
         post?: never;
         delete: operations["deletePersonType"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/person-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listPersonDrafts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/person-drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** The client chooses the id, so saving again goes to the same draft. */
+        put: operations["savePersonDraft"];
+        post?: never;
+        delete: operations["deletePersonDraft"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1555,11 +1605,13 @@ export interface components {
              * @description Null for a first card.
              * @enum {string|null}
              */
-            reprintCause: "LOST" | "DAMAGED" | "INSTITUTION" | null;
+            reprintCause: "LOST" | "DAMAGED" | "EXPIRED" | "INSTITUTION" | null;
             id: string;
             cardNumber: string;
             notes: string | null;
             rfidNumber: string | null;
+            /** @description Last day the card opens the gate, "YYYY-MM-DD". */
+            validTill: string | null;
             person: components["schemas"]["CardPersonDto"];
             cardType: components["schemas"]["CardTypeRefDto"];
             requestedByName: string | null;
@@ -1590,11 +1642,36 @@ export interface components {
             /** @enum {string} */
             priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
             /**
+             * @description Last day the card opens the gate, "YYYY-MM-DD". At most the end of the
+             *     person's session. Left out, the person's own date is used.
+             */
+            validTill?: string;
+            /**
              * @description Set to replace a card the person already had.
              * @enum {string|null}
              */
-            reprintCause?: "LOST" | "DAMAGED" | "INSTITUTION" | null;
+            reprintCause?: "LOST" | "DAMAGED" | "EXPIRED" | "INSTITUTION" | null;
             notes?: string | null;
+        };
+        BulkRequestDto: {
+            personIds: string[];
+            /** Format: uuid */
+            cardTypeId: string;
+            /** @enum {string} */
+            priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
+            /** @description Last day the cards open the gate, "YYYY-MM-DD". */
+            validTill: string;
+        };
+        BulkProblemDto: {
+            personId: string;
+            fullName: string;
+            identifier: string;
+            message: string;
+        };
+        BulkRequestResultDto: {
+            requested: number;
+            /** @description The people who got no card, and why. */
+            problems: components["schemas"]["BulkProblemDto"][];
         };
         QueueCountsDto: {
             print: number;
@@ -1783,6 +1860,11 @@ export interface components {
             total: number;
         };
         PersonDto: {
+            /**
+             * @description Of their newest card. Null for those who may not see cards of this type.
+             * @enum {string|null}
+             */
+            cardStatus: "NONE" | "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST" | "EXPIRED" | null;
             id: string;
             typeId: string;
             identifier: string;
@@ -1932,6 +2014,25 @@ export interface components {
             /** @description In the order they appear in forms. Fields left out are hidden. */
             fields: components["schemas"]["FieldSettingDto"][];
             customFields: components["schemas"]["CustomFieldDto"][];
+        };
+        PersonDraftDto: {
+            id: string;
+            /** Format: date-time */
+            updatedAt: string;
+            /** Format: uuid */
+            typeId: string;
+            /** @description The form as it is, unchecked. */
+            values: {
+                [key: string]: unknown;
+            };
+        };
+        SavePersonDraftDto: {
+            /** Format: uuid */
+            typeId: string;
+            /** @description The form as it is, unchecked. */
+            values: {
+                [key: string]: unknown;
+            };
         };
         LookupDto: {
             id: string;
@@ -2787,6 +2888,29 @@ export interface operations {
             };
         };
     };
+    requestCards: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkRequestDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkRequestResultDto"];
+                };
+            };
+        };
+    };
     exportCards: {
         parameters: {
             query: {
@@ -3619,7 +3743,7 @@ export interface operations {
                 programId?: string;
                 sessionId?: string;
                 /** @description People without a card, or with one in this status. */
-                card?: "none" | "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST";
+                card?: "none" | "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST" | "EXPIRED";
                 /** @description Makes `card` look only at cards of this type. */
                 cardTypeId?: string;
                 sort: "fullName" | "identifier" | "validTill" | "createdAt";
@@ -3676,7 +3800,7 @@ export interface operations {
                 programId?: string;
                 sessionId?: string;
                 /** @description People without a card, or with one in this status. */
-                card?: "none" | "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST";
+                card?: "none" | "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST" | "EXPIRED";
                 /** @description Makes `card` look only at cards of this type. */
                 cardTypeId?: string;
                 sort: "fullName" | "identifier" | "validTill" | "createdAt";
@@ -3946,6 +4070,69 @@ export interface operations {
         };
     };
     deletePersonType: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listPersonDrafts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDraftDto"][];
+                };
+            };
+        };
+    };
+    savePersonDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavePersonDraftDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonDraftDto"];
+                };
+            };
+        };
+    };
+    deletePersonDraft: {
         parameters: {
             query?: never;
             header?: never;

@@ -7,13 +7,15 @@ import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select'
 import { useCardTypes } from '@/features/card-types/api';
 import type { Person } from '@/features/people/api';
 import { useFormMutation } from '@/lib/api/use-form-mutation';
+import { daysAgo, formatDate } from '@/lib/format';
 import { requestCard, useRefreshCards, type Card } from './api';
-import { formatMoney, isInProgress, PRIORITY_OPTIONS, REPRINT_CAUSES } from './card-labels';
+import { checkValidity, formatMoney, isInProgress, PRIORITY_OPTIONS, REPRINT_CAUSES, sessionEnd } from './card-labels';
 
 type Values = {
   cardTypeId: string;
   priority: Card['priority'];
   reprintCause: NonNullable<Card['reprintCause']> | '';
+  validTill: string;
   notes: string;
 };
 
@@ -28,8 +30,15 @@ export function RequestCardForm({ person, cards, onClose }: RequestCardFormProps
   const refresh = useRefreshCards();
   const { data } = useCardTypes();
   const cardTypes = (data ?? []).filter((type) => type.isActive && type.personTypeId === person.typeId);
+  const lastDay = sessionEnd(person.sessionName);
   const form = useForm<Values>({
-    defaultValues: { cardTypeId: '', priority: 'NORMAL', reprintCause: '', notes: '' },
+    defaultValues: {
+      cardTypeId: '',
+      priority: 'NORMAL',
+      reprintCause: '',
+      notes: '',
+      validTill: suggestedValidity(person.validTill, lastDay),
+    },
   });
   const { errors } = form.formState;
   const [cardTypeId, reprintCause] = useWatch({ control: form.control, name: ['cardTypeId', 'reprintCause'] });
@@ -44,6 +53,7 @@ export function RequestCardForm({ person, cards, onClose }: RequestCardFormProps
         personId: person.id,
         cardTypeId: values.cardTypeId,
         priority: values.priority,
+        validTill: values.validTill,
         reprintCause: isReprint ? values.reprintCause || null : null,
         notes: values.notes,
       }),
@@ -115,6 +125,22 @@ export function RequestCardForm({ person, cards, onClose }: RequestCardFormProps
           </p>
         </>
       )}
+      <TextField
+        label="Valid till"
+        type="date"
+        min={daysAgo(0)}
+        max={lastDay ?? undefined}
+        hint={
+          lastDay
+            ? `The last day the card opens the gate. At most ${formatDate(lastDay)}, when session ${person.sessionName} ends.`
+            : 'The last day the card opens the gate.'
+        }
+        error={errors.validTill}
+        registration={form.register('validTill', {
+          required: 'Choose until when the card is valid',
+          validate: (value) => checkValidity(value, lastDay),
+        })}
+      />
       <Field>
         <FieldLabel htmlFor="priority">Priority</FieldLabel>
         <NativeSelect id="priority" className="w-full" {...form.register('priority')}>
@@ -128,4 +154,10 @@ export function RequestCardForm({ person, cards, onClose }: RequestCardFormProps
       <TextField label="Notes (optional)" error={errors.notes} registration={form.register('notes')} />
     </EditPanel>
   );
+}
+
+/** The person's own date or the end of their session, whichever is first, if not already past. */
+function suggestedValidity(personDate: string | null, sessionLastDay: string | null): string {
+  const dates = [personDate, sessionLastDay].filter((date): date is string => !!date).sort();
+  return dates[0] && dates[0] >= daysAgo(0) ? dates[0] : '';
 }

@@ -564,6 +564,99 @@ describe('cards', () => {
     });
   });
 
+  describe('validity', () => {
+    it('keeps a card within the session, and uses it at the gate', async () => {
+      const session = await harness.prisma.academicSession.create({
+        data: { name: '2025-2029' },
+      });
+      const grace = await createPerson('Grace Hopper', 'CS-02', {
+        sessionId: session.id,
+      });
+      const ask = (validTill: string): ReturnType<Browser['post']> =>
+        request({ personId: grace.id, validTill });
+      const late = await ask('2030-01-01').expect(400);
+      expect(late.body.error.fields.validTill[0]).toContain('31/12/2029');
+      await ask('2020-01-01').expect(400);
+      const { body } = await ask('2029-12-31').expect(201);
+      expect(body.validTill).toBe('2029-12-31');
+    });
+
+    it('takes the date of the person when none is given', async () => {
+      const grace = await createPerson('Grace Hopper', 'CS-02', {
+        validTill: new Date('2030-06-30'),
+      });
+      const { body } = await request({ personId: grace.id }).expect(201);
+      expect(body.validTill).toBe('2030-06-30');
+    });
+
+    it('shows a card past its date as expired, and replaces it for a fee', async () => {
+      const id = await cardAt('DELIVERED');
+      await harness.prisma.card.update({
+        where: { id },
+        data: { validTill: new Date('2020-01-01') },
+      });
+      const PEOPLE = `/api/v1/people?typeId=${students.id}`;
+      // The card tests sign in without access to the people lists
+      const { browser: reader } = await harness.signInWith([
+        'person.read',
+        'card.read',
+      ]);
+      const list = await reader.get(PEOPLE).expect(200);
+      expect(list.body.items[0].cardStatus).toBe('EXPIRED');
+      const expired = await reader.get(`${PEOPLE}&card=EXPIRED`).expect(200);
+      expect(expired.body.total).toBe(1);
+
+      const reprint = await request({ reprintCause: 'EXPIRED' }).expect(201);
+      expect(reprint.body.voucher).toMatchObject({ amount: 500 });
+    });
+
+    it('hides the card status from those who may not see cards', async () => {
+      await cardAt('PENDING');
+      const reader = await harness.signInWith(['person.read']);
+      const { body } = await reader.browser
+        .get(`/api/v1/people/${ada.id}`)
+        .expect(200);
+      expect(body.cardStatus).toBeNull();
+    });
+  });
+
+  describe('bulk requests', () => {
+    it('requests for each one it can, and says why not for the others', async () => {
+      const grace = await createPerson('Grace Hopper', 'CS-02');
+      const blocked = await createPerson('Alan Turing', 'CS-03', {
+        status: 'BLOCKED',
+      });
+      await cardAt('PENDING');
+      const { body } = await browser
+        .post(`${CARDS}/bulk`)
+        .send({
+          personIds: [ada.id, grace.id, blocked.id],
+          cardTypeId: idCard.id,
+          priority: 'NORMAL',
+          validTill: '2030-06-30',
+        })
+        .expect(200);
+      expect(body.requested).toBe(1);
+      expect(body.problems).toEqual([
+        expect.objectContaining({ personId: ada.id, fullName: 'Ada Lovelace' }),
+        expect.objectContaining({
+          personId: blocked.id,
+          message: expect.stringContaining('blocked'),
+        }),
+      ]);
+      const other = await harness.signInWith(['card.read']);
+      await other.browser
+        .post(`${CARDS}/bulk`)
+        .send({
+          personIds: [grace.id],
+          cardTypeId: idCard.id,
+          priority: 'NORMAL',
+          validTill: '2030-06-30',
+        })
+        .expect(403);
+    });
+  });
+
   describe('news and queues', () => {
     const notificationsOf = async (by: Browser): Promise<object[]> =>
       (await by.get('/api/v1/notifications').expect(200)).body

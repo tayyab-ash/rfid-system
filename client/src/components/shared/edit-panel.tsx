@@ -10,6 +10,8 @@ type EditPanelProps = {
   submitLabel: string;
   isPending: boolean;
   error: Error | null;
+  /** Buttons at the start of the footer, such as "Save draft". */
+  extraActions?: React.ReactNode;
   /** For content that needs room, such as code. */
   isWide?: boolean;
   onSubmit: React.SubmitEventHandler<HTMLFormElement>;
@@ -39,6 +41,7 @@ export function EditPanel(props: EditPanelProps) {
             {props.children}
           </FieldGroup>
           <SheetFooter className="flex-row justify-end gap-3 border-t px-6">
+            {props.extraActions && <div className="me-auto flex gap-2">{props.extraActions}</div>}
             <Button type="button" variant="outline" onClick={props.onClose}>
               Cancel
             </Button>

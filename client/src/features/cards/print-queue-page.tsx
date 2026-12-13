@@ -13,7 +13,7 @@ import { CardTypeFilter, DepartmentFilter } from './card-filters';
 const MAX_SELECTION = 100;
 const NOTHING: ReadonlySet<string> = new Set();
 
-const COLUMNS: DataColumn<Card>[] = [
+const BASE_COLUMNS: DataColumn<Card>[] = [
   ...cardColumns('person', 'cardType', 'priority', 'department'),
   {
     id: 'photo',
@@ -46,6 +46,35 @@ export function PrintQueuePage() {
   const [selected, setSelected] = useState(NOTHING);
   const ids = [...selected];
   const isTooMany = ids.length > MAX_SELECTION;
+  const actionsColumn: DataColumn<Card> = {
+    id: 'actions',
+    header: () => <span className="sr-only">Actions</span>,
+    enableHiding: false,
+    cell: ({ row: { original: card } }) => (
+      <div className="flex justify-end gap-1">
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          aria-label={`Download PDF of ${card.person.fullName}`}
+          title="Download PDF"
+          disabled={download.isPending}
+          onClick={() => download.mutate([card.id])}
+        >
+          <Download />
+        </Button>
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          aria-label={`Mark the card of ${card.person.fullName} as printed`}
+          title="Mark as printed"
+          disabled={markPrinted.isPending}
+          onClick={() => markPrinted.mutate([card.id])}
+        >
+          <Check />
+        </Button>
+      </div>
+    ),
+  };
 
   return (
     <>
@@ -56,7 +85,7 @@ export function PrintQueuePage() {
       <DataTable
         tableId="print-queue"
         label="Print queue"
-        columns={COLUMNS}
+        columns={[...BASE_COLUMNS, actionsColumn]}
         getRowId={(card) => card.id}
         getRowAction={(card) => `/cards/${card.id}`}
         data={cards.data}

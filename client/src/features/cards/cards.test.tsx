@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { bobsCard, card, idCard, voucher } from '@/test/cards';
 import { person, students } from '@/test/people';
@@ -159,7 +159,15 @@ describe('requesting a card', () => {
     await user.click(form.getByRole('button', { name: 'Request card' }));
     expect(await screen.findByText(/It is now in the print queue/)).toBeInTheDocument();
     expect(requests).toEqual([
-      { personId: 'person-1', cardTypeId: 'type-id', priority: 'NORMAL', reprintCause: null, notes: '' },
+      {
+        personId: 'person-1',
+        cardTypeId: 'type-id',
+        priority: 'NORMAL',
+        // The person's own date is suggested
+        validTill: '2030-12-31',
+        reprintCause: null,
+        notes: '',
+      },
     ]);
   });
 
@@ -218,4 +226,68 @@ describe('card page', () => {
     expect(screen.queryByRole('button', { name: 'Report lost' })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Correct status' })).not.toBeInTheDocument();
   });
+});
+
+describe('card validity', () => {
+  it('stays within the session of a student', async () => {
+    signIn('person.read', 'card.read', 'card.request');
+    server.use(
+      http.get(`${API}/people/person-1`, () =>
+        HttpResponse.json(person({ sessionName: '2025-2029', validTill: '2031-06-30' })),
+      ),
+      http.get(`${API}/people/person-1/history`, () => HttpResponse.json([])),
+      http.get(`${API}/cards`, () => page()),
+    );
+    const { user } = renderApp('/people/students/person-1');
+    await user.click(await screen.findByRole('button', { name: 'Request card' }));
+    const form = within(await screen.findByRole('dialog'));
+    const validTill = form.getByLabelText('Valid till');
+    // The end of the session comes before the person's own date
+    expect(validTill).toHaveValue('2029-12-31');
+    await user.selectOptions(form.getByLabelText('Card type'), 'Student ID card');
+    // Typing into a date field letter by letter does not work in tests
+    fireEvent.change(validTill, { target: { value: '2030-06-30' } });
+    await user.click(form.getByRole('button', { name: 'Request card' }));
+    expect(await form.findByText(/no later than .*2029/)).toBeInTheDocument();
+  });
+
+  it('shows the card status of each person, not of the person record', async () => {
+    signIn('person.read', 'card.read');
+    server.use(
+      http.get(`${API}/people`, () =>
+        HttpResponse.json({
+          items: [
+            person(),
+            person({ id: 'person-2', fullName: 'Alan Turing', cardStatus: 'PENDING', state: 'expired' }),
+            person({ id: 'person-3', fullName: 'Grace Hopper', cardStatus: 'EXPIRED' }),
+          ],
+          total: 3,
+        }),
+      ),
+    );
+    renderApp('/people/students');
+    const row = (name: string) => within(screen.getByRole('row', { name: new RegExp(name) }));
+    expect(await screen.findByRole('columnheader', { name: 'Card status' })).toBeInTheDocument();
+    // The rows come after the header
+    await screen.findByRole('row', { name: /Ada Lovelace/ });
+    expect(row('Ada Lovelace').getByText('Not requested yet')).toBeInTheDocument();
+    expect(row('Alan Turing').getByText('To be printed')).toBeInTheDocument();
+    expect(row('Grace Hopper').getByText('Expired')).toBeInTheDocument();
+  });
+});
+
+it('prints or marks one card from its row, without selecting it', async () => {
+  signIn('card.read', 'card.print');
+  let printed: unknown;
+  server.use(
+    http.get(`${API}/cards`, () => page(card(), bobsCard())),
+    http.post(`${API}/cards/printed`, async ({ request }) => {
+      printed = await request.json();
+      return HttpResponse.json({ changed: 1 });
+    }),
+  );
+  const { user } = renderApp('/print-queue');
+  await user.click(await screen.findByRole('button', { name: 'Mark the card of Bob Marley as printed' }));
+  await waitFor(() => expect(printed).toEqual({ ids: ['card-2'] }));
+  expect(screen.getByRole('button', { name: 'Download PDF of Ada Lovelace' })).toBeInTheDocument();
 });

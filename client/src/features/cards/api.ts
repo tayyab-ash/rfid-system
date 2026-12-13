@@ -48,6 +48,9 @@ export function useRefreshCards() {
     Promise.all([
       client.invalidateQueries({ queryKey: CARDS_KEY }),
       client.invalidateQueries({ queryKey: ['vouchers'] }),
+      // The people list shows the status of each one's card
+      client.invalidateQueries({ queryKey: ['people'] }),
+      client.invalidateQueries({ queryKey: ['dashboard'] }),
     ]);
 }
 

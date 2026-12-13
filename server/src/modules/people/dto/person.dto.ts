@@ -1,3 +1,4 @@
+import { ApiProperty } from '@nestjs/swagger';
 import {
   ArrayMaxSize,
   ArrayMinSize,
@@ -15,7 +16,7 @@ import { TrimToNull } from '../../../common/transforms';
 export const PERSON_STATES = ['active', 'expired', 'blocked'] as const;
 export type PersonState = (typeof PERSON_STATES)[number];
 
-/** "none", or the status of a card they have. */
+/** "none", or the status of a card they have. EXPIRED: past its own date. */
 export const CARD_FILTERS = [
   'none',
   'PENDING',
@@ -23,7 +24,20 @@ export const CARD_FILTERS = [
   'ASSIGNED',
   'DELIVERED',
   'LOST',
+  'EXPIRED',
 ] as const;
+
+/** Where the newest card of someone is. */
+export const CARD_SUMMARIES = [
+  'NONE',
+  'PENDING',
+  'PRINTED',
+  'ASSIGNED',
+  'DELIVERED',
+  'LOST',
+  'EXPIRED',
+] as const;
+export type CardSummary = (typeof CARD_SUMMARIES)[number];
 
 export class PersonQueryDto extends SearchQueryDto {
   @IsUUID()
@@ -184,6 +198,11 @@ export class PersonDto {
   /** Changes with every upload. Null when there is no photo. */
   photoVersion: string | null;
   state: PersonState;
+  /**
+   * Of their newest card. Null for those who may not see cards of this type.
+   */
+  @ApiProperty({ enum: CARD_SUMMARIES, nullable: true })
+  cardStatus: CardSummary | null;
   blockReason: string | null;
   customFields: Record<string, string | number | boolean>;
   createdAt: Date;

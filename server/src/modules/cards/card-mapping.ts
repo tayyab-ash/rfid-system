@@ -1,4 +1,5 @@
 import type { Prisma, Voucher } from '../../../generated/prisma/client';
+import { fromDbDate } from '../../common/dates';
 import type { CardDto, CardPersonDto, CardVoucherDto } from './dto/card.dto';
 
 export const PERSON_SELECT = {
@@ -58,6 +59,7 @@ export const toCardDto = (row: CardRow): CardDto => ({
   reprintCause: row.reprintCause,
   notes: row.notes,
   rfidNumber: row.rfidNumber,
+  validTill: fromDbDate(row.validTill),
   person: toPersonDto(row.person),
   cardType: row.cardType,
   requestedByName: toFullName(row.requestedBy),

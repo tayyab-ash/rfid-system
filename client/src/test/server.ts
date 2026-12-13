@@ -25,6 +25,7 @@ export const server = setupServer(
   http.get(`${API}/person-types`, () => HttpResponse.json([])),
   http.get(`${API}/card-types`, () => HttpResponse.json([])),
   http.get(`${API}/views`, () => HttpResponse.json([])),
+  http.get(`${API}/person-drafts`, () => HttpResponse.json([])),
   http.get(`${API}/dashboard`, () => HttpResponse.json({ people: null, cards: null, payments: null, gate: null })),
   http.get(`${API}/notifications`, () => HttpResponse.json({ items: [], unread: 0 })),
   http.get(`${API}/cards/queues`, () => HttpResponse.json({ print: 0, assign: 0, deliver: 0, pay: 0 })),

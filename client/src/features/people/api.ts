@@ -51,7 +51,12 @@ export const updatePerson = async (id: string, values: PersonValues) =>
 
 export function useRefreshPeople() {
   const client = useQueryClient();
-  return () => client.invalidateQueries({ queryKey: PEOPLE_KEY });
+  return () =>
+    Promise.all([
+      client.invalidateQueries({ queryKey: PEOPLE_KEY }),
+      // Counts in the sidebar
+      client.invalidateQueries({ queryKey: ['dashboard'] }),
+    ]);
 }
 
 export function useSetBlocked() {

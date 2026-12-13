@@ -33,6 +33,7 @@ model User {
   scans         Scan[]
   notifications Notification[]
   savedViews    SavedView[]
+  personDrafts  PersonDraft[]
 
   @@map("users")
 }
@@ -214,22 +215,23 @@ model AuditLog {
 /// A kind of card holder, such as student or employee. Everything that differs
 /// between kinds is data here, so a new kind needs no code.
 model PersonType {
-  id           String      @id @default(uuid()) @db.Uuid
+  id           String        @id @default(uuid()) @db.Uuid
   /// Used in web addresses, such as "students". Never changes.
-  key          String      @unique
-  name         String      @unique
-  pluralName   String      @unique @map("plural_name")
-  isActive     Boolean     @default(true) @map("is_active")
+  key          String        @unique
+  name         String        @unique
+  pluralName   String        @unique @map("plural_name")
+  isActive     Boolean       @default(true) @map("is_active")
   /// Which built-in fields are shown or required, and their names.
   /// Shape: PersonFieldSettings in src/modules/people/person-fields.ts
   fields       Json
   /// Extra fields. Shape: CustomField[] in the same file.
-  customFields Json        @default("[]") @map("custom_fields")
-  createdAt    DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  customFields Json          @default("[]") @map("custom_fields")
+  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
   people       Person[]
   importJobs   ImportJob[]
   cardTypes    CardType[]
+  drafts       PersonDraft[]
 
   @@map("person_types")
 }
@@ -419,6 +421,7 @@ enum ReprintCause {
   DAMAGED
   /// A mistake of the institution; never charged
   INSTITUTION
+  EXPIRED
 }
 
 /// One physical card, from request to the end of its life
@@ -432,6 +435,9 @@ model Card {
   /// Null for a first card
   reprintCause  ReprintCause? @map("reprint_cause")
   notes         String?
+  /// Last day the card opens the gate. Null for cards made before it existed:
+  /// the person's own date applies to those.
+  validTill     DateTime?     @map("valid_till") @db.Date
   /// Number of the RFID chip. Always upper case.
   rfidNumber    String?       @unique @map("rfid_number")
   requestedById String?       @map("requested_by_id") @db.Uuid
@@ -585,4 +591,19 @@ model SavedView {
 
   @@unique([userId, table, name])
   @@map("saved_views")
+}
+
+/// A person someone started to add and did not save yet. Only they see it.
+model PersonDraft {
+  id        String     @id @db.Uuid
+  userId    String     @map("user_id") @db.Uuid
+  typeId    String     @map("type_id") @db.Uuid
+  /// The form as it was, unchecked
+  values    Json
+  updatedAt DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      PersonType @relation(fields: [typeId], references: [id], onDelete: Cascade)
+
+  @@index([userId, typeId])
+  @@map("person_drafts")
 }

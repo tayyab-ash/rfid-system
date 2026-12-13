@@ -23,6 +23,7 @@ import { StorageService } from '../../common/storage/storage.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import type {
   BlockedCountDto,
+  CardSummary,
   CreatePersonDto,
   PersonDto,
   PersonEventDto,
@@ -43,9 +44,41 @@ const INCLUDE = {
   department: { select: { name: true } },
   program: { select: { name: true } },
   session: { select: { name: true } },
+  // The newest card that counts
+  cards: {
+    where: { status: { not: 'CANCELLED' } },
+    orderBy: { createdAt: 'desc' },
+    take: 1,
+    select: { status: true, validTill: true },
+  },
 } satisfies Prisma.PersonInclude;
 
 type PersonRow = Prisma.PersonGetPayload<{ include: typeof INCLUDE }>;
+
+/** A delivered card whose last day has passed is expired. */
+function summarizeCard(
+  card: PersonRow['cards'][number] | undefined,
+): CardSummary {
+  if (!card) return 'NONE';
+  const validTill = fromDbDate(card.validTill);
+  const isUsable = card.status === 'DELIVERED' || card.status === 'ASSIGNED';
+  if (isUsable && validTill && validTill < today()) return 'EXPIRED';
+  // Cancelled cards were left out by the query
+  return card.status === 'CANCELLED' ? 'NONE' : card.status;
+}
+
+/** Hides the card status from those who may not see cards of the type. */
+const forReader =
+  (actor: AuthUser) =>
+  (person: PersonDto): PersonDto =>
+    hasCardAccess(actor, person.typeId)
+      ? person
+      : { ...person, cardStatus: null };
+
+function hasCardAccess(actor: AuthUser, typeId: string): boolean {
+  const types = permittedTypes(actor, 'card.read');
+  return types === 'all' || types.includes(typeId);
+}
 
 /** The last valid day still counts as valid. */
 const stateOf = (row: PersonRow): PersonState => {
@@ -77,6 +110,7 @@ const toDto = (row: PersonRow): PersonDto => ({
   notes: row.notes,
   photoVersion: row.photoVersion,
   state: stateOf(row),
+  cardStatus: summarizeCard(row.cards[0]),
   blockReason: row.blockReason,
   customFields: row.customFields as PersonDto['customFields'],
   createdAt: row.createdAt,
@@ -106,7 +140,7 @@ function diff(
   before: PersonDto,
   after: PersonDto,
 ): { before: object; after: object } {
-  const ignored = new Set(['updatedAt', 'state']);
+  const ignored = new Set(['updatedAt', 'state', 'cardStatus']);
   const changed = (Object.keys(after) as (keyof PersonDto)[]).filter(
     (key) =>
       !ignored.has(key) &&
@@ -165,7 +199,7 @@ export class PeopleService {
       }),
       this.prisma.person.count({ where }),
     ]);
-    return { items: rows.map(toDto), total };
+    return { items: rows.map(toDto).map(forReader(actor)), total };
   }
 
   /** The columns follow the person type, like the table on screen. */
@@ -189,7 +223,9 @@ export class PeopleService {
   }
 
   async get(actor: AuthUser, id: string): Promise<PersonDto> {
-    return toDto(await this.find(this.prisma, actor, id, 'person.read'));
+    return forReader(actor)(
+      toDto(await this.find(this.prisma, actor, id, 'person.read')),
+    );
   }
 
   async create(
@@ -416,12 +452,21 @@ function cardFilter(
 ): Prisma.PersonWhereInput {
   if (!card && !cardTypeId) return {};
   const permitted = permittedTypes(actor, 'card.read');
+  const cards: Prisma.CardListRelationFilter =
+    card === 'none'
+      ? { none: { cardTypeId, status: { not: 'CANCELLED' } } }
+      : card === 'EXPIRED'
+        ? {
+            some: {
+              cardTypeId,
+              status: { in: ['ASSIGNED', 'DELIVERED'] },
+              validTill: { lt: toDbDate(today()) },
+            },
+          }
+        : { some: { status: card, cardTypeId } };
   return {
     ...(permitted !== 'all' && { typeId: { in: permitted } }),
-    cards:
-      card === 'none'
-        ? { none: { cardTypeId } }
-        : { some: { status: card, cardTypeId } },
+    cards,
   };
 }
 
