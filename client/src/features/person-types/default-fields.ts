@@ -21,7 +21,6 @@ export const DEFAULT_FIELDS: FieldSetting[] = [
   field('dateOfBirth', 'Date of birth'),
   field('address', 'Address'),
   field('issueDate', 'Issue date'),
-  field('validTill', 'Valid till', 'optional'),
   field('notes', 'Notes'),
 ];
 
@@ -39,6 +38,5 @@ export const FIELD_PURPOSE: Record<FieldSetting['field'], string> = {
   dateOfBirth: 'Date',
   address: 'Text',
   issueDate: 'Date',
-  validTill: 'Last day their card works',
   notes: 'Text',
 };

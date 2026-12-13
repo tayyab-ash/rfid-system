@@ -63,6 +63,33 @@ const PROGRAMS = [
   ['Master of Business Administration (MBA)', 'MBA', 'Master'],
 ] as const;
 
+/** The department of each program above, by their codes. */
+const PROGRAM_DEPARTMENTS: Record<
+  (typeof PROGRAMS)[number][1],
+  (typeof DEPARTMENTS)[number][1]
+> = {
+  BSAI: 'DCI',
+  BSCS: 'DCI',
+  BSMLT: 'RCRAHS',
+  BSDM: 'MLD',
+  BSN: 'RCN',
+  BSFST: 'RCRAHS',
+  BSENG: 'DELL',
+  BSGV: 'DCI',
+  BSHND: 'RCRAHS',
+  BSSE: 'DCI',
+  BSIT: 'DCI',
+  BBA: 'MLD',
+  CMW: 'RCN',
+  LHV: 'RCN',
+  PHARMD: 'RIPS',
+  DPT: 'RCRAHS',
+  'MPHIL-ENG': 'DELL',
+  'MPHIL-URD': 'DU',
+  'MS-MGMT': 'MLD',
+  MBA: 'MLD',
+};
+
 const SESSIONS = [
   '2023-2027',
   '2023-2028',
@@ -92,14 +119,26 @@ export async function seedSampleData(prisma: PrismaClient): Promise<void> {
   });
   const levels = await prisma.programLevel.findMany();
   const levelIds = new Map(levels.map(({ id, name }) => [name, id]));
+  const departments = await prisma.department.findMany();
+  const departmentIds = new Map(departments.map(({ id, code }) => [code, id]));
+  const departmentOf = (code: keyof typeof PROGRAM_DEPARTMENTS) =>
+    departmentIds.get(PROGRAM_DEPARTMENTS[code])!;
   await prisma.program.createMany({
     data: PROGRAMS.map(([name, code, level]) => ({
       name,
       code,
       levelId: levelIds.get(level)!,
+      departmentId: departmentOf(code),
     })),
     skipDuplicates: true,
   });
+  // Sample programs from before departments were required get theirs
+  for (const [, code] of PROGRAMS) {
+    await prisma.program.updateMany({
+      where: { code, departmentId: null },
+      data: { departmentId: departmentOf(code) },
+    });
+  }
   await prisma.academicSession.createMany({
     data: SESSIONS.map((name) => ({ name })),
     skipDuplicates: true,

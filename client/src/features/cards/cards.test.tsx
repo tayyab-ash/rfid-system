@@ -156,6 +156,10 @@ describe('requesting a card', () => {
     const form = within(await screen.findByRole('dialog'));
     await user.selectOptions(form.getByLabelText('Card type'), 'Student ID card');
     expect(form.queryByLabelText('Why is a reprint needed?')).not.toBeInTheDocument();
+    // Without a session nothing is suggested, and a date is needed
+    await user.click(form.getByRole('button', { name: 'Request card' }));
+    expect(await form.findByText('Choose until when the card is valid')).toBeInTheDocument();
+    fireEvent.change(form.getByLabelText('Valid till'), { target: { value: '2030-12-31' } });
     await user.click(form.getByRole('button', { name: 'Request card' }));
     expect(await screen.findByText(/It is now in the print queue/)).toBeInTheDocument();
     expect(requests).toEqual([
@@ -163,7 +167,6 @@ describe('requesting a card', () => {
         personId: 'person-1',
         cardTypeId: 'type-id',
         priority: 'NORMAL',
-        // The person's own date is suggested
         validTill: '2030-12-31',
         reprintCause: null,
         notes: '',
@@ -179,6 +182,7 @@ describe('requesting a card', () => {
     const form = within(await screen.findByRole('dialog'));
     await user.selectOptions(form.getByLabelText('Card type'), 'Student ID card');
     expect(form.getByText(/A voucher for 500 is made/)).toBeInTheDocument();
+    fireEvent.change(form.getByLabelText('Valid till'), { target: { value: '2030-12-31' } });
     await user.click(form.getByRole('button', { name: 'Request reprint' }));
     expect(await form.findByRole('alert')).toHaveTextContent('Choose a reason');
 
@@ -232,9 +236,7 @@ describe('card validity', () => {
   it('stays within the session of a student', async () => {
     signIn('person.read', 'card.read', 'card.request');
     server.use(
-      http.get(`${API}/people/person-1`, () =>
-        HttpResponse.json(person({ sessionName: '2025-2029', validTill: '2031-06-30' })),
-      ),
+      http.get(`${API}/people/person-1`, () => HttpResponse.json(person({ sessionName: '2025-2029' }))),
       http.get(`${API}/people/person-1/history`, () => HttpResponse.json([])),
       http.get(`${API}/cards`, () => page()),
     );
@@ -242,7 +244,7 @@ describe('card validity', () => {
     await user.click(await screen.findByRole('button', { name: 'Request card' }));
     const form = within(await screen.findByRole('dialog'));
     const validTill = form.getByLabelText('Valid till');
-    // The end of the session comes before the person's own date
+    // The end of the session is suggested
     expect(validTill).toHaveValue('2029-12-31');
     await user.selectOptions(form.getByLabelText('Card type'), 'Student ID card');
     // Typing into a date field letter by letter does not work in tests

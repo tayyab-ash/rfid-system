@@ -7,7 +7,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
 
   return (
     <Sonner
-      theme={theme}
+      // Toasts sit on the light page in the classic theme
+      theme={theme === "classic" ? "light" : theme}
       className="toaster group"
       icons={{
         success: (

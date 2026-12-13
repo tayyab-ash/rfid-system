@@ -62,13 +62,15 @@ function AppSidebar() {
                       <span>{title}</span>
                     </SidebarMenuButton>
                     {queue && !!counts?.[queue] && (
-                      <SidebarMenuBadge className="bg-saffron-soft text-saffron-ink peer-hover/menu-button:text-saffron-ink peer-data-active/menu-button:text-saffron-ink">
+                      <SidebarMenuBadge className="bg-saffron-soft text-saffron-ink peer-hover/menu-button:text-saffron-ink peer-data-active/menu-button:text-saffron-ink rounded-full">
                         {counts[queue].toLocaleString()}
                         <span className="sr-only"> waiting</span>
                       </SidebarMenuBadge>
                     )}
                     {peopleKey && people?.[peopleKey] !== undefined && (
-                      <SidebarMenuBadge>{people[peopleKey].toLocaleString()}</SidebarMenuBadge>
+                      <SidebarMenuBadge className="bg-border text-foreground peer-hover/menu-button:text-foreground peer-data-active/menu-button:text-foreground rounded-full">
+                        {people[peopleKey].toLocaleString()}
+                      </SidebarMenuBadge>
                     )}
                   </SidebarMenuItem>
                 ))}

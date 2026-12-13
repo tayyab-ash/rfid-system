@@ -94,7 +94,7 @@ export class ScansService {
         status: card.status,
         person: {
           status: card.person.status,
-          validTill: fromDbDate(card.validTill ?? card.person.validTill),
+          validTill: fromDbDate(card.validTill),
         },
       },
       rules,
@@ -135,7 +135,7 @@ export class ScansService {
   }
 
   /** What the gate screen shows, with the photo. */
-  async describe({ person }: CheckedCard): Promise<GatePersonDto> {
+  async describe({ person, validTill }: CheckedCard): Promise<GatePersonDto> {
     const photo =
       person.photoVersion &&
       (await this.storage.read(photoKey(person.id, person.photoVersion)));
@@ -146,7 +146,8 @@ export class ScansService {
       departmentName: person.department?.name ?? null,
       programName: person.program?.name ?? null,
       designation: person.designation,
-      validTill: fromDbDate(person.validTill),
+      // The card's: people have no date of their own
+      validTill: fromDbDate(validTill),
       photo: photo
         ? `data:image/webp;base64,${photo.toString('base64')}`
         : null,

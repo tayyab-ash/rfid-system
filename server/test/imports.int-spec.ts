@@ -55,7 +55,7 @@ describe('imports', () => {
       data: { typeId: type.id, identifier: 'CS-09', fullName: 'Old' },
     });
     const csv = [
-      'cms_no,Name,cnic,department_code,valid_till,Shoe size',
+      'cms_no,Name,cnic,department_code,issued_on,Shoe size',
       'cs-01,Ada Lovelace,3520212345671,dci,31/12/2030,38',
       'cs-02,Alan Turing,12,DCI,,',
       'cs-03,Grace Hopper,,XYZ,,',
@@ -98,7 +98,7 @@ describe('imports', () => {
     expect(ada).toMatchObject({
       fullName: 'Ada Lovelace',
       nationalId: '35202-1234567-1',
-      validTill: new Date('2030-12-31'),
+      issueDate: new Date('2030-12-31'),
       department: { code: 'DCI' },
     });
 

@@ -256,7 +256,6 @@ model Person {
   dateOfBirth  DateTime?        @map("date_of_birth") @db.Date
   issueDate    DateTime?        @map("issue_date") @db.Date
   /// Last day the person is allowed in
-  validTill    DateTime?        @map("valid_till") @db.Date
   notes        String?
   departmentId String?          @map("department_id") @db.Uuid
   programId    String?          @map("program_id") @db.Uuid

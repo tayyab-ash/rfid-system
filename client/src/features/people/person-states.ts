@@ -1,6 +1,5 @@
 export const PERSON_STATES = {
   active: { label: 'Active', tone: 'success' },
-  expired: { label: 'Expired', tone: 'warning' },
   blocked: { label: 'Blocked', tone: 'danger' },
 } as const;
 

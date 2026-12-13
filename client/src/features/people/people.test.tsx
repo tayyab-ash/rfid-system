@@ -69,9 +69,87 @@ describe('people', () => {
       typeId: students.id,
       fullName: 'Ada Lovelace',
       identifier: 'cs-01',
-      validTill: null,
       customFields: { hostel: 'yes' },
     });
+  });
+
+  it('opens a draft, or deletes it after asking', async () => {
+    useFakePeople(['person.read', 'person.manage']);
+    let drafts = [
+      { id: 'draft-1', typeId: students.id, updatedAt: '2026-01-01T10:00:00Z', values: { fullName: 'Ada' } },
+      { id: 'draft-2', typeId: students.id, updatedAt: '2026-01-02T10:00:00Z', values: { fullName: '' } },
+    ];
+    const deleted: string[] = [];
+    server.use(
+      http.get(`${API}/person-drafts`, () => HttpResponse.json(drafts)),
+      http.delete(`${API}/person-drafts/:id`, ({ params }) => {
+        deleted.push(String(params.id));
+        drafts = drafts.filter(({ id }) => id !== params.id);
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const { user } = renderApp('/people/students');
+    await user.click(await screen.findByRole('button', { name: /Drafts/ }));
+    let list = within(await screen.findByRole('dialog'));
+    await user.click(list.getByRole('button', { name: 'Delete the draft of No name yet' }));
+    expect(deleted).toEqual([]);
+    await user.click(list.getByRole('button', { name: 'Delete' }));
+    await waitFor(() => expect(deleted).toEqual(['draft-2']));
+    expect(await list.findByText('Ada')).toBeInTheDocument();
+    expect(list.queryByText('No name yet')).not.toBeInTheDocument();
+
+    await user.click(list.getByRole('button', { name: 'Open' }));
+    list = within(await screen.findByRole('dialog'));
+    expect(list.getByLabelText('Full name')).toHaveValue('Ada');
+  });
+
+  it('offers programs only of the chosen department', async () => {
+    useFakePeople(['person.read', 'person.manage']);
+    const withPrograms = {
+      ...students,
+      fields: [
+        ...students.fields.filter(({ field }) => field !== 'departmentId'),
+        { field: 'departmentId', use: 'optional', label: 'Department', mask: null },
+        { field: 'programId', use: 'optional', label: 'Program', mask: null },
+      ],
+    } satisfies typeof students;
+    server.use(
+      http.get(`${API}/person-types`, () => HttpResponse.json([withPrograms])),
+      http.get(`${API}/departments`, () =>
+        HttpResponse.json({
+          items: [
+            { id: 'd-cs', name: 'Computing', code: 'DCI', isActive: true },
+            { id: 'd-ur', name: 'Urdu', code: 'DU', isActive: true },
+          ],
+          total: 2,
+        }),
+      ),
+      http.get(`${API}/programs`, () =>
+        HttpResponse.json({
+          items: [
+            { id: 'p-cs', name: 'BS CS', code: 'BSCS', isActive: true, departmentId: 'd-cs' },
+            { id: 'p-ur', name: 'BS Urdu', code: 'BSU', isActive: true, departmentId: 'd-ur' },
+          ],
+          total: 2,
+        }),
+      ),
+    );
+    const { user } = renderApp('/people/students');
+    await user.click(await screen.findByRole('button', { name: 'Add student' }));
+    const form = within(await screen.findByRole('dialog'));
+    const program = form.getByLabelText('Program (optional)');
+    expect(program).toBeDisabled();
+    expect(within(program).getByRole('option', { name: 'Choose a department first' })).toBeInTheDocument();
+
+    await user.selectOptions(form.getByLabelText('Department (optional)'), await form.findByText('Urdu'));
+    expect(program).toBeEnabled();
+    expect(within(program).getByRole('option', { name: 'BS Urdu' })).toBeInTheDocument();
+    expect(within(program).queryByRole('option', { name: 'BS CS' })).not.toBeInTheDocument();
+
+    await user.selectOptions(program, 'BS Urdu');
+    await user.selectOptions(form.getByLabelText('Department (optional)'), 'None');
+    expect(program).toHaveValue('');
+    expect(program).toBeDisabled();
   });
 
   it('checks names and the national ID while filling in the form', async () => {

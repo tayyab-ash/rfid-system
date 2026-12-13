@@ -12,7 +12,7 @@ export const LOOKUPS: Partial<Record<BuiltInField, { path: LookupPath; name: key
   sessionId: { path: 'academic-sessions', name: 'sessionName' },
 };
 
-const DATES = new Set<BuiltInField>(['dateOfBirth', 'issueDate', 'validTill']);
+const DATES = new Set<BuiltInField>(['dateOfBirth', 'issueDate']);
 
 export const INPUT_TYPES: Partial<Record<BuiltInField, string>> = {
   ...Object.fromEntries([...DATES].map((field) => [field, 'date'])),

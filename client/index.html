@@ -12,11 +12,14 @@
         const theme = localStorage.getItem(storageKey) || 'system';
         const root = document.documentElement;
 
-        root.classList.remove('light', 'dark');
+        root.classList.remove('light', 'dark', 'classic');
 
         if (theme === 'system') {
           const systemTheme = globalThis.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
           root.classList.add(systemTheme);
+        } else if (theme === 'classic') {
+          // Light, with a dark sidebar
+          root.classList.add('light', 'classic');
         } else {
           root.classList.add(theme);
         }

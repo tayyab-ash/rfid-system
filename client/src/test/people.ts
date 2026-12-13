@@ -9,7 +9,6 @@ export const students: PersonType = {
   isActive: true,
   fields: [
     { field: 'identifier', use: 'required', label: 'CMS No', mask: null },
-    { field: 'validTill', use: 'optional', label: 'Valid till', mask: null },
     { field: 'guardianName', use: 'hidden', label: 'Guardian', mask: null },
     { field: 'departmentId', use: 'hidden', label: 'Department', mask: null },
   ],
@@ -44,7 +43,6 @@ export const person = (changes: Partial<Person> = {}): Person => ({
   phone: null,
   address: null,
   issueDate: null,
-  validTill: '2030-12-31',
   notes: null,
   photoVersion: null,
   state: 'active',

@@ -48,9 +48,9 @@ export class SaveProgramDto extends SaveDepartmentDto {
   @IsUUID(undefined, { message: 'Choose a level' })
   levelId: string;
 
-  @IsUUID()
-  @IsOptional()
-  departmentId?: string | null;
+  /** Programs older than this rule may have none, but each new one has one. */
+  @IsUUID(undefined, { message: 'Choose a department' })
+  departmentId: string;
 }
 
 export class LookupDto {
@@ -66,6 +66,7 @@ export class DepartmentDto extends LookupDto {
 export class ProgramDto extends DepartmentDto {
   levelId: string;
   levelName: string;
+  /** Null only for programs added before a department was required. */
   departmentId: string | null;
   departmentName: string | null;
 }

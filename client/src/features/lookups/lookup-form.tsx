@@ -21,13 +21,19 @@ const createSchema = ({ hasCode, hasLevelAndDepartment }: LookupConfig) =>
           .regex(/^[a-z0-9][a-z0-9-]{0,19}$/i, 'Use up to 20 letters, numbers and hyphens')
       : z.string(),
     levelId: hasLevelAndDepartment ? z.string().min(1, 'Choose a level') : z.string(),
-    departmentId: z.string(),
+    departmentId: hasLevelAndDepartment ? z.string().min(1, 'Choose a department') : z.string(),
   });
 type Values = z.infer<ReturnType<typeof createSchema>>;
 
-type LookupFormProps = { config: LookupConfig; item: LookupItem | null; onClose: () => void };
+type LookupFormProps = {
+  config: LookupConfig;
+  item: LookupItem | null;
+  /** For a new program: the department it is added to. */
+  department?: { id: string; name: string };
+  onClose: () => void;
+};
 
-export function LookupForm({ config, item, onClose }: LookupFormProps) {
+export function LookupForm({ config, item, department: newInDepartment, onClose }: LookupFormProps) {
   const { singular, hasCode, hasLevelAndDepartment } = config;
   const refresh = useRefreshLookups();
   const form = useForm<Values>({
@@ -36,7 +42,7 @@ export function LookupForm({ config, item, onClose }: LookupFormProps) {
       name: item?.name ?? '',
       code: item?.code ?? '',
       levelId: item?.levelId ?? '',
-      departmentId: item?.departmentId ?? '',
+      departmentId: item?.departmentId ?? newInDepartment?.id ?? '',
       isActive: item?.isActive ?? true,
     },
   });
@@ -49,7 +55,7 @@ export function LookupForm({ config, item, onClose }: LookupFormProps) {
         name,
         isActive,
         ...(hasCode && { code }),
-        ...(hasLevelAndDepartment && { levelId, departmentId: departmentId || null }),
+        ...(hasLevelAndDepartment && { levelId, departmentId }),
       }),
     onSuccess: () => {
       toast.success(item ? 'Changes saved' : `Added the ${singular}`);
@@ -85,19 +91,20 @@ export function LookupForm({ config, item, onClose }: LookupFormProps) {
       {hasLevelAndDepartment && (
         <>
           <LookupSelect
+            path="departments"
+            label="Department"
+            emptyLabel="Choose a department"
+            current={item?.departmentId ? { id: item.departmentId, name: item.departmentName ?? '' } : newInDepartment}
+            error={errors.departmentId}
+            registration={form.register('departmentId')}
+          />
+          <LookupSelect
             path="program-levels"
             label="Level"
             emptyLabel="Choose a level"
             current={item?.levelId ? { id: item.levelId, name: item.levelName ?? '' } : undefined}
             error={errors.levelId}
             registration={form.register('levelId')}
-          />
-          <LookupSelect
-            path="departments"
-            label="Department (optional)"
-            emptyLabel="No department"
-            current={item?.departmentId ? { id: item.departmentId, name: item.departmentName ?? '' } : undefined}
-            registration={form.register('departmentId')}
           />
         </>
       )}

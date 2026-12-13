@@ -9,17 +9,8 @@ import { FilterSelect, SearchBox } from '@/components/shared/table-filters';
 import { useTableParams } from '@/components/shared/use-table-params';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuGroup,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { useCan } from '@/features/auth/current-user';
 import { useCardTypes } from '@/features/card-types/api';
-import { formatDateTime } from '@/lib/format';
 import { PersonCardStatus } from '@/features/cards/card-bits';
 import { CARD_SUMMARIES } from '@/features/cards/card-labels';
 import { ImportDialog, NEW_IMPORT } from '@/features/imports/import-dialog';
@@ -29,14 +20,15 @@ import { SavedViews } from '@/features/views/saved-views';
 import { usePeople, useSetBlocked, type Person } from './api';
 import { BlockDialog } from './block-dialog';
 import { displayCustomField, displayField, LOOKUPS, visibleFields, type BuiltInField } from './fields';
-import { draftTitle, usePersonDrafts, type PersonDraft } from './drafts';
+import { usePersonDrafts, type PersonDraft } from './drafts';
+import { DraftsDialog } from './drafts-dialog';
 import { PersonForm } from './person-form';
 import { PersonPhoto } from './person-photo';
 import { PersonState } from './person-state';
 import { PERSON_STATE_OPTIONS } from './person-states';
 import { WithPersonType } from './with-person-type';
 
-const SORTABLE = new Set<BuiltInField>(['identifier', 'validTill']);
+const SORTABLE = new Set<BuiltInField>(['identifier']);
 /** Shown under the name, too long for a table, or of little use there. All are on the profile. */
 const NOT_IN_TABLE = new Set<BuiltInField>(['email', 'address', 'notes', 'guardianName', 'dateOfBirth', 'issueDate']);
 const FILTERS = ['q', 'state', 'card', 'cardTypeId', 'departmentId', 'programId', 'sessionId'] as const;
@@ -80,6 +72,7 @@ function PeopleOfType({ type }: { type: PersonType }) {
   /** Open while adding someone, perhaps from a draft. */
   const [adding, setAdding] = useState<{ draft?: PersonDraft } | null>(null);
   const drafts = usePersonDrafts(type.id);
+  const [isShowingDrafts, setShowingDrafts] = useState(false);
   const [isBlocking, setBlocking] = useState(false);
   const [selected, setSelected] = useState(NOBODY);
   const fields = visibleFields(type);
@@ -144,22 +137,9 @@ function PeopleOfType({ type }: { type: PersonType }) {
               </Button>
             )}
             {!!drafts.data?.length && (
-              <DropdownMenu>
-                <DropdownMenuTrigger render={<Button variant="outline" />}>
-                  <FilePen /> Drafts <Badge variant="saffron">{drafts.data.length}</Badge>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-72">
-                  <DropdownMenuGroup>
-                    <DropdownMenuLabel>Not added yet. Open one to finish it.</DropdownMenuLabel>
-                    {drafts.data.map((draft) => (
-                      <DropdownMenuItem key={draft.id} onClick={() => setAdding({ draft })}>
-                        <span className="min-w-0 flex-1 truncate">{draftTitle(draft)}</span>
-                        <span className="text-subtle shrink-0 text-xs">{formatDateTime(draft.updatedAt)}</span>
-                      </DropdownMenuItem>
-                    ))}
-                  </DropdownMenuGroup>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <Button variant="outline" onClick={() => setShowingDrafts(true)}>
+                <FilePen /> Drafts <Badge variant="saffron">{drafts.data.length}</Badge>
+              </Button>
             )}
             {canManage && (
               <Button onClick={() => setAdding({})}>
@@ -269,6 +249,17 @@ function PeopleOfType({ type }: { type: PersonType }) {
       />
       {importId && can('person.import', type.id) && (
         <ImportDialog type={type} importId={importId} onChange={setImport} onClose={() => setImport(null)} />
+      )}
+      {isShowingDrafts && !!drafts.data?.length && (
+        <DraftsDialog
+          typeId={type.id}
+          drafts={drafts.data}
+          onOpenDraft={(draft) => {
+            setShowingDrafts(false);
+            setAdding({ draft });
+          }}
+          onClose={() => setShowingDrafts(false)}
+        />
       )}
       {adding && (
         <PersonForm

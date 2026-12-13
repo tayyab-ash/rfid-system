@@ -12,7 +12,6 @@ export const PERSON_FIELDS = {
   phone: { label: 'Phone', kind: 'phone' },
   address: { label: 'Address', kind: 'text' },
   issueDate: { label: 'Issue date', kind: 'date' },
-  validTill: { label: 'Valid till', kind: 'date' },
   notes: { label: 'Notes', kind: 'text' },
 } as const;
 

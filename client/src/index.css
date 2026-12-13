@@ -5,7 +5,8 @@
 @import '@fontsource/ibm-plex-mono/400.css';
 @import '@fontsource/ibm-plex-mono/500.css';
 
-@custom-variant dark (&:is(.dark *));
+/* The classic theme is light, with the dark colors in the sidebar only */
+@custom-variant dark (&:is(.dark *, .classic [data-slot='sidebar-container'] *, .classic [data-mobile='true'] *));
 
 input:-webkit-autofill,
 input:-webkit-autofill:hover,
@@ -83,7 +84,10 @@ input:-webkit-autofill:active {
   --elevation-floating: 0 8px 24px rgb(20 24 22 / 0.12), 0 2px 6px rgb(20 24 22 / 0.06);
 }
 
-.dark {
+.dark,
+.classic [data-slot='sidebar-container'],
+.classic [data-slot='sidebar'][data-mobile='true'] {
+  color-scheme: dark;
   --background: #111513;
   --foreground: #edf0ee;
   --card: #191e1c;
@@ -118,6 +122,24 @@ input:-webkit-autofill:active {
 
   --elevation-panel: 0 1px 2px rgb(0 0 0 / 0.3);
   --elevation-floating: 0 8px 24px rgb(0 0 0 / 0.5), 0 2px 6px rgb(0 0 0 / 0.3);
+
+  /*
+   * Colors made of others are worked out where they are declared. Declared
+   * again, they follow the dark ones inside the sidebar of the classic theme.
+   */
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --ring: var(--primary);
+  --sidebar: var(--muted);
+  --sidebar-foreground: var(--muted-foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 @theme inline {

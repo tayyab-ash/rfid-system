@@ -207,7 +207,15 @@ describe('reports', () => {
   it('shows on the dashboard only what someone may open', async () => {
     const staff = await harness.createPersonType();
     await createCard(await createPerson(), 'DELIVERED');
-    await createPerson({ validTill: new Date('2020-01-01') }, staff);
+    const expired = await createCard(
+      await createPerson({}, staff),
+      'DELIVERED',
+      await createCardType('Staff ID', staff),
+    );
+    await harness.prisma.card.update({
+      where: { id: expired.id },
+      data: { validTill: new Date('2020-01-01') },
+    });
     const guard = await harness.signInWith(['gate.validate']);
     expect((await guard.browser.get('/api/v1/dashboard')).body).toEqual({
       people: null,
@@ -224,14 +232,15 @@ describe('reports', () => {
     expect(body.people).toMatchObject([
       { key: staff.key, total: 1, expired: 1, blocked: 0 },
     ]);
-    expect(body.cards.byStatus).toEqual([]);
+    // Only the staff card, which expired
+    expect(body.cards.byStatus).toEqual([{ status: 'DELIVERED', count: 1 }]);
     expect(body.cards.requested).toHaveLength(30);
     expect(body.payments).toBeNull();
 
     const all = await harness.signInWith(['card.read']);
     const cards = (await all.browser.get('/api/v1/dashboard')).body.cards;
-    expect(cards.byStatus).toEqual([{ status: 'DELIVERED', count: 1 }]);
-    expect(cards.requested.at(-1)).toEqual({ date: today(), count: 1 });
+    expect(cards.byStatus).toEqual([{ status: 'DELIVERED', count: 2 }]);
+    expect(cards.requested.at(-1)).toEqual({ date: today(), count: 2 });
   });
 
   describe('exports', () => {

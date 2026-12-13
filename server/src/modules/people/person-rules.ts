@@ -105,10 +105,6 @@ export function checkPerson(
     else values.customFields[custom.key] = checked.value;
   }
 
-  const { issueDate, validTill } = values;
-  if (issueDate && validTill && validTill < issueDate) {
-    problems.validTill = 'This is before the issue date';
-  }
   return { values, problems };
 }
 
@@ -182,4 +178,31 @@ function checkDate(raw: RawValue, text: string): Checked<string> {
   return value
     ? { value }
     : { problem: 'Use a date like 2026-01-31 or 31/01/2026' };
+}
+
+/** What is needed to check that a program fits a person's department. */
+export type ProgramHome = {
+  name: string;
+  departmentId: string | null;
+  departmentName: string | null;
+};
+
+/**
+ * A program is chosen after the department, and must belong to it. When the
+ * person type hides the department, there is nothing to check. Returns the
+ * problem, if any.
+ */
+export function fitProgram(
+  values: PersonValues,
+  program: ProgramHome | undefined,
+): string | null {
+  if (values.departmentId === null) return 'Choose a department first';
+  if (!program?.departmentId) return null;
+  if (
+    values.departmentId !== undefined &&
+    values.departmentId !== program.departmentId
+  ) {
+    return `${program.name} belongs to ${program.departmentName}. Choose a program of the chosen department.`;
+  }
+  return null;
 }

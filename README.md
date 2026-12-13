@@ -47,7 +47,7 @@ After pulling changes, run `npm install`, `npx prisma migrate deploy` and `npm r
 
 The steps are in `server/src/modules/cards/card-state.ts`. Only `card.override` can set a status outside them, with a reason.
 
-- **Validity:** each card has its own "Valid till" date, chosen when it is requested. For anyone with a session it can be no later than 31 December of the session's last year (2025-2029 → 31/12/2029). The gate, the card status and printing use the card's date, not the person's.
+- **Validity:** each card has its own "Valid till" date, chosen when it is requested. For anyone with a session it can be no later than 31 December of the session's last year (2025-2029 → 31/12/2029). People have no date of their own. Without a date, a card lasts until the session ends, or has no end for people without a session.
 - **Card status** in the people lists is the person's newest card that is not cancelled: "Not requested yet", "To be printed" and so on, or "Expired" once a card in use is past its date. A blocked person shows "Blocked".
 - **Reprints** for a lost, damaged or expired card cost the card type's fee. Only "our own mistake" is free.
 - **Request cards** (`/request-cards`) requests first cards for up to 500 people at once. People who could not get one are listed with the reason.

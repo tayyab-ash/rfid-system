@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 
-type Theme = 'dark' | 'light' | 'system';
+/** Classic is light, with a dark sidebar. */
+export type Theme = 'dark' | 'light' | 'classic' | 'system';
 
 type ThemeProviderProps = {
   children: React.ReactNode;
@@ -33,11 +34,13 @@ export function ThemeProvider({
     const mediaQuery = globalThis.matchMedia('(prefers-color-scheme: dark)');
 
     const applyTheme = () => {
-      root.classList.remove('light', 'dark');
+      root.classList.remove('light', 'dark', 'classic');
 
       if (theme === 'system') {
         const systemTheme = mediaQuery.matches ? 'dark' : 'light';
         root.classList.add(systemTheme);
+      } else if (theme === 'classic') {
+        root.classList.add('light', 'classic');
       } else {
         root.classList.add(theme);
       }

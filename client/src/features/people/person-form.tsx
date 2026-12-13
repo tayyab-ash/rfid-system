@@ -1,11 +1,18 @@
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { useForm, type FieldError as FormFieldError, type UseFormRegisterReturn } from 'react-hook-form';
+import {
+  useForm,
+  useWatch,
+  type FieldError as FormFieldError,
+  type UseFormRegisterReturn,
+  type UseFormReturn,
+} from 'react-hook-form';
 import { toast } from 'sonner';
 import { EditPanel } from '@/components/shared/edit-panel';
 import { TextField } from '@/components/shared/text-field';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
+import { useLookupOptions } from '@/features/lookups/api';
 import { LookupSelect } from '@/features/lookups/lookup-select';
 import type { CustomField, PersonType } from '@/features/person-types/api';
 import { useFormMutation } from '@/lib/api/use-form-mutation';
@@ -66,6 +73,10 @@ export function PersonForm({ type, person, draft, onClose, onSaved }: PersonForm
     },
   });
   const drafts = useDraftActions(type.id);
+  const departments = useDepartmentPrograms(
+    form,
+    fields.some(({ field }) => field === 'departmentId'),
+  );
   // Only someone new is kept as a draft. Changes to a saved person are not.
   const [draftId] = useState(() => (person ? null : (draft?.id ?? newId())));
   const [isDraftSaved, setDraftSaved] = useState(!!draft);
@@ -166,7 +177,7 @@ export function PersonForm({ type, person, draft, onClose, onSaved }: PersonForm
         const isRequired = use === 'required';
         const registration = form.register(field, {
           ...required(isRequired, label),
-          validate: (value) => checkField(setting, value ?? ''),
+          validate: (value) => departments.checkProgram(field, value) ?? checkField(setting, value ?? ''),
         });
         const fullLabel = isRequired ? label : `${label} (optional)`;
         const lookup = LOOKUPS[field];
@@ -177,10 +188,12 @@ export function PersonForm({ type, person, draft, onClose, onSaved }: PersonForm
               key={field}
               path={lookup.path}
               label={fullLabel}
-              emptyLabel="None"
+              emptyLabel={field === 'programId' && departments.isProgramLocked ? 'Choose a department first' : 'None'}
               current={currentId ? { id: currentId, name: String(person[lookup.name]) } : undefined}
               error={errors[field]}
-              registration={registration}
+              registration={departments.connect(field, registration)}
+              filter={field === 'programId' ? departments.fitsProgram : undefined}
+              disabled={field === 'programId' && departments.isProgramLocked}
             />
           );
         }
@@ -246,4 +259,45 @@ function CustomFieldInput({ custom, error, registration }: CustomFieldInputProps
 /** Whether anything was typed that is worth keeping. */
 function hasContent({ customFields, ...values }: Values): boolean {
   return [...Object.values(values), ...Object.values(customFields)].some((value) => !!value?.trim());
+}
+
+/**
+ * Keeps the program within the department: a program is chosen after the
+ * department, only from its programs, and changing the department clears a
+ * program of another one. The API checks the same.
+ */
+function useDepartmentPrograms(form: UseFormReturn<Values>, hasDepartment: boolean) {
+  const { data: programs } = useLookupOptions('programs');
+  const chosen = useWatch({ control: form.control, name: 'departmentId' });
+  const departmentOf = (programId: string | undefined) =>
+    programs?.find(({ id }) => id === programId)?.departmentId ?? null;
+
+  const connect = (field: BuiltInField, registration: UseFormRegisterReturn): UseFormRegisterReturn => {
+    if (!hasDepartment || (field !== 'programId' && field !== 'departmentId')) return registration;
+    return {
+      ...registration,
+      onChange: async (event) => {
+        const result = await registration.onChange(event);
+        if (field === 'departmentId') {
+          const department = String(event.target.value);
+          const program = form.getValues('programId');
+          const home = departmentOf(program);
+          if (program && (!department || (home && home !== department))) {
+            form.setValue('programId', '', { shouldDirty: true, shouldValidate: true });
+          }
+        }
+        return result;
+      },
+    };
+  };
+  return {
+    connect,
+    isProgramLocked: hasDepartment && !chosen,
+    fitsProgram: (program: { departmentId?: string | null }) =>
+      !hasDepartment || !program.departmentId || program.departmentId === chosen,
+    checkProgram: (field: BuiltInField, value: string | undefined) =>
+      field === 'programId' && hasDepartment && !!value && !form.getValues('departmentId')
+        ? 'Choose a department first'
+        : undefined,
+  };
 }

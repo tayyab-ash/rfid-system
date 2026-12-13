@@ -136,13 +136,14 @@ describe('organization', () => {
       await browser.delete(path).expect(204);
     });
 
-    it('requires a level from the list', async () => {
+    it('requires a level and a department from the lists', async () => {
       const response = await browser
         .post('/api/v1/programs')
         .send({ name: 'X', code: 'X', levelId: 'Bachelor', isActive: true })
         .expect(400);
       expect(response.body.error.fields).toEqual({
         levelId: ['Choose a level'],
+        departmentId: ['Choose a department'],
       });
     });
 

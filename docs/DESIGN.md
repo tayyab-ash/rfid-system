@@ -19,6 +19,8 @@ Calm, dense and legible for people who use it all day: warm paper neutrals, one 
 
 The primary and accent colors come from the customer's brand color, with the lightness fixed for contrast. Pine (`#0e6b5c`) is the default.
 
+Themes are Light, Dark, Classic and Match system. Classic is the light page with the dark colors inside the sidebar only: `src/index.css` gives the sidebar the `.dark` values, and `dark:` classes work there too. So the sidebar needs no colors of its own; use the classes above and both themes follow. A color made of other colors, such as `--sidebar: var(--muted)`, must be declared in the `.dark` block as well, or it stays light inside the classic sidebar.
+
 ## Type
 
 IBM Plex Sans, and IBM Plex Mono for numbers that people compare (`<Code>`).

@@ -30,12 +30,12 @@ Later steps use what earlier ones create.
 
 1. **Branding**: name, logo and main color. Used in the app, in emails and on the standard card.
 2. **Person types**: who gets cards, such as students, employees, visitors or contractors. For each type, choose which fields are shown or required, rename them, and add your own fields. The layout of a national ID is set here too, with `#` for each digit.
-3. **Departments, programs, levels and sessions**: only the ones their person types use.
+3. **Departments, programs, levels and sessions**: only the ones their person types use. Programs are added inside their department on the Departments page, and a person can only get a program of their own department.
 4. **Roles**: start from the ones that are there, then rename or change them. Most permissions can be limited to one person type.
 5. **Designs**: the standard card works for everyone. To use the customer's own, see [Card and voucher designs](../README.md#card-and-voucher-designs).
 6. **Card types**: which card each person type can get, its design and the reprint fee. Use 0 for no fee.
 7. **Bank details**: currency, account and voucher design. Only needed when reprints cost money.
-8. **Gate setup**: whether expired people or cards not handed over may pass, how long scans are kept, and the network readers.
+8. **Gate setup**: whether expired cards or cards not handed over may pass, how long scans are kept, and the network readers.
 9. **Users**: invite the staff. Then import the people from Excel or CSV.
 
 ## 3. What needs a change in the code

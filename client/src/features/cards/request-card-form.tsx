@@ -37,7 +37,8 @@ export function RequestCardForm({ person, cards, onClose }: RequestCardFormProps
       priority: 'NORMAL',
       reprintCause: '',
       notes: '',
-      validTill: suggestedValidity(person.validTill, lastDay),
+      // The end of the session, if they have one
+      validTill: lastDay && lastDay >= daysAgo(0) ? lastDay : '',
     },
   });
   const { errors } = form.formState;
@@ -154,10 +155,4 @@ export function RequestCardForm({ person, cards, onClose }: RequestCardFormProps
       <TextField label="Notes (optional)" error={errors.notes} registration={form.register('notes')} />
     </EditPanel>
   );
-}
-
-/** The person's own date or the end of their session, whichever is first, if not already past. */
-function suggestedValidity(personDate: string | null, sessionLastDay: string | null): string {
-  const dates = [personDate, sessionLastDay].filter((date): date is string => !!date).sort();
-  return dates[0] && dates[0] >= daysAgo(0) ? dates[0] : '';
 }

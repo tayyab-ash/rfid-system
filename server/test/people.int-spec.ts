@@ -53,6 +53,56 @@ describe('people', () => {
     );
   };
 
+  describe('department and program', () => {
+    it('keeps the program within the department', async () => {
+      const level = await harness.prisma.programLevel.create({
+        data: { name: 'Bachelor' },
+      });
+      const department = (name: string, code: string) =>
+        harness.prisma.department.create({ data: { name, code } });
+      const computing = await department('Computing', 'DCI');
+      const urdu = await department('Urdu', 'URDU');
+      const bsUrdu = await harness.prisma.program.create({
+        data: {
+          name: 'BS Urdu',
+          code: 'BSU',
+          levelId: level.id,
+          departmentId: urdu.id,
+        },
+      });
+
+      const refused = await browser
+        .post(PEOPLE)
+        .send({
+          typeId: students.id,
+          fullName: 'Ada Lovelace',
+          identifier: 'CS-01',
+          departmentId: computing.id,
+          programId: bsUrdu.id,
+        })
+        .expect(400);
+      expect(refused.body.error.fields.programId[0]).toContain(
+        'BS Urdu belongs to Urdu',
+      );
+
+      const alone = await browser
+        .post(PEOPLE)
+        .send({
+          typeId: students.id,
+          fullName: 'Ada Lovelace',
+          identifier: 'CS-01',
+          programId: bsUrdu.id,
+        })
+        .expect(400);
+      expect(alone.body.error.fields).toEqual({
+        programId: ['Choose a department first'],
+      });
+
+      const person = await add({ departmentId: urdu.id, programId: bsUrdu.id });
+      expect(person.programId).toBe(bsUrdu.id);
+    });
+  });
+
   describe('records', () => {
     it('adds, edits and deletes a person, with a readable history', async () => {
       const person = await add({ nationalId: '3520212345671' });
@@ -119,10 +169,10 @@ describe('people', () => {
         data: { name: 'Computing', code: 'DCI' },
       });
       await add({ departmentId: department.id, phone: '0300 1234567' });
-      await add({
-        fullName: 'Alan Turing',
-        identifier: 'CS-02',
-        validTill: '2020-01-01',
+      const alan = await add({ fullName: 'Alan Turing', identifier: 'CS-02' });
+      await harness.prisma.person.update({
+        where: { id: alan.id as string },
+        data: { status: 'BLOCKED' },
       });
       expect(await names('q=love')).toEqual(['Ada Lovelace']);
       expect(await names('q=turing%20cs-02')).toEqual(['Alan Turing']);
@@ -130,7 +180,7 @@ describe('people', () => {
       expect(await names(`departmentId=${department.id}`)).toEqual([
         'Ada Lovelace',
       ]);
-      expect(await names('state=expired')).toEqual(['Alan Turing']);
+      expect(await names('state=blocked')).toEqual(['Alan Turing']);
       expect(await names('state=active')).toEqual(['Ada Lovelace']);
     });
 

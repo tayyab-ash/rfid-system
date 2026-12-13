@@ -46,7 +46,7 @@ export function cardValues({ person, ...card }: PrintableCard): Values {
     dateOfBirth: date(person.dateOfBirth),
     issueDate: date(person.issueDate),
     // The card's own date. Older cards had none, and used the person's
-    validTill: date(card.validTill ?? person.validTill),
+    validTill: date(card.validTill),
     ...Object.fromEntries(
       Object.entries(custom).map(([key, value]) => [
         `custom.${key}`,

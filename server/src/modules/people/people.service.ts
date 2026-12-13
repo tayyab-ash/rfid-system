@@ -35,7 +35,7 @@ import type {
 } from './dto/person.dto';
 import type { PersonField, PersonTypeSettings } from './person-fields';
 import { PersonTypesService } from './person-types.service';
-import { checkPerson, PersonValues } from './person-rules';
+import { checkPerson, fitProgram, PersonValues } from './person-rules';
 
 const PHOTO_MAX_SIZE = 800;
 const HISTORY_LENGTH = 50;
@@ -80,12 +80,9 @@ function hasCardAccess(actor: AuthUser, typeId: string): boolean {
   return types === 'all' || types.includes(typeId);
 }
 
-/** The last valid day still counts as valid. */
-const stateOf = (row: PersonRow): PersonState => {
-  if (row.status === 'BLOCKED') return 'blocked';
-  const validTill = fromDbDate(row.validTill);
-  return validTill && validTill < today() ? 'expired' : 'active';
-};
+/** Whether a card has expired is told by the card status. */
+const stateOf = (row: PersonRow): PersonState =>
+  row.status === 'BLOCKED' ? 'blocked' : 'active';
 
 const toDto = (row: PersonRow): PersonDto => ({
   id: row.id,
@@ -106,7 +103,6 @@ const toDto = (row: PersonRow): PersonDto => ({
   phone: row.phone,
   address: row.address,
   issueDate: fromDbDate(row.issueDate),
-  validTill: fromDbDate(row.validTill),
   notes: row.notes,
   photoVersion: row.photoVersion,
   state: stateOf(row),
@@ -121,14 +117,13 @@ const toDto = (row: PersonRow): PersonDto => ({
 export function toColumns(
   values: PersonValues,
 ): Omit<Prisma.PersonUncheckedCreateInput, 'typeId'> {
-  const { dateOfBirth, issueDate, validTill, ...rest } = values;
+  const { dateOfBirth, issueDate, ...rest } = values;
   const toDate = (iso: string | null | undefined): Date | null | undefined =>
     iso ? toDbDate(iso) : (iso as null | undefined);
   return {
     ...rest,
     dateOfBirth: toDate(dateOfBirth),
     issueDate: toDate(issueDate),
-    validTill: toDate(validTill),
   };
 }
 
@@ -186,15 +181,11 @@ export class PeopleService {
           ),
       ],
     };
-    const direction =
-      query.sort === 'validTill'
-        ? ({ sort: query.order, nulls: 'last' } as const)
-        : query.order;
     const [rows, total] = await Promise.all([
       this.prisma.person.findMany({
         where,
         include: INCLUDE,
-        orderBy: [{ [query.sort]: direction }, { id: 'asc' }],
+        orderBy: [{ [query.sort]: query.order }, { id: 'asc' }],
         ...toSkipTake(query),
       }),
       this.prisma.person.count({ where }),
@@ -235,6 +226,7 @@ export class PeopleService {
     assertCan(actor, 'person.manage', typeId);
     const values = check(await this.types.get(typeId), dto);
     return this.prisma.$transaction(async (tx) => {
+      await checkProgram(tx, values);
       const row = await tx.person.create({
         data: { ...toColumns(values), typeId },
         include: INCLUDE,
@@ -261,6 +253,7 @@ export class PeopleService {
       const before = await this.find(tx, actor, id, 'person.manage');
       const type = await this.types.get(before.typeId, tx);
       const values = check(type, dto);
+      await checkProgram(tx, values);
       const currentKeys = type.customFields.map(({ key }) => key);
       const row = await tx.person.update({
         where: { id },
@@ -502,20 +495,8 @@ function exportColumns({
 }
 
 function stateFilter(state?: PersonState): Prisma.PersonWhereInput {
-  const startOfToday = toDbDate(today());
-  switch (state) {
-    case 'blocked':
-      return { status: 'BLOCKED' };
-    case 'expired':
-      return { status: 'ACTIVE', validTill: { lt: startOfToday } };
-    case 'active':
-      return {
-        status: 'ACTIVE',
-        OR: [{ validTill: null }, { validTill: { gte: startOfToday } }],
-      };
-    default:
-      return {};
-  }
+  if (!state) return {};
+  return { status: state === 'blocked' ? 'BLOCKED' : 'ACTIVE' };
 }
 
 const omit = (
@@ -525,6 +506,33 @@ const omit = (
   Object.fromEntries(
     Object.entries(values).filter(([key]) => !keys.includes(key)),
   );
+
+/** Throws when the program is not one of the chosen department. */
+async function checkProgram(
+  db: Prisma.TransactionClient,
+  values: PersonValues,
+): Promise<void> {
+  if (!values.programId) return;
+  const program = await db.program.findUnique({
+    where: { id: values.programId },
+    select: {
+      name: true,
+      departmentId: true,
+      department: { select: { name: true } },
+    },
+  });
+  const problem = fitProgram(
+    values,
+    program
+      ? { ...program, departmentName: program.department?.name ?? null }
+      : undefined,
+  );
+  if (problem) {
+    throw new AppException('VALIDATION_FAILED', undefined, {
+      programId: [problem],
+    });
+  }
+}
 
 /** Throws with the problems by field when the details are not acceptable. */
 function check(type: PersonTypeSettings, dto: UpdatePersonDto): PersonValues {

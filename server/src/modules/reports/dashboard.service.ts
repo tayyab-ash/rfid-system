@@ -54,8 +54,15 @@ export class DashboardService {
       SELECT t.id, t.key, t.plural_name AS "name",
         count(*)::int AS "total",
         (count(*) FILTER (WHERE p.status = 'BLOCKED'))::int AS "blocked",
+        -- People whose newest card is in use and past its date
         (count(*) FILTER (
-          WHERE p.status = 'ACTIVE' AND p.valid_till < ${now}::date
+          WHERE p.status = 'ACTIVE' AND (
+            SELECT c.status IN ('ASSIGNED', 'DELIVERED') AND c.valid_till < ${now}::date
+            FROM cards c
+            WHERE c.person_id = p.id AND c.status <> 'CANCELLED'
+            ORDER BY c.created_at DESC
+            LIMIT 1
+          )
         ))::int AS "expired"
       FROM people p
       JOIN person_types t ON t.id = p.type_id

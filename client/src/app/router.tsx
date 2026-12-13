@@ -1,11 +1,11 @@
 import type { ComponentType } from 'react';
-import { type RouteObject } from 'react-router-dom';
+import { Navigate, type RouteObject } from 'react-router-dom';
 import { FullPageSpinner } from '@/components/shared/states';
 import type { Permission } from '@/features/auth/current-user';
 import { RequireAuth } from '@/features/auth/require-auth';
 import { RequirePermission } from '@/features/auth/require-permission';
 import { SignInPage } from '@/features/auth/sign-in-page';
-import { DEPARTMENTS, PROGRAM_LEVELS, PROGRAMS, SESSIONS, type LookupConfig } from '@/features/lookups/config';
+import { PROGRAM_LEVELS, SESSIONS, type LookupConfig } from '@/features/lookups/config';
 import { AppShell } from './app-shell';
 import { NotFoundPage } from './not-found-page';
 import { RouteError } from './route-error';
@@ -170,8 +170,13 @@ export const routes: RouteObject[] = [
                     'person.import',
                     async () => (await import('@/features/imports/open-import')).OpenImport,
                   ),
-                  lookupPage(DEPARTMENTS),
-                  lookupPage(PROGRAMS),
+                  protectedPage(
+                    '/departments',
+                    'lookup.manage',
+                    async () => (await import('@/features/lookups/departments-page')).DepartmentsPage,
+                  ),
+                  // Programs are managed with their departments
+                  { path: '/programs', element: <Navigate to="/departments" replace /> },
                   lookupPage(PROGRAM_LEVELS),
                   lookupPage(SESSIONS),
                   { path: '*', element: <NotFoundPage /> },

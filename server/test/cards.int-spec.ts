@@ -581,12 +581,17 @@ describe('cards', () => {
       expect(body.validTill).toBe('2029-12-31');
     });
 
-    it('takes the date of the person when none is given', async () => {
+    it('lasts until the session ends when no date is given', async () => {
+      const session = await harness.prisma.academicSession.create({
+        data: { name: '2026-2030' },
+      });
       const grace = await createPerson('Grace Hopper', 'CS-02', {
-        validTill: new Date('2030-06-30'),
+        sessionId: session.id,
       });
       const { body } = await request({ personId: grace.id }).expect(201);
-      expect(body.validTill).toBe('2030-06-30');
+      expect(body.validTill).toBe('2030-12-31');
+      // Without a session, it has no end
+      expect((await request().expect(201)).body.validTill).toBeNull();
     });
 
     it('shows a card past its date as expired, and replaces it for a fee', async () => {

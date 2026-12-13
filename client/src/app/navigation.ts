@@ -16,7 +16,6 @@ import {
   LayoutDashboard,
   ScrollText,
   CalendarRange,
-  GraduationCap,
   Layers,
   MonitorSmartphone,
   Palette,
@@ -92,7 +91,6 @@ const FIXED_GROUPS: NavGroup[] = [
     title: 'Organization',
     items: [
       { title: 'Departments', path: '/departments', icon: Building2, permission: 'lookup.manage' },
-      { title: 'Programs', path: '/programs', icon: GraduationCap, permission: 'lookup.manage' },
       { title: 'Program levels', path: '/program-levels', icon: Layers, permission: 'lookup.manage' },
       { title: 'Academic sessions', path: '/academic-sessions', icon: CalendarRange, permission: 'lookup.manage' },
     ],

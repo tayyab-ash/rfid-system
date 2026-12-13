@@ -2,7 +2,7 @@ import { useId } from 'react';
 import type { FieldError as FormFieldError, UseFormRegisterReturn } from 'react-hook-form';
 import { Field, FieldError, FieldLabel } from '@/components/ui/field';
 import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
-import { useLookupOptions, type LookupPath } from './api';
+import { useLookupOptions, type LookupItem, type LookupPath } from './api';
 
 type LookupSelectProps = {
   path: LookupPath;
@@ -13,13 +13,26 @@ type LookupSelectProps = {
   current?: { id: string; name: string };
   error?: FormFieldError;
   registration: UseFormRegisterReturn;
+  /** Which entries may be chosen, such as the programs of one department. */
+  filter?: (option: LookupItem) => boolean;
+  /** Says why, through the empty choice. */
+  disabled?: boolean;
 };
 
 /** Chooses one active entry of a managed list. */
-export function LookupSelect({ path, label, emptyLabel, current, error, registration }: LookupSelectProps) {
+export function LookupSelect({
+  path,
+  label,
+  emptyLabel,
+  current,
+  error,
+  registration,
+  filter,
+  disabled,
+}: LookupSelectProps) {
   const id = useId();
   const { data } = useLookupOptions(path);
-  const options = data ?? [];
+  const options = (data ?? []).filter((option) => !filter || filter(option));
   const isCurrentMissing = current && !options.some((option) => option.id === current.id);
 
   return (
@@ -31,6 +44,7 @@ export function LookupSelect({ path, label, emptyLabel, current, error, registra
         aria-invalid={!!error}
         aria-describedby={error ? `${id}-error` : undefined}
         {...registration}
+        disabled={disabled}
       >
         <NativeSelectOption value="">{emptyLabel}</NativeSelectOption>
         {isCurrentMissing && <NativeSelectOption value={current.id}>{current.name}</NativeSelectOption>}

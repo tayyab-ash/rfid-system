@@ -13,7 +13,7 @@ import {
 import { SearchQueryDto } from '../../../common/pagination';
 import { TrimToNull } from '../../../common/transforms';
 
-export const PERSON_STATES = ['active', 'expired', 'blocked'] as const;
+export const PERSON_STATES = ['active', 'blocked'] as const;
 export type PersonState = (typeof PERSON_STATES)[number];
 
 /** "none", or the status of a card they have. EXPIRED: past its own date. */
@@ -70,9 +70,9 @@ export class PersonQueryDto extends SearchQueryDto {
   @IsOptional()
   cardTypeId?: string;
 
-  @IsIn(['fullName', 'identifier', 'validTill', 'createdAt'])
+  @IsIn(['fullName', 'identifier', 'createdAt'])
   @IsOptional()
-  sort: 'fullName' | 'identifier' | 'validTill' | 'createdAt' = 'createdAt';
+  sort: 'fullName' | 'identifier' | 'createdAt' = 'createdAt';
 }
 
 /**
@@ -135,10 +135,6 @@ export class UpdatePersonDto {
 
   @IsString()
   @IsOptional()
-  validTill?: string | null;
-
-  @IsString()
-  @IsOptional()
   notes?: string | null;
 
   /** Values of the type's custom fields, by key. */
@@ -193,7 +189,6 @@ export class PersonDto {
   phone: string | null;
   address: string | null;
   issueDate: string | null;
-  validTill: string | null;
   notes: string | null;
   /** Changes with every upload. Null when there is no photo. */
   photoVersion: string | null;

@@ -1883,12 +1883,11 @@ export interface components {
             phone: string | null;
             address: string | null;
             issueDate: string | null;
-            validTill: string | null;
             notes: string | null;
             /** @description Changes with every upload. Null when there is no photo. */
             photoVersion: string | null;
             /** @enum {string} */
-            state: "active" | "expired" | "blocked";
+            state: "active" | "blocked";
             blockReason: string | null;
             customFields: {
                 [key: string]: unknown;
@@ -1922,7 +1921,6 @@ export interface components {
             phone?: string | null;
             address?: string | null;
             issueDate?: string | null;
-            validTill?: string | null;
             notes?: string | null;
             /** @description Values of the type's custom fields, by key. */
             customFields?: {
@@ -1957,7 +1955,6 @@ export interface components {
             phone?: string | null;
             address?: string | null;
             issueDate?: string | null;
-            validTill?: string | null;
             notes?: string | null;
             /** @description Values of the type's custom fields, by key. */
             customFields?: {
@@ -1976,7 +1973,7 @@ export interface components {
         };
         FieldSettingDto: {
             /** @enum {string} */
-            field: "identifier" | "nationalId" | "guardianName" | "designation" | "departmentId" | "programId" | "sessionId" | "dateOfBirth" | "email" | "phone" | "address" | "issueDate" | "validTill" | "notes";
+            field: "identifier" | "nationalId" | "guardianName" | "designation" | "departmentId" | "programId" | "sessionId" | "dateOfBirth" | "email" | "phone" | "address" | "issueDate" | "notes";
             /** @enum {string} */
             use: "hidden" | "optional" | "required";
             label: string;
@@ -2071,6 +2068,7 @@ export interface components {
             code: string;
             levelId: string;
             levelName: string;
+            /** @description Null only for programs added before a department was required. */
             departmentId: string | null;
             departmentName: string | null;
         };
@@ -2085,8 +2083,11 @@ export interface components {
             code: string;
             /** Format: uuid */
             levelId: string;
-            /** Format: uuid */
-            departmentId?: string | null;
+            /**
+             * Format: uuid
+             * @description Programs older than this rule may have none, but each new one has one.
+             */
+            departmentId: string;
         };
         PeopleOfTypeDto: {
             id: string;
@@ -3738,7 +3739,7 @@ export interface operations {
         parameters: {
             query: {
                 typeId?: string;
-                state?: "active" | "expired" | "blocked";
+                state?: "active" | "blocked";
                 departmentId?: string;
                 programId?: string;
                 sessionId?: string;
@@ -3746,7 +3747,7 @@ export interface operations {
                 card?: "none" | "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST" | "EXPIRED";
                 /** @description Makes `card` look only at cards of this type. */
                 cardTypeId?: string;
-                sort: "fullName" | "identifier" | "validTill" | "createdAt";
+                sort: "fullName" | "identifier" | "createdAt";
                 q?: string;
                 page: number;
                 pageSize: number;
@@ -3795,7 +3796,7 @@ export interface operations {
         parameters: {
             query: {
                 typeId?: string;
-                state?: "active" | "expired" | "blocked";
+                state?: "active" | "blocked";
                 departmentId?: string;
                 programId?: string;
                 sessionId?: string;
@@ -3803,7 +3804,7 @@ export interface operations {
                 card?: "none" | "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST" | "EXPIRED";
                 /** @description Makes `card` look only at cards of this type. */
                 cardTypeId?: string;
-                sort: "fullName" | "identifier" | "validTill" | "createdAt";
+                sort: "fullName" | "identifier" | "createdAt";
                 q?: string;
                 page: number;
                 pageSize: number;

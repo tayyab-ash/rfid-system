@@ -7,7 +7,7 @@ import type {
   Prisma,
 } from '../../../generated/prisma/client';
 import { AuditService } from '../../common/audit/audit.service';
-import { fromDbDate, toDbDate, today, toPrintDate } from '../../common/dates';
+import { toDbDate, today, toPrintDate } from '../../common/dates';
 import { assertCan, limitedTo, permittedTypes } from '../../common/auth-user';
 import type { AuthUser } from '../../common/auth-user';
 import { AppException } from '../../common/errors/app.exception';
@@ -212,7 +212,8 @@ export class CardsService {
         throw invalid('cardTypeId', 'This person cannot get this card type');
       }
       if (dto.validTill) checkValidity(dto.validTill, person.session?.name);
-      const validTill = dto.validTill ?? fromDbDate(person.validTill);
+      // Without a date, a card lasts until the session ends, or for good
+      const validTill = dto.validTill ?? sessionEnd(person.session?.name);
 
       const earlier = await tx.card.findMany({
         where: {

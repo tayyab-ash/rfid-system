@@ -25,7 +25,6 @@ const STUDENT_FIELDS: FieldSetting[] = [
   field('email', 'optional', 'Email'),
   field('phone', 'optional', 'Phone'),
   field('dateOfBirth', 'optional', 'Date of birth'),
-  field('validTill', 'optional', 'Valid till'),
 ];
 
 const EMPLOYEE_FIELDS: FieldSetting[] = [
@@ -37,7 +36,6 @@ const EMPLOYEE_FIELDS: FieldSetting[] = [
   field('phone', 'optional', 'Phone'),
   field('address', 'optional', 'Address'),
   field('issueDate', 'optional', 'Issue date'),
-  field('validTill', 'optional', 'Valid till'),
   field('notes', 'optional', 'Remarks'),
 ];
 

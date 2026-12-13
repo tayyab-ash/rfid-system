@@ -27,6 +27,8 @@ import {
   PersonValues,
   Problems,
   RawValue,
+  fitProgram,
+  type ProgramHome,
 } from '../people/person-rules';
 import { PersonTypesService } from '../people/person-types.service';
 import { RealtimeService } from '../realtime/realtime.service';
@@ -204,9 +206,14 @@ export class ImportsService implements OnModuleInit {
       );
     }
     const findLookup = await this.lookupFinder();
+    const programs = await this.programHomes();
     const checked = sheet.rows.map(({ rowNumber, cells }) => {
       const { input, problems } = readRow(cells, plan, findLookup);
       const result = checkPerson(type, input);
+      const programId = result.values.programId;
+      const misfit =
+        programId && fitProgram(result.values, programs.get(programId));
+      if (misfit) result.problems.programId = misfit;
       return {
         rowNumber,
         cells,
@@ -294,6 +301,24 @@ export class ImportsService implements OnModuleInit {
         }
       }
     }
+  }
+
+  /** The department of each program, to check that they fit. */
+  private async programHomes(): Promise<Map<string, ProgramHome>> {
+    const programs = await this.prisma.program.findMany({
+      select: {
+        id: true,
+        name: true,
+        departmentId: true,
+        department: { select: { name: true } },
+      },
+    });
+    return new Map(
+      programs.map(({ id, department, ...program }) => [
+        id,
+        { ...program, departmentName: department?.name ?? null },
+      ]),
+    );
   }
 
   private async lookupFinder(): Promise<LookupFinder> {

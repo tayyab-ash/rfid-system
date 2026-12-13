@@ -9,7 +9,7 @@ export type ScannedCard = {
   status: CardStatus;
   person: {
     status: PersonStatus;
-    /** The card's last valid day, "YYYY-MM-DD". Kept with the person for older cards. */
+    /** The card's last valid day, "YYYY-MM-DD", or null when it has none. */
     validTill: string | null;
   };
 };

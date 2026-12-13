@@ -14,7 +14,6 @@ const settings: PersonTypeSettings = {
     { field: 'email', use: 'optional', label: 'Email' },
     { field: 'phone', use: 'optional', label: 'Phone' },
     { field: 'issueDate', use: 'optional', label: 'Issued' },
-    { field: 'validTill', use: 'optional', label: 'Valid till' },
     { field: 'notes', use: 'hidden', label: 'Notes' },
   ],
   customFields: [
@@ -55,7 +54,7 @@ describe('checkPerson', () => {
       ...valid,
       email: 'Ada@Example.com',
       phone: '(0300) 123-4567',
-      validTill: '31/12/2026',
+      issueDate: '31/12/2026',
       customFields: { blood_group: 'o-', hostel: 'Yes', room: '12' },
     });
     expect(problems).toEqual({});
@@ -66,8 +65,7 @@ describe('checkPerson', () => {
       guardianName: null,
       email: 'ada@example.com',
       phone: '03001234567',
-      issueDate: null,
-      validTill: '2026-12-31',
+      issueDate: '2026-12-31',
       customFields: { blood_group: 'O-', hostel: true, room: 12 },
     });
   });
@@ -108,15 +106,6 @@ describe('checkPerson', () => {
 
   it.each(['Ayesha Khan', 'José', 'عائشہ خان'])('accepts %s', (fullName) => {
     expect(checkPerson(settings, { ...valid, fullName }).problems).toEqual({});
-  });
-
-  it('rejects an expiry before the issue date', () => {
-    const { problems } = checkPerson(settings, {
-      ...valid,
-      issueDate: '2026-05-01',
-      validTill: '2026-04-30',
-    });
-    expect(problems).toHaveProperty('validTill');
   });
 
   it('leaves hidden fields out, so saving a form cannot erase them', () => {

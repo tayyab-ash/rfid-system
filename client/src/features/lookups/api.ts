@@ -32,6 +32,20 @@ export const useLookupOptions = (path: LookupPath) =>
 export const saveLookup = async (path: LookupPath, id: string | undefined, values: LookupValues) =>
   (await (id ? api.put<LookupItem>(`/${path}/${id}`, values) : api.post<LookupItem>(`/${path}`, values))).data;
 
+/** Every entry, active or not, a page at a time. These lists stay short. */
+export const useAllLookups = (path: LookupPath) =>
+  useQuery({
+    queryKey: ['lookups', path, 'all'],
+    queryFn: async () => {
+      const items: LookupItem[] = [];
+      for (let page = 1; ; page++) {
+        const result = await fetchPage(path, { page, pageSize: 100, sort: 'name', order: 'asc' });
+        items.push(...result.items);
+        if (result.items.length === 0 || items.length >= result.total) return items;
+      }
+    },
+  });
+
 export function useRefreshLookups() {
   const client = useQueryClient();
   return () => client.invalidateQueries({ queryKey: ['lookups'] });

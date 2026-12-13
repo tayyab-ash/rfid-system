@@ -88,7 +88,7 @@ function Stats({ dashboard: { people, payments, gate } }: { dashboard: Dashboard
           key={id}
           label={name}
           value={total.toLocaleString()}
-          caption={`${expired.toLocaleString()} expired · ${blocked.toLocaleString()} blocked`}
+          caption={`${expired.toLocaleString()} with an expired card · ${blocked.toLocaleString()} blocked`}
         />
       ))}
       {today && yesterday && (

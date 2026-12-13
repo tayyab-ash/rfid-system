@@ -28,7 +28,6 @@ const ALIASES: Record<PersonField | 'fullName', string[]> = {
   phone: ['phone_number', 'mobile', 'contact'],
   address: [],
   issueDate: ['issued_on'],
-  validTill: ['valid_until', 'expiry_date'],
   notes: ['remarks'],
 };
 
