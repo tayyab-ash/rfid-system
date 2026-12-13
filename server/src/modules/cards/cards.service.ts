@@ -16,6 +16,7 @@ import { StorageService } from '../../common/storage/storage.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { Copy, DesignsService } from '../designs/designs.service';
 import { photoKey } from '../people/people.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { SettingsService } from '../settings/settings.service';
 import { CARD_INCLUDE, toCardDto, toFullName } from './card-mapping';
 import {
@@ -26,6 +27,7 @@ import {
   STEPS,
 } from './card-state';
 import { cardValues, PRINT_INCLUDE, PrintableCard } from './card-values';
+import { normalizeRfid } from './rfid-number';
 import type {
   AssignRfidDto,
   CardDto,
@@ -34,6 +36,7 @@ import type {
   CloseCardDto,
   DeliverCardDto,
   OverrideCardDto,
+  QueueCountsDto,
   RequestCardDto,
 } from './dto/card.dto';
 
@@ -58,6 +61,7 @@ export class CardsService {
     private readonly designs: DesignsService,
     private readonly settings: SettingsService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async list(actor: AuthUser, query: CardQueryDto): Promise<Page<CardDto>> {
@@ -113,6 +117,28 @@ export class CardsService {
       this.prisma.card.count({ where }),
     ]);
     return { items: rows.map(toCardDto), total };
+  }
+
+  /** How much work waits in each queue that this user handles. */
+  async countQueues(actor: AuthUser): Promise<QueueCountsDto> {
+    const count = (
+      permission: Permission,
+      where: Prisma.CardWhereInput,
+    ): Promise<number> => {
+      const types = permittedTypes(actor, permission);
+      if (types === 'all') return this.prisma.card.count({ where });
+      if (types.length === 0) return Promise.resolve(0);
+      return this.prisma.card.count({
+        where: { ...where, person: { typeId: { in: types } } },
+      });
+    };
+    const [print, assign, deliver, pay] = await Promise.all([
+      count('card.print', PRINTABLE),
+      count('card.assign', { status: 'PRINTED' }),
+      count('card.deliver', { status: 'ASSIGNED' }),
+      count('payment.manage', { voucher: { status: 'PENDING' } }),
+    ]);
+    return { print, assign, deliver, pay };
   }
 
   async get(actor: AuthUser, id: string): Promise<CardDto> {
@@ -208,6 +234,8 @@ export class CardsService {
         await tx.voucher.create({
           data: { cardId: id, amount: cardType.reprintFee, currency },
         });
+      } else if (dto.priority === 'URGENT') {
+        await this.notifyUrgent(tx, id, person);
       }
       await this.record(tx, 'card.requested', id, { note: dto.notes });
       return this.load(tx, id);
@@ -283,7 +311,7 @@ export class CardsService {
 
   assign(actor: AuthUser, id: string, dto: AssignRfidDto): Promise<CardDto> {
     const rfidNumber = normalizeRfid(dto.rfidNumber);
-    return this.step(actor, id, 'assign', async (tx) => {
+    return this.step(actor, id, 'assign', async (tx, card) => {
       const used = await tx.card.findUnique({
         where: { rfidNumber },
         include: { person: true },
@@ -294,6 +322,11 @@ export class CardsService {
           `Already used for ${used.person.fullName} (${used.person.identifier})`,
         );
       }
+      await this.notifications.notifyUser(tx, card.requestedById, {
+        kind: 'CARD_READY',
+        subject: card.person.fullName,
+        entityId: id,
+      });
       return { data: { rfidNumber } };
     });
   }
@@ -364,6 +397,19 @@ export class CardsService {
       });
       return this.load(tx, id);
     });
+  }
+
+  /** Tells those who print that a card cannot wait. */
+  notifyUrgent(
+    tx: Tx,
+    cardId: string,
+    person: { fullName: string; typeId: string },
+  ): Promise<void> {
+    return this.notifications.notifyHolders(
+      tx,
+      { permission: 'card.print', personTypeId: person.typeId },
+      { kind: 'URGENT_CARD', subject: person.fullName, entityId: cardId },
+    );
   }
 
   /** The card and photo in the form a design needs. */
@@ -493,10 +539,6 @@ function assertStep(card: Card, name: StepName): void {
 
 const invalid = (field: string, message: string): AppException =>
   new AppException('VALIDATION_FAILED', undefined, { [field]: [message] });
-
-/** Readers differ in how they group the digits: "04:A2:1B" or "04A21B". */
-export const normalizeRfid = (text: string): string =>
-  text.replace(/[\s:-]/g, '').toUpperCase();
 
 const simplify = (text: string): string =>
   text.replace(/[\s\-/.]/g, '').toUpperCase();

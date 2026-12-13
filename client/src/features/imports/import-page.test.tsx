@@ -1,8 +1,9 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { students } from '@/test/people';
 import { renderApp } from '@/test/render-app';
 import { API, apiError, me, server } from '@/test/server';
+import { receive } from '@/test/socket';
 import type { ImportJob } from './api';
 
 const job = (changes: Partial<ImportJob> = {}): ImportJob => ({
@@ -45,16 +46,14 @@ beforeEach(() =>
 
 describe('importing people', () => {
   it('previews a file, saves it and follows the progress', async () => {
-    let polls = 0;
     server.use(
       http.post(`${API}/imports`, () => HttpResponse.json(job(), { status: 201 })),
       http.post(`${API}/imports/job-1/start`, () => HttpResponse.json(job({ status: 'running' }))),
-      http.get(`${API}/imports/job-1`, () => {
-        polls += 1;
-        return HttpResponse.json(
+      http.get(`${API}/imports/job-1`, () =>
+        HttpResponse.json(
           job({ status: 'done', counts: { ready: 0, invalid: 1, imported: 2, skipped: 0, photos: 0 } }),
-        );
-      }),
+        ),
+      ),
     );
     const { user, location } = renderApp('/people/students/import');
     await user.upload(await screen.findByTestId('file-input'), csv);
@@ -64,11 +63,10 @@ describe('importing people', () => {
     expect(await screen.findByText('CMS No is required')).toBeInTheDocument();
     expect(screen.getByText(/left out: Shoe size/)).toBeInTheDocument();
 
-    polls = 0;
     await user.click(screen.getByRole('button', { name: 'Import 2 people' }));
     expect(await screen.findByRole('progressbar')).toBeInTheDocument();
+    act(() => receive('changed', ['import']));
     expect(await screen.findByRole('heading', { name: '2 people imported' }, { timeout: 3000 })).toBeInTheDocument();
-    expect(polls).toBeGreaterThan(0);
     expect(screen.getByRole('link', { name: 'Go to students' })).toHaveAttribute('href', '/people/students');
   });
 

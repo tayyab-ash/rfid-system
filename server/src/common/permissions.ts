@@ -29,6 +29,15 @@ export const PERMISSION_GROUPS = [
       { key: 'card.deliver', label: 'Deliver cards' },
       { key: 'card.override', label: 'Correct the status of any card' },
       { key: 'payment.manage', label: 'See and record reprint payments' },
+      { key: 'scan.read', label: 'View the scan log' },
+    ],
+  },
+  {
+    title: 'Gate',
+    byPersonType: false,
+    permissions: [
+      { key: 'gate.validate', label: 'Check cards on the gate screen' },
+      { key: 'gate.manage', label: 'Set up gate rules and devices' },
     ],
   },
   {

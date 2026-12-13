@@ -18,6 +18,7 @@ import {
   SidebarHeader,
   SidebarInset,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
@@ -26,6 +27,8 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar';
 import { BrandLogo, BrandName } from '@/features/branding/brand';
+import { useQueueCounts } from '@/features/cards/api';
+import { NotificationMenu } from '@/features/notifications/notification-menu';
 import { isWithin, useNavigation } from './navigation';
 import { ThemeMenu } from './theme-menu';
 import { UserMenu } from './user-menu';
@@ -34,6 +37,7 @@ function AppSidebar() {
   const { pathname } = useLocation();
   const { setOpenMobile } = useSidebar();
   const groups = useNavigation();
+  const { data: counts } = useQueueCounts();
 
   return (
     <Sidebar collapsible="icon">
@@ -51,7 +55,7 @@ function AppSidebar() {
             <SidebarGroupLabel>{group.title}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                {group.items.map(({ title, path, icon: Icon }) => (
+                {group.items.map(({ title, path, icon: Icon, queue }) => (
                   <SidebarMenuItem key={path}>
                     <SidebarMenuButton
                       tooltip={title}
@@ -61,6 +65,9 @@ function AppSidebar() {
                       <Icon />
                       <span>{title}</span>
                     </SidebarMenuButton>
+                    {queue && !!counts?.[queue] && (
+                      <SidebarMenuBadge aria-label={`${counts[queue]} waiting`}>{counts[queue]}</SidebarMenuBadge>
+                    )}
                   </SidebarMenuItem>
                 ))}
               </SidebarMenu>
@@ -109,7 +116,8 @@ export function AppShell() {
           <SidebarTrigger />
           <Separator orientation="vertical" className="my-4" />
           <PageTrail />
-          <div className="ms-auto">
+          <div className="ms-auto flex">
+            <NotificationMenu />
             <ThemeMenu />
           </div>
         </div>

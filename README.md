@@ -55,6 +55,26 @@ A design is an HTML file, or a ZIP with the HTML, its images and fonts. Import i
 - Scripts, links to other websites and unknown tags are removed on import, and the screen says what was removed.
 - Gotenberg only has a few fonts. Put others in the ZIP and use `@font-face`.
 
+## Gate
+
+Cards are checked in two ways. Both write to the scan log and follow the rules on the Gate setup screen:
+
+- **Gate screen** (`/gate`), for a person with a USB reader that types into the browser. Needs `gate.validate`.
+- **Device API**, for readers on the network. Add the device under Gate setup to get its key.
+
+```bash
+curl http://localhost:3009/api/v1/device/scans -H "X-Device-Key: <key>" -H "Content-Type: application/json" -d '{"rfidNumber":"04:A2:1B:9F"}'
+```
+
+The answer is always status 200 for a valid key, with `allowed` (open the gate or not), `result`, a short `message` for a display, and `person`. `GET /api/v1/device` tests the address and key. What decides a result is in `server/src/modules/scans/judge-scan.ts`.
+
+## Live updates and notifications
+
+- After each successful change, the API tells all signed-in browsers what *kind* of record changed, such as `card`. They load what is on screen again through the normal API, so no data and no permission rules are needed on this connection.
+- Everything recorded with `AuditService` is announced by itself. Call `noteChange()` for other changes, or `RealtimeService.announce()` for work in the background. Which queries a kind reloads is listed in `client/src/features/live/changed-queries.ts`.
+- `NotificationsService` saves news for single users, inside the transaction of the change. Unread news of one group is counted in one notification. To add a kind: the enum in the schema, the list in `notification.dto.ts`, and its text in `client/src/features/notifications/describe.ts`.
+- This works for one server process. Several would need a socket.io Redis adapter.
+
 ## Conventions
 
 - Every API route declares who may use it: `@Can('user.read')`, `@SignedIn()` or `@Public()`. A route with none is refused, and a test fails.

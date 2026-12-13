@@ -7,6 +7,7 @@ import { AppException } from '../../common/errors/app.exception';
 import { matchesText, toSkipTake } from '../../common/pagination';
 import { PrismaService } from '../../prisma/prisma.service';
 import { DesignsService } from '../designs/designs.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { SettingsService } from '../settings/settings.service';
 import {
   formatVoucherNumber,
@@ -58,6 +59,7 @@ export class VouchersService {
     private readonly designs: DesignsService,
     private readonly settings: SettingsService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   async list(actor: AuthUser, query: VoucherQueryDto): Promise<VoucherPageDto> {
@@ -150,6 +152,15 @@ export class VouchersService {
         },
         tx,
       );
+      const { card } = voucher;
+      await this.notifications.notifyUser(tx, card.requestedById, {
+        kind: 'REPRINT_PAID',
+        subject: card.person.fullName,
+        entityId: card.id,
+      });
+      if (card.priority === 'URGENT') {
+        await this.cards.notifyUrgent(tx, card.id, card.person);
+      }
       return toDto(
         await tx.voucher.findUniqueOrThrow({ where: { id }, include: INCLUDE }),
       );

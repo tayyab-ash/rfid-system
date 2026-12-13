@@ -43,6 +43,8 @@ export const routes: RouteObject[] = [
       {
         element: <RequireAuth />,
         children: [
+          // Fills the whole screen, so it is not inside the shell
+          protectedPage('/gate', 'gate.validate', async () => (await import('@/features/gate/gate-page')).GatePage),
           {
             element: <AppShell />,
             children: [
@@ -142,6 +144,21 @@ export const routes: RouteObject[] = [
                     '/bank-details',
                     'settings.manage',
                     async () => (await import('@/features/payments/bank-details-page')).BankDetailsPage,
+                  ),
+                  protectedPage(
+                    '/scans',
+                    'scan.read',
+                    async () => (await import('@/features/gate/scans-page')).ScansPage,
+                  ),
+                  protectedPage(
+                    '/gate-setup',
+                    'gate.manage',
+                    async () => (await import('@/features/gate/gate-setup-page')).GateSetupPage,
+                  ),
+                  protectedPage(
+                    '/imports/:id',
+                    'person.import',
+                    async () => (await import('@/features/imports/open-import')).OpenImport,
                   ),
                   lookupPage(DEPARTMENTS),
                   lookupPage(PROGRAMS),

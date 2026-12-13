@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma } from '../../../generated/prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
-import { getRequestContext } from '../request-context';
+import { getRequestContext, noteChange } from '../request-context';
 
 export type AuditEntry = {
   /** Dotted name such as "auth.signed_in" or "card.printed". */
@@ -43,6 +43,7 @@ export class AuditService {
     db: Prisma.TransactionClient = this.prisma,
   ): Promise<void> {
     const context = getRequestContext();
+    if (entry.entityType) noteChange(entry.entityType);
     const toJson = (value: unknown): Prisma.InputJsonValue | undefined =>
       value === undefined
         ? undefined

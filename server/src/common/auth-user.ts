@@ -17,6 +17,10 @@ export type AuthUser = {
 };
 export type AuthenticatedRequest = Request & { user: AuthUser };
 
+/** A gate reader, signed in by its key instead of a session. */
+export type AuthDevice = { id: string; name: string };
+export type DeviceRequest = Request & { device: AuthDevice };
+
 const holds = (user: AuthUser, grant: Grant): boolean =>
   user.isSuper ||
   user.grants.has(grant) ||
@@ -75,7 +79,11 @@ export function assertHoldsAll(
 }
 
 export const ACCESS = 'access';
-export type Access = 'public' | 'signed-in' | { permission: Permission };
+export type Access =
+  | 'public'
+  | 'signed-in'
+  | 'device'
+  | { permission: Permission };
 
 // Every route needs exactly one of these. AuthGuard refuses a route with none.
 
@@ -87,6 +95,10 @@ export const Public = (): CustomDecorator =>
 export const SignedIn = (): CustomDecorator =>
   SetMetadata(ACCESS, 'signed-in' satisfies Access);
 
+/** Gate readers, by the key in their X-Device-Key header. No users. */
+export const ForDevices = (): CustomDecorator =>
+  SetMetadata(ACCESS, 'device' satisfies Access);
+
 /**
  * Signed-in users with this permission. For permissions given by person type,
  * having it for any type opens the route; the service checks the exact one.
@@ -97,4 +109,9 @@ export const Can = (permission: Permission): CustomDecorator =>
 export const CurrentUser = createParamDecorator(
   (_data: unknown, context: ExecutionContext): AuthUser =>
     context.switchToHttp().getRequest<AuthenticatedRequest>().user,
+);
+
+export const CurrentDevice = createParamDecorator(
+  (_data: unknown, context: ExecutionContext): AuthDevice =>
+    context.switchToHttp().getRequest<DeviceRequest>().device,
 );

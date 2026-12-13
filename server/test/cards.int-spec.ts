@@ -527,6 +527,53 @@ describe('cards', () => {
     });
   });
 
+  describe('news and queues', () => {
+    const notificationsOf = async (by: Browser): Promise<object[]> =>
+      (await by.get('/api/v1/notifications').expect(200)).body
+        .items as object[];
+
+    it('counts waiting cards, for the types someone may handle', async () => {
+      await cardAt('PENDING');
+      const QUEUES = `${CARDS}/queues`;
+      expect((await browser.get(QUEUES).expect(200)).body).toEqual({
+        print: 1,
+        assign: 0,
+        deliver: 0,
+        pay: 0,
+      });
+      const other = await harness.createPersonType();
+      const limited = await harness.signInWith([`card.print:${other.id}`]);
+      expect((await limited.browser.get(QUEUES)).body.print).toBe(0);
+    });
+
+    it('tells the requester that a card is ready, and not the one who did it', async () => {
+      const id = await cardAt('PRINTED');
+      const desk = await harness.signInWith(['card.assign']);
+      await act(id, 'rfid', { rfidNumber: 'AAAA' }, desk.browser).expect(200);
+      expect(await notificationsOf(browser)).toMatchObject([
+        { kind: 'CARD_READY', subject: 'Ada Lovelace', entityId: id },
+      ]);
+      expect(await notificationsOf(desk.browser)).toEqual([]);
+    });
+
+    it('tells the printers about an urgent card once it can be printed', async () => {
+      const printer = await harness.signInWith(['card.print']);
+      await cardAt('DELIVERED');
+      const { body } = await request({
+        priority: 'URGENT',
+        reprintCause: 'LOST',
+      }).expect(201);
+      expect(await notificationsOf(printer.browser)).toEqual([]);
+      await browser
+        .post(`${VOUCHERS}/${body.voucher.id}/pay`)
+        .send({ reference: '' })
+        .expect(200);
+      expect(await notificationsOf(printer.browser)).toMatchObject([
+        { kind: 'URGENT_CARD', entityId: body.id },
+      ]);
+    });
+  });
+
   describe('card types', () => {
     const TYPES = '/api/v1/card-types';
 

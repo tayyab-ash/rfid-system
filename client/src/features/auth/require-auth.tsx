@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { ErrorState, FullPageSpinner } from '@/components/shared/states';
+import { LiveUpdates } from '@/features/live/live-updates';
 import { useMe } from './api';
 import { CurrentUserContext } from './current-user';
 
@@ -11,6 +12,7 @@ export function RequireAuth() {
   if (me.data) {
     return (
       <CurrentUserContext value={me.data}>
+        <LiveUpdates />
         <Outlet />
       </CurrentUserContext>
     );

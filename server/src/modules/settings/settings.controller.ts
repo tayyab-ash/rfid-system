@@ -14,6 +14,7 @@ import { ApiBody, ApiConsumes } from '@nestjs/swagger';
 import { Can, Public } from '../../common/auth-user';
 import { AppException } from '../../common/errors/app.exception';
 import { BrandingDto, SaveBrandingDto } from './dto/branding.dto';
+import { GateSettingsDto } from './dto/gate-settings.dto';
 import { PaymentSettingsDto } from './dto/payment-settings.dto';
 import { SettingsService } from './settings.service';
 
@@ -86,5 +87,22 @@ export class PaymentSettingsController {
     @Body() dto: PaymentSettingsDto,
   ): Promise<PaymentSettingsDto> {
     return this.settings.savePayments(dto);
+  }
+}
+
+@Controller('settings/gate')
+export class GateSettingsController {
+  constructor(private readonly settings: SettingsService) {}
+
+  @Get()
+  @Can('gate.manage')
+  getGateSettings(): Promise<GateSettingsDto> {
+    return this.settings.getGate();
+  }
+
+  @Put()
+  @Can('gate.manage')
+  saveGateSettings(@Body() dto: GateSettingsDto): Promise<GateSettingsDto> {
+    return this.settings.saveGate(dto);
   }
 }

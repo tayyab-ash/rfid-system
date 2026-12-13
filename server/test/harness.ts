@@ -72,7 +72,7 @@ export class Harness {
     this.printed.length = 0;
     this.mailError = null;
     await this.prisma
-      .$executeRaw`TRUNCATE users, audit_logs, roles, settings, departments, programs, program_levels, academic_sessions, person_types, card_types, designs, cards, vouchers RESTART IDENTITY CASCADE`;
+      .$executeRaw`TRUNCATE users, audit_logs, roles, settings, departments, programs, program_levels, academic_sessions, person_types, card_types, designs, cards, vouchers, devices, scans, notifications RESTART IDENTITY CASCADE`;
   }
 
   createRole(permissions: Grant[] | 'all'): Promise<Role> {

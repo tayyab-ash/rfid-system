@@ -1,4 +1,4 @@
-import { fromDbDate, parseDate, toDbDate, today } from './dates';
+import { fromDbDate, parseDate, startOfDay, toDbDate, today } from './dates';
 
 describe('dates', () => {
   it.each([
@@ -26,5 +26,15 @@ describe('dates', () => {
   it("uses the organization's day, not UTC's", () => {
     // 20:30 in London is already 01:30 the next day in Karachi
     expect(today(new Date('2026-06-30T20:30:00Z'))).toBe('2026-07-01');
+  });
+
+  it('finds when a day starts where the organization is', () => {
+    // Tests run as Asia/Karachi, five hours ahead of UTC
+    expect(startOfDay('2026-01-31').toISOString()).toBe(
+      '2026-01-30T19:00:00.000Z',
+    );
+    expect(startOfDay('2026-01-31', 1).toISOString()).toBe(
+      '2026-01-31T19:00:00.000Z',
+    );
   });
 });

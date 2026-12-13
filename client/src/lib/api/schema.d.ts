@@ -250,6 +250,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/gate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getGateSettings"];
+        put: operations["saveGateSettings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cards": {
         parameters: {
             query?: never;
@@ -260,6 +276,23 @@ export interface paths {
         get: operations["listCards"];
         put?: never;
         post: operations["requestCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cards/queues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The numbers in the menu. Counts only what the user may handle. */
+        get: operations["countQueues"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -570,6 +603,38 @@ export interface paths {
         get: operations["previewDesign"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["markNotificationsRead"];
         delete?: never;
         options?: never;
         head?: never;
@@ -947,6 +1012,122 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/scans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listScans"];
+        put?: never;
+        /** The gate screen. A refused card is a normal answer, not an error. */
+        post: operations["checkCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scans/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Fills the filter of the scan log. */
+        get: operations["listDeviceOptions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listDevices"];
+        put?: never;
+        post: operations["createDevice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["updateDevice"];
+        post?: never;
+        delete: operations["deleteDevice"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/devices/{id}/key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["replaceDeviceKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/device": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lets an installer test the address and the key. */
+        get: operations["getDeviceStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/device/scans": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Answers 200 for refused cards too: look at `allowed`. */
+        post: operations["submitDeviceScan"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users": {
         parameters: {
             query?: never;
@@ -1115,6 +1296,12 @@ export interface components {
              */
             voucherDesignId: string | null;
         };
+        GateSettingsDto: {
+            /** @description Lets people in after their "valid till" date. */
+            allowExpired: boolean;
+            /** @description Accepts cards that have a number but were not handed over yet. */
+            allowUndelivered: boolean;
+        };
         CardPersonDto: {
             id: string;
             typeId: string;
@@ -1185,6 +1372,13 @@ export interface components {
              */
             reprintCause?: "LOST" | "DAMAGED" | "INSTITUTION" | null;
             notes?: string | null;
+        };
+        QueueCountsDto: {
+            print: number;
+            assign: number;
+            deliver: number;
+            /** @description Reprints that were not paid yet. */
+            pay: number;
         };
         CardIdsDto: {
             ids: string[];
@@ -1306,6 +1500,28 @@ export interface components {
             heightMm: number;
             /** @description Width in pixels the HTML was drawn at. */
             canvasWidth: number;
+        };
+        NotificationDto: {
+            /** @enum {string} */
+            kind: "IMPORT_DONE" | "IMPORT_FAILED" | "CARD_READY" | "REPRINT_PAID" | "URGENT_CARD" | "CARD_REFUSED";
+            id: string;
+            /** @description How many of these happened. The rest describes the latest. */
+            count: number;
+            subject: string;
+            detail: string | null;
+            entityId: string;
+            isRead: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        NotificationListDto: {
+            /** @description The latest ones, newest first. */
+            items: components["schemas"]["NotificationDto"][];
+            unread: number;
+        };
+        MarkReadDto: {
+            /** @description Leave out to mark all of them. */
+            ids?: string[];
         };
         ImportCountsDto: {
             ready: number;
@@ -1559,7 +1775,7 @@ export interface components {
         };
         PermissionDto: {
             /** @enum {string} */
-            key: "person.read" | "person.manage" | "person.block" | "person.delete" | "person.import" | "card.read" | "card.request" | "card.print" | "card.assign" | "card.deliver" | "card.override" | "payment.manage" | "person_type.manage" | "lookup.manage" | "design.manage" | "settings.manage" | "user.read" | "user.manage" | "role.read" | "role.manage";
+            key: "person.read" | "person.manage" | "person.block" | "person.delete" | "person.import" | "card.read" | "card.request" | "card.print" | "card.assign" | "card.deliver" | "card.override" | "payment.manage" | "scan.read" | "gate.validate" | "gate.manage" | "person_type.manage" | "lookup.manage" | "design.manage" | "settings.manage" | "user.read" | "user.manage" | "role.read" | "role.manage";
             label: string;
         };
         PermissionGroupDto: {
@@ -1584,6 +1800,98 @@ export interface components {
             description: string;
             /** @description "person.read" for everyone, "person.read:<person type id>" for one type. */
             permissions: string[];
+        };
+        ScanDto: {
+            /** @enum {string} */
+            result: "VALID" | "UNKNOWN" | "LOST" | "CANCELLED" | "NOT_DELIVERED" | "BLOCKED" | "EXPIRED";
+            id: string;
+            rfidNumber: string;
+            cardId: string | null;
+            person: components["schemas"]["CardPersonDto"] | null;
+            /** @description The reader, or null when someone used the gate screen. */
+            deviceName: string | null;
+            /** @description Who used the gate screen. */
+            userName: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        ScanPageDto: {
+            items: components["schemas"]["ScanDto"][];
+            total: number;
+        };
+        DeviceOptionDto: {
+            id: string;
+            name: string;
+        };
+        SubmitScanDto: {
+            /** @description As the reader sends it. Spaces, colons and hyphens are removed. */
+            rfidNumber: string;
+        };
+        GatePersonDto: {
+            fullName: string;
+            identifier: string;
+            typeName: string;
+            departmentName: string | null;
+            programName: string | null;
+            designation: string | null;
+            /** @description Calendar date, "YYYY-MM-DD". */
+            validTill: string | null;
+            /**
+             * @description The photo itself, as a data URL. Sent along because gate staff may not
+             *     open people's records, and so that one request is enough.
+             */
+            photo: string | null;
+        };
+        GateCheckDto: {
+            /** @enum {string} */
+            result: "VALID" | "UNKNOWN" | "LOST" | "CANCELLED" | "NOT_DELIVERED" | "BLOCKED" | "EXPIRED";
+            rfidNumber: string;
+            /** @description Null when no card has this number. */
+            person: components["schemas"]["GatePersonDto"] | null;
+            /** Format: date-time */
+            scannedAt: string;
+        };
+        DeviceDto: {
+            id: string;
+            /** @description The last characters of its key. */
+            keyHint: string;
+            /** Format: date-time */
+            lastSeenAt: string | null;
+            /** Format: date-time */
+            createdAt: string;
+            /** @description Where the reader is, such as "Main gate". */
+            name: string;
+            /** @description A switched off device gets no answers. */
+            isActive: boolean;
+        };
+        SaveDeviceDto: {
+            /** @description Where the reader is, such as "Main gate". */
+            name: string;
+            /** @description A switched off device gets no answers. */
+            isActive: boolean;
+        };
+        DeviceKeyDto: {
+            device: components["schemas"]["DeviceDto"];
+            /** @description Shown once. It cannot be read again. */
+            key: string;
+        };
+        DeviceStatusDto: {
+            name: string;
+        };
+        DevicePersonDto: {
+            fullName: string;
+            identifier: string;
+        };
+        DeviceScanDto: {
+            /** @enum {string} */
+            result: "VALID" | "UNKNOWN" | "LOST" | "CANCELLED" | "NOT_DELIVERED" | "BLOCKED" | "EXPIRED";
+            /** @description Whether to open the gate. */
+            allowed: boolean;
+            /** @description Short enough for a small display. */
+            message: string;
+            person: components["schemas"]["DevicePersonDto"] | null;
+            /** Format: date-time */
+            scannedAt: string;
         };
         RoleRefDto: {
             id: string;
@@ -2019,6 +2327,48 @@ export interface operations {
             };
         };
     };
+    getGateSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GateSettingsDto"];
+                };
+            };
+        };
+    };
+    saveGateSettings: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GateSettingsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GateSettingsDto"];
+                };
+            };
+        };
+    };
     listCards: {
         parameters: {
             query: {
@@ -2072,6 +2422,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CardDto"];
+                };
+            };
+        };
+    };
+    countQueues: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QueueCountsDto"];
                 };
             };
         };
@@ -2613,6 +2982,46 @@ export interface operations {
         requestBody?: never;
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listNotifications: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationListDto"];
+                };
+            };
+        };
+    };
+    markNotificationsRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MarkReadDto"];
+            };
+        };
+        responses: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -3543,6 +3952,233 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    listScans: {
+        parameters: {
+            query: {
+                result?: "VALID" | "UNKNOWN" | "LOST" | "CANCELLED" | "NOT_DELIVERED" | "BLOCKED" | "EXPIRED" | "REFUSED";
+                deviceId?: string;
+                personId?: string;
+                /** @description First day to include, "YYYY-MM-DD". */
+                from?: string;
+                /** @description Last day to include, "YYYY-MM-DD". */
+                to?: string;
+                sort: "createdAt";
+                q?: string;
+                page: number;
+                pageSize: number;
+                order: "asc" | "desc";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScanPageDto"];
+                };
+            };
+        };
+    };
+    checkCard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitScanDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GateCheckDto"];
+                };
+            };
+        };
+    };
+    listDeviceOptions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceOptionDto"][];
+                };
+            };
+        };
+    };
+    listDevices: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceDto"][];
+                };
+            };
+        };
+    };
+    createDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveDeviceDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceKeyDto"];
+                };
+            };
+        };
+    };
+    updateDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveDeviceDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceDto"];
+                };
+            };
+        };
+    };
+    deleteDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    replaceDeviceKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceKeyDto"];
+                };
+            };
+        };
+    };
+    getDeviceStatus: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-device-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceStatusDto"];
+                };
+            };
+        };
+    };
+    submitDeviceScan: {
+        parameters: {
+            query?: never;
+            header: {
+                "x-device-key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SubmitScanDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeviceScanDto"];
+                };
             };
         };
     };

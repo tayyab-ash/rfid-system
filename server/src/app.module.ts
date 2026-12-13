@@ -5,7 +5,7 @@ import type { Request } from 'express';
 import { LoggerModule } from 'nestjs-pino';
 import { CommonModule } from './common/common.module';
 import { AllExceptionsFilter } from './common/errors/all-exceptions.filter';
-import { AuthGuard } from './common/guards/auth.guard';
+import { AuthGuard, DEVICE_KEY_HEADER } from './common/guards/auth.guard';
 import { OriginGuard } from './common/guards/origin.guard';
 import { loggerOptions } from './config/logger.config';
 import { ENV } from './config/env.config';
@@ -16,8 +16,11 @@ import { DesignsModule } from './modules/designs/designs.module';
 import { HealthController } from './modules/health/health.controller';
 import { ImportsModule } from './modules/imports/imports.module';
 import { LookupsModule } from './modules/lookups/lookups.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 import { PeopleModule } from './modules/people/people.module';
+import { RealtimeModule } from './modules/realtime/realtime.module';
 import { RolesModule } from './modules/roles/roles.module';
+import { ScansModule } from './modules/scans/scans.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { UsersModule } from './modules/users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -45,6 +48,16 @@ const bodyEmail = (req: Request): string => {
         skipIf: (context): boolean =>
           !['signIn', 'forgotPassword'].includes(context.getHandler().name),
       },
+      {
+        // Stops one faulty gate reader from flooding the scan log
+        name: 'device',
+        ttl: MINUTE_MS,
+        limit: 120,
+        getTracker: (req): string =>
+          (req as Request).get(DEVICE_KEY_HEADER) ?? '',
+        skipIf: (context): boolean =>
+          context.getHandler().name !== 'submitDeviceScan',
+      },
     ]),
     PrismaModule,
     CommonModule,
@@ -53,8 +66,11 @@ const bodyEmail = (req: Request): string => {
     DesignsModule,
     ImportsModule,
     LookupsModule,
+    NotificationsModule,
     PeopleModule,
+    RealtimeModule,
     RolesModule,
+    ScansModule,
     SettingsModule,
     UsersModule,
   ],

@@ -10,7 +10,8 @@ export type ImportJob = Schemas['ImportDto'];
 export type ImportRow = Schemas['ImportRowDto'];
 
 const jobKey = (id: string) => ['imports', id, 'job'];
-const POLL_MS = 1000;
+/** Progress is announced live. This is for when there is no live connection. */
+const POLL_MS = 5000;
 
 export function useUploadImport(typeId: string, onProgress: (percent: number) => void) {
   const client = useQueryClient();

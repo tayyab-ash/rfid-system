@@ -1,18 +1,22 @@
 import { CanActivate, ExecutionContext, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import type { Request } from 'express';
 import { ACCESS_COOKIE, readCookie } from '../../modules/auth/auth-cookies';
-import { AuthTokens } from '../../modules/auth/auth-tokens';
+import { hashSecret, MINUTE_MS } from '../../modules/auth/auth-tokens';
+import { UserLoader } from '../../modules/auth/user-loader';
 import { PrismaService } from '../../prisma/prisma.service';
 import {
   Access,
   ACCESS,
+  AuthDevice,
   AuthenticatedRequest,
-  AuthUser,
+  DeviceRequest,
   hasPermission,
 } from '../auth-user';
 import { AppException } from '../errors/app.exception';
-import { EVERYONE } from '../permissions';
 import { getRequestContext } from '../request-context';
+
+export const DEVICE_KEY_HEADER = 'x-device-key';
 
 /**
  * Applied to every route. The session, account and roles are read on each
@@ -22,7 +26,7 @@ import { getRequestContext } from '../request-context';
 export class AuthGuard implements CanActivate {
   constructor(
     private readonly reflector: Reflector,
-    private readonly tokens: AuthTokens,
+    private readonly users: UserLoader,
     private readonly prisma: PrismaService,
   ) {}
 
@@ -32,9 +36,14 @@ export class AuthGuard implements CanActivate {
       [context.getHandler(), context.getClass()],
     );
     if (access === 'public') return true;
+    if (access === 'device') {
+      const request = context.switchToHttp().getRequest<DeviceRequest>();
+      request.device = await this.loadDevice(request);
+      return true;
+    }
 
     const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-    const user = await this.loadUser(readCookie(request, ACCESS_COOKIE));
+    const user = await this.users.load(readCookie(request, ACCESS_COOKIE));
     if (!user) throw new AppException('UNAUTHENTICATED');
 
     request.user = user;
@@ -48,40 +57,26 @@ export class AuthGuard implements CanActivate {
     return true;
   }
 
-  /** One query for the session, its user and all permissions of their roles. */
-  private async loadUser(token: string | undefined): Promise<AuthUser | null> {
-    const payload = await this.tokens.verify('access', token);
-    if (!payload) return null;
-    const [row] = await this.prisma.$queryRaw<
-      { isSuper: boolean; grants: string[] }[]
-    >`
-      SELECT
-        coalesce(bool_or(r.is_super), false) AS "isSuper",
-        coalesce(
-          array_agg(DISTINCT CASE rp.scope
-            WHEN ${EVERYONE} THEN rp.permission
-            ELSE rp.permission || ':' || rp.scope
-          END) FILTER (WHERE rp.permission IS NOT NULL),
-          '{}'
-        ) AS "grants"
-      FROM auth_sessions s
-      JOIN users u ON u.id = s.user_id
-      LEFT JOIN user_roles ur ON ur.user_id = u.id
-      LEFT JOIN roles r ON r.id = ur.role_id
-      LEFT JOIN role_permissions rp ON rp.role_id = r.id
-      WHERE s.id = ${payload.sessionId}::uuid
-        AND s.user_id = ${payload.userId}::uuid
-        AND s.revoked_at IS NULL
-        AND s.expires_at > now()
-        AND u.is_active
-      GROUP BY s.id`;
-    return row
-      ? {
-          id: payload.userId,
-          sessionId: payload.sessionId,
-          isSuper: row.isSuper,
-          grants: new Set(row.grants),
-        }
-      : null;
+  private async loadDevice(request: Request): Promise<AuthDevice> {
+    const key = request.get(DEVICE_KEY_HEADER);
+    const device =
+      key &&
+      (await this.prisma.device.findUnique({
+        where: { keyHash: hashSecret(key) },
+      }));
+    if (!device || !device.isActive) {
+      throw new AppException(
+        'UNAUTHENTICATED',
+        'This device key is not valid, or the device is switched off.',
+      );
+    }
+    const now = Date.now();
+    if (!device.lastSeenAt || device.lastSeenAt.getTime() < now - MINUTE_MS) {
+      await this.prisma.device.updateMany({
+        where: { id: device.id },
+        data: { lastSeenAt: new Date(now) },
+      });
+    }
+    return { id: device.id, name: device.name };
   }
 }

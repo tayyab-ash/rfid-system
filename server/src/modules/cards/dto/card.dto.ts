@@ -200,6 +200,15 @@ export class CardPageDto {
   total: number;
 }
 
+/** Work waiting for this user. Zero where they have no permission. */
+export class QueueCountsDto {
+  print: number;
+  assign: number;
+  deliver: number;
+  /** Reprints that were not paid yet. */
+  pay: number;
+}
+
 export class ChangedCountDto {
   changed: number;
 }

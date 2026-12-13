@@ -5,11 +5,12 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { PasswordsService } from './passwords.service';
 import { SettingsModule } from '../settings/settings.module';
+import { UserLoader } from './user-loader';
 
 @Module({
   imports: [JwtModule.register({}), SettingsModule],
   controllers: [AuthController],
-  providers: [AuthService, AuthTokens, PasswordsService],
-  exports: [AuthTokens, PasswordsService],
+  providers: [AuthService, AuthTokens, PasswordsService, UserLoader],
+  exports: [AuthTokens, PasswordsService, UserLoader],
 })
 export class AuthModule {}

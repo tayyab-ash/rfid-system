@@ -30,6 +30,8 @@ model User {
   importJobs    ImportJob[]
   cards         Card[]
   vouchers      Voucher[]
+  scans         Scan[]
+  notifications Notification[]
 
   @@map("users")
 }
@@ -268,6 +270,7 @@ model Person {
   program      Program?         @relation(fields: [programId], references: [id], onDelete: NoAction)
   session      AcademicSession? @relation(fields: [sessionId], references: [id], onDelete: NoAction)
   cards        Card[]
+  scans        Scan[]
 
   @@unique([typeId, identifier])
   @@unique([typeId, nationalId])
@@ -444,6 +447,7 @@ model Card {
   cardType      CardType      @relation(fields: [cardTypeId], references: [id], onDelete: NoAction)
   requestedBy   User?         @relation(fields: [requestedById], references: [id], onDelete: SetNull)
   voucher       Voucher?
+  scans         Scan[]
 
   @@index([personId, createdAt])
   @@index([cardTypeId])
@@ -477,4 +481,91 @@ model Voucher {
 
   @@index([status, createdAt])
   @@map("vouchers")
+}
+
+/// A reader at a gate that checks cards by itself, through the device API
+model Device {
+  id         String    @id @default(uuid()) @db.Uuid
+  /// Where it is, such as "Main gate"
+  name       String    @unique
+  /// The key itself is shown once and never stored
+  keyHash    String    @unique @map("key_hash")
+  /// Its last characters, to tell keys apart
+  keyHint    String    @map("key_hint")
+  isActive   Boolean   @default(true) @map("is_active")
+  /// Updated at most once a minute
+  lastSeenAt DateTime? @map("last_seen_at") @db.Timestamptz(3)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  scans      Scan[]
+
+  @@map("devices")
+}
+
+/// The first reason that applies, in src/modules/scans/judge-scan.ts
+enum ScanResult {
+  VALID
+  /// No card has this number
+  UNKNOWN
+  LOST
+  CANCELLED
+  NOT_DELIVERED
+  BLOCKED
+  EXPIRED
+}
+
+/// One check at a gate. Append-only.
+model Scan {
+  id         BigInt     @id @default(autoincrement())
+  /// As normalized for cards: upper case, without separators
+  rfidNumber String     @map("rfid_number")
+  result     ScanResult
+  cardId     String?    @map("card_id") @db.Uuid
+  personId   String?    @map("person_id") @db.Uuid
+  /// Either the reader, or the person who checked it on the gate screen
+  deviceId   String?    @map("device_id") @db.Uuid
+  userId     String?    @map("user_id") @db.Uuid
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  card       Card?      @relation(fields: [cardId], references: [id], onDelete: NoAction)
+  person     Person?    @relation(fields: [personId], references: [id], onDelete: NoAction)
+  device     Device?    @relation(fields: [deviceId], references: [id], onDelete: NoAction)
+  user       User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([personId, createdAt])
+  @@index([deviceId, createdAt])
+  @@index([cardId])
+  @@map("scans")
+}
+
+enum NotificationKind {
+  IMPORT_DONE
+  IMPORT_FAILED
+  CARD_READY
+  REPRINT_PAID
+  URGENT_CARD
+  /// A lost card, or the card of a blocked person, was used at a gate
+  CARD_REFUSED
+}
+
+/// Something one user should know. The client turns it into a sentence.
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  kind      NotificationKind
+  /// While unread, the next one of the same group is added to this one
+  groupKey  String           @map("group_key")
+  count     Int              @default(1)
+  /// Who or what it is about: a person or file name, the most recent one
+  subject   String
+  detail    String?
+  /// What to open
+  entityId  String           @map("entity_id") @db.Uuid
+  readAt    DateTime?        @map("read_at") @db.Timestamptz(3)
+  /// When it last happened
+  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("notifications")
 }

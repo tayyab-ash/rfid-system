@@ -14,6 +14,7 @@ type SeedRole = {
 const READ_EVERYTHING: Permission[] = [
   'person.read',
   'card.read',
+  'scan.read',
   'user.read',
   'role.read',
 ];
@@ -28,6 +29,7 @@ const HANDLE_CARDS: Permission[] = [
   'card.read',
   'card.request',
   'card.deliver',
+  'scan.read',
 ];
 
 /**
@@ -53,6 +55,8 @@ export const SEED_ROLES: SeedRole[] = [
       'card.assign',
       'card.override',
       'payment.manage',
+      'gate.validate',
+      'gate.manage',
       'design.manage',
       'person.delete',
       'person_type.manage',
@@ -88,7 +92,7 @@ export const SEED_ROLES: SeedRole[] = [
   {
     name: 'RFID Team',
     description: 'Assigns RFID numbers to printed cards.',
-    permissions: ['person.read', 'card.read', 'card.assign'],
+    permissions: ['person.read', 'card.read', 'card.assign', 'scan.read'],
   },
   {
     name: 'Finance',
@@ -98,7 +102,7 @@ export const SEED_ROLES: SeedRole[] = [
   {
     name: 'Gate Operator',
     description: 'Checks cards at the gate.',
-    permissions: [],
+    permissions: ['gate.validate'],
   },
 ];
 

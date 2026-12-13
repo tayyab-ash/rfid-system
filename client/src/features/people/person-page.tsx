@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ConfirmDialog } from '@/components/shared/confirm-dialog';
 import { FileButton } from '@/components/shared/file-button';
 import { PageHeader } from '@/components/shared/page-header';
 import { ErrorState } from '@/components/shared/states';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useCan } from '@/features/auth/current-user';
 import { PersonCards } from '@/features/cards/person-cards';
@@ -59,6 +59,11 @@ function Profile({ person, type }: { person: Person; type: PersonType }) {
         title={person.fullName}
         actions={
           <>
+            {can('scan.read', type.id) && (
+              <Link to={`/scans?personId=${person.id}`} className={buttonVariants({ variant: 'ghost' })}>
+                Gate scans
+              </Link>
+            )}
             {can('person.delete', type.id) && (
               <Button variant="ghost" onClick={() => setOpen('delete')}>
                 Delete

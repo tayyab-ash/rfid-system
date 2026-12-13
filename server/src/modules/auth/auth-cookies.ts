@@ -43,3 +43,15 @@ export function readCookie(req: Request, name: AuthCookie): string | undefined {
   const value = (req.cookies as Record<string, unknown> | undefined)?.[name];
   return typeof value === 'string' && value ? value : undefined;
 }
+
+/** For connections that do not pass through Express, such as web sockets. */
+export function readCookieHeader(
+  header: string | undefined,
+  name: AuthCookie,
+): string | undefined {
+  return header
+    ?.split(';')
+    .map((pair) => pair.trim())
+    .find((pair) => pair.startsWith(`${name}=`))
+    ?.slice(name.length + 1);
+}

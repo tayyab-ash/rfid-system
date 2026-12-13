@@ -1,9 +1,10 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { bobsCard, card, idCard, voucher } from '@/test/cards';
 import { person, students } from '@/test/people';
 import { renderApp } from '@/test/render-app';
 import { API, me, server } from '@/test/server';
+import { receive } from '@/test/socket';
 import type { Card } from './api';
 
 const page = (...items: Card[]) => HttpResponse.json({ items, total: items.length });
@@ -85,6 +86,18 @@ describe('RFID desk', () => {
     expect(await screen.findByText('All printed cards have a number')).toBeInTheDocument();
     expect(scans).toEqual(['card-1 AAAA', 'card-2 USED', 'card-2 BBBB']);
   });
+});
+
+it('keeps the card in hand when a more urgent one arrives', async () => {
+  signIn('card.read', 'card.assign');
+  const queue = [card({ status: 'PRINTED' })];
+  server.use(http.get(`${API}/cards`, () => page(...queue)));
+  renderApp('/assign-rfid');
+  expect(await screen.findByRole('heading', { name: 'Ada Lovelace' })).toBeInTheDocument();
+  queue.unshift(bobsCard({ status: 'PRINTED', priority: 'URGENT' }));
+  act(() => receive('changed', ['card']));
+  expect(await screen.findByText('2 waiting')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Ada Lovelace' })).toBeInTheDocument();
 });
 
 describe('delivery desk', () => {

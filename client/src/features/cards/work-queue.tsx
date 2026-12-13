@@ -29,6 +29,9 @@ export function WorkQueue({ status, searchLabel, startsWithSearch, empty, childr
 
   const queue = cards.data?.items.filter(({ id }) => !doneIds.has(id)) ?? [];
   const current = queue.find(({ id }) => id === chosenId) ?? queue[0];
+  // Stay on this card. The queue updates live, and a more urgent card arriving
+  // must not replace the one that is being held to the reader.
+  if (current && current.id !== chosenId) setChosenId(current.id);
 
   if (cards.isLoadingError) return <ErrorState error={cards.error} onRetry={() => void cards.refetch()} />;
   return (

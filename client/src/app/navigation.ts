@@ -1,6 +1,9 @@
 import {
   Banknote,
   CreditCard,
+  DoorOpen,
+  History,
+  ScanLine,
   HandHelping,
   IdCard,
   Landmark,
@@ -21,6 +24,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useCan, type Permission } from '@/features/auth/current-user';
+import type { QueueCounts } from '@/features/cards/api';
 import { usePermittedTypes } from '@/features/person-types/api';
 
 export type NavItem = {
@@ -29,6 +33,8 @@ export type NavItem = {
   icon: LucideIcon;
   /** Without one, every signed-in user sees the item. */
   permission?: Permission;
+  /** Shows how many cards wait there. */
+  queue?: keyof QueueCounts;
 };
 export type NavGroup = { title: string; items: NavItem[] };
 
@@ -36,11 +42,19 @@ const FIXED_GROUPS: NavGroup[] = [
   {
     title: 'Cards',
     items: [
-      { title: 'Print queue', path: '/print-queue', icon: Printer, permission: 'card.print' },
-      { title: 'Assign RFID', path: '/assign-rfid', icon: Nfc, permission: 'card.assign' },
-      { title: 'Delivery', path: '/delivery', icon: HandHelping, permission: 'card.deliver' },
-      { title: 'Payments', path: '/payments', icon: Banknote, permission: 'payment.manage' },
+      { title: 'Print queue', path: '/print-queue', icon: Printer, permission: 'card.print', queue: 'print' },
+      { title: 'Assign RFID', path: '/assign-rfid', icon: Nfc, permission: 'card.assign', queue: 'assign' },
+      { title: 'Delivery', path: '/delivery', icon: HandHelping, permission: 'card.deliver', queue: 'deliver' },
+      { title: 'Payments', path: '/payments', icon: Banknote, permission: 'payment.manage', queue: 'pay' },
       { title: 'All cards', path: '/cards', icon: IdCard, permission: 'card.read' },
+    ],
+  },
+  {
+    title: 'Gate',
+    items: [
+      { title: 'Gate screen', path: '/gate', icon: ScanLine, permission: 'gate.validate' },
+      { title: 'Scan log', path: '/scans', icon: History, permission: 'scan.read' },
+      { title: 'Gate setup', path: '/gate-setup', icon: DoorOpen, permission: 'gate.manage' },
     ],
   },
   {

@@ -7,6 +7,7 @@ import { toSafeWebp } from '../../common/storage/images';
 import { StorageService } from '../../common/storage/storage.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { BrandingDto, SaveBrandingDto } from './dto/branding.dto';
+import type { GateSettingsDto } from './dto/gate-settings.dto';
 import type { PaymentSettingsDto } from './dto/payment-settings.dto';
 
 type Section<T> = { key: string; schema: z.ZodType<T> };
@@ -33,6 +34,15 @@ const PAYMENTS: Section<PaymentSettingsDto> = {
     voucherDesignId: z.string().nullable().default(null),
   }),
 };
+
+const GATE: Section<GateSettingsDto> = {
+  key: 'gate',
+  schema: z.object({
+    allowExpired: z.boolean().default(false),
+    allowUndelivered: z.boolean().default(false),
+  }),
+};
+
 const LOGO_MAX_SIZE = 512;
 
 const logoKey = (version: string): string => `branding/logo-${version}.webp`;
@@ -78,6 +88,14 @@ export class SettingsService {
 
   async savePayments(dto: PaymentSettingsDto): Promise<PaymentSettingsDto> {
     return (await this.change(PAYMENTS, dto)).after;
+  }
+
+  getGate(): Promise<GateSettingsDto> {
+    return this.read(this.prisma, GATE);
+  }
+
+  async saveGate(dto: GateSettingsDto): Promise<GateSettingsDto> {
+    return (await this.change(GATE, dto)).after;
   }
 
   private async changeBranding(

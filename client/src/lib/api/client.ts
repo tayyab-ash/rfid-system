@@ -41,11 +41,22 @@ export const api = axios.create({
 let refreshing: Promise<unknown> | null = null;
 
 /** Parallel requests that fail together share one refresh call. */
-function refreshSession(): Promise<unknown> {
+export function refreshSession(): Promise<unknown> {
   refreshing ??= api.post('/auth/refresh').finally(() => {
     refreshing = null;
   });
   return refreshing;
+}
+
+/**
+ * Sent with changes, so the API does not announce them to the tab that made
+ * them. Undefined while there is no live connection.
+ */
+export function setSocketId(id: string | undefined): void {
+  for (const method of ['post', 'put', 'delete'] as const) {
+    if (id) api.defaults.headers[method]['X-Socket-Id'] = id;
+    else delete api.defaults.headers[method]['X-Socket-Id'];
+  }
 }
 
 type RetriableConfig = InternalAxiosRequestConfig & { isRetry?: boolean };

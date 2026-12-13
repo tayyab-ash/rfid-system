@@ -59,3 +59,36 @@ export const today = (now = new Date()): string =>
 /** Dates on printed cards and vouchers: "31/01/2026". */
 export const toPrintDate = (iso: string | null): string =>
   iso ? iso.split('-').reverse().join('/') : '';
+
+const zonedClock = new Intl.DateTimeFormat('en-CA', {
+  timeZone: ENV.TIMEZONE,
+  hourCycle: 'h23',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  second: '2-digit',
+});
+
+/** How far the organization's clock is ahead of UTC at that moment. */
+function zoneOffsetMs(at: Date): number {
+  const parts = Object.fromEntries(
+    zonedClock.formatToParts(at).map(({ type, value }) => [type, value]),
+  );
+  const { year, month, day, hour, minute, second } = parts;
+  const local = `${year}-${month}-${day}T${hour}:${minute}:${second}Z`;
+  return Date.parse(local) - Math.floor(at.getTime() / 1000) * 1000;
+}
+
+/**
+ * The moment a calendar date begins where the organization is, or the one
+ * after it with `daysLater`. For filtering timestamps by date.
+ */
+export function startOfDay(iso: string, daysLater = 0): Date {
+  const midnight = toDbDate(iso);
+  midnight.setUTCDate(midnight.getUTCDate() + daysLater);
+  // Once more with the result, in case the clocks changed in between
+  const guess = new Date(midnight.getTime() - zoneOffsetMs(midnight));
+  return new Date(midnight.getTime() - zoneOffsetMs(guess));
+}

@@ -33,6 +33,14 @@ export const useCardHistory = (id: string) =>
     queryFn: async () => (await api.get<CardEvent[]>(`/cards/${id}/history`)).data,
   });
 
+export type QueueCounts = Schemas['QueueCountsDto'];
+
+export const useQueueCounts = () =>
+  useQuery({
+    queryKey: [...CARDS_KEY, 'queues'],
+    queryFn: async () => (await api.get<QueueCounts>('/cards/queues')).data,
+  });
+
 /** Cards and payments depend on each other, so both are loaded again. */
 export function useRefreshCards() {
   const client = useQueryClient();

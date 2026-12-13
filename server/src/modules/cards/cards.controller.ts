@@ -9,7 +9,7 @@ import {
   Query,
   StreamableFile,
 } from '@nestjs/common';
-import { Can, CurrentUser } from '../../common/auth-user';
+import { Can, CurrentUser, SignedIn } from '../../common/auth-user';
 import type { AuthUser } from '../../common/auth-user';
 import { CardsService } from './cards.service';
 import {
@@ -23,6 +23,7 @@ import {
   CloseCardDto,
   DeliverCardDto,
   OverrideCardDto,
+  QueueCountsDto,
   RequestCardDto,
 } from './dto/card.dto';
 
@@ -46,6 +47,13 @@ export class CardsController {
     @Body() dto: RequestCardDto,
   ): Promise<CardDto> {
     return this.cards.request(actor, dto);
+  }
+
+  /** The numbers in the menu. Counts only what the user may handle. */
+  @Get('queues')
+  @SignedIn()
+  countQueues(@CurrentUser() actor: AuthUser): Promise<QueueCountsDto> {
+    return this.cards.countQueues(actor);
   }
 
   /** One PDF with the chosen cards. Does not change their status. */

@@ -17,6 +17,7 @@ import { toSafeWebp } from '../../common/storage/images';
 import { StorageService } from '../../common/storage/storage.service';
 import { PrismaService } from '../../prisma/prisma.service';
 import { DAY_MS } from '../auth/auth-tokens';
+import { NotificationsService } from '../notifications/notifications.service';
 import type { PersonTypeDto } from '../people/dto/person-type.dto';
 import { photoKey, toColumns } from '../people/people.service';
 import type { PersonField } from '../people/person-fields';
@@ -27,6 +28,7 @@ import {
   RawValue,
 } from '../people/person-rules';
 import { PersonTypesService } from '../people/person-types.service';
+import { RealtimeService } from '../realtime/realtime.service';
 import { Archive, openArchive } from './archive';
 import { LookupFinder, planColumns, readRow, templateColumns } from './columns';
 import type {
@@ -55,6 +57,8 @@ export class ImportsService implements OnModuleInit {
     private readonly types: PersonTypesService,
     private readonly storage: StorageService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationsService,
+    private readonly realtime: RealtimeService,
   ) {}
 
   /** A restart stops a running import. It can then be continued by hand. */
@@ -131,7 +135,7 @@ export class ImportsService implements OnModuleInit {
     };
   }
 
-  /** Starts saving the valid rows and returns at once. Poll get() for progress. */
+  /** Starts saving the valid rows and returns at once. Announces its progress. */
   async start(actor: AuthUser, id: string): Promise<ImportDto> {
     const job = await this.find(actor, id);
     // Only one of several parallel calls gets past this
@@ -324,12 +328,9 @@ export class ImportsService implements OnModuleInit {
           take: BATCH_SIZE,
         });
         await this.saveBatch(job, batch, actorId);
+        this.realtime.announce(['import', 'person']);
       } while (batch.length === BATCH_SIZE);
 
-      await this.prisma.importJob.update({
-        where: { id: job.id },
-        data: { status: 'DONE', finishedAt: new Date() },
-      });
       const { imported, skipped } = await this.countRows(job.id);
       await this.audit.record({
         action: 'person.imported',
@@ -338,15 +339,52 @@ export class ImportsService implements OnModuleInit {
         after: { fileName: job.fileName, imported, skipped },
         actorId,
       });
+      await this.notify(job, actorId, {
+        kind: 'IMPORT_DONE',
+        detail: `${imported} added${skipped ? `, ${skipped} skipped` : ''}`,
+      });
+      // Last, so that everything is in place once it counts as done
+      await this.finish(job, 'DONE');
       await this.storage.removeFolder(`imports/${job.id}`);
     } catch (error) {
       this.logger.error({ err: error, jobId: job.id }, 'Import failed');
-      await this.prisma.importJob
-        .update({
-          where: { id: job.id },
-          data: { status: 'FAILED', finishedAt: new Date() },
-        })
-        .catch((cause: unknown) => this.logger.error(cause));
+      await this.notify(job, actorId, { kind: 'IMPORT_FAILED' });
+      await this.finish(job, 'FAILED').catch((cause: unknown) =>
+        this.logger.error(cause),
+      );
+    }
+  }
+
+  private async finish(
+    job: ImportJob,
+    status: 'DONE' | 'FAILED',
+  ): Promise<void> {
+    await this.prisma.importJob.update({
+      where: { id: job.id },
+      data: { status, finishedAt: new Date() },
+    });
+    // The request that started it was answered long ago, so nothing else does
+    this.realtime.announce(['import', 'person', 'notification']);
+  }
+
+  /** Whoever started it may have moved on to another page long ago. */
+  private async notify(
+    job: ImportJob,
+    actorId: string,
+    news: { kind: 'IMPORT_DONE' | 'IMPORT_FAILED'; detail?: string },
+  ): Promise<void> {
+    try {
+      const type = await this.types.get(job.typeId);
+      await this.notifications.notifyUser(this.prisma, actorId, {
+        ...news,
+        subject: `${type.pluralName}: ${job.fileName}`,
+        entityId: job.id,
+        groupKey: `import:${job.id}`,
+        alsoToActor: true,
+      });
+    } catch (error) {
+      // The import itself is finished, so this must not mark it as failed
+      this.logger.error({ err: error }, 'Import notification failed');
     }
   }
 
