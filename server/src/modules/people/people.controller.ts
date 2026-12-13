@@ -19,6 +19,8 @@ import { ApiBody, ApiConsumes } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import { Can, CurrentUser } from '../../common/auth-user';
 import type { AuthUser } from '../../common/auth-user';
+import { Format } from '../../common/export/export.service';
+import type { ExportFormat } from '../../common/export/export.service';
 import { AppException } from '../../common/errors/app.exception';
 import {
   BlockedCountDto,
@@ -45,6 +47,17 @@ export class PeopleController {
     @Query() query: PersonQueryDto,
   ): Promise<PersonPageDto> {
     return this.people.list(actor, query);
+  }
+
+  /** Needs a typeId, because the columns depend on it. */
+  @Get('export/:format')
+  @Can('data.export')
+  exportPeople(
+    @CurrentUser() actor: AuthUser,
+    @Query() query: PersonQueryDto,
+    @Format() format: ExportFormat,
+  ): Promise<StreamableFile> {
+    return this.people.export(actor, query, format);
   }
 
   @Post()

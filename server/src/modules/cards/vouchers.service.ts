@@ -1,9 +1,18 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, StreamableFile } from '@nestjs/common';
 import type { Prisma } from '../../../generated/prisma/client';
 import { AuditService } from '../../common/audit/audit.service';
-import { assertCan, AuthUser, permittedTypes } from '../../common/auth-user';
-import { toPrintDate, today } from '../../common/dates';
+import {
+  assertCan,
+  AuthUser,
+  limitedTo,
+  permittedTypes,
+} from '../../common/auth-user';
+import { startOfDay, toPrintDate, today } from '../../common/dates';
 import { AppException } from '../../common/errors/app.exception';
+import {
+  ExportFormat,
+  ExportService,
+} from '../../common/export/export.service';
 import { matchesText, toSkipTake } from '../../common/pagination';
 import { PrismaService } from '../../prisma/prisma.service';
 import { DesignsService } from '../designs/designs.service';
@@ -18,6 +27,7 @@ import {
   toVoucherDto,
 } from './card-mapping';
 import { PRINT_INCLUDE } from './card-values';
+import { VOUCHER_COLUMNS } from './export-columns';
 import { CardsService } from './cards.service';
 import type {
   PayVoucherDto,
@@ -60,6 +70,7 @@ export class VouchersService {
     private readonly settings: SettingsService,
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
+    private readonly exports: ExportService,
   ) {}
 
   async list(actor: AuthUser, query: VoucherQueryDto): Promise<VoucherPageDto> {
@@ -68,6 +79,12 @@ export class VouchersService {
     const words = (query.q ?? '').split(/\s+/).filter(Boolean);
     const where: Prisma.VoucherWhereInput = {
       status: query.status,
+      ...((query.paidFrom || query.paidTo) && {
+        paidAt: {
+          gte: query.paidFrom && startOfDay(query.paidFrom),
+          lt: query.paidTo && startOfDay(query.paidTo, 1),
+        },
+      }),
       ...(permitted !== 'all' && {
         card: { person: { typeId: { in: permitted } } },
       }),
@@ -110,6 +127,21 @@ export class VouchersService {
       total: summary._count,
       totalAmount: summary._sum.amount?.toNumber() ?? 0,
     };
+  }
+
+  export(
+    actor: AuthUser,
+    query: VoucherQueryDto,
+    format: ExportFormat,
+  ): Promise<StreamableFile> {
+    const limited = limitedTo(actor, 'data.export');
+    return this.exports.fromList({
+      name: 'payments',
+      format,
+      query,
+      list: (page) => this.list(limited, page),
+      columns: VOUCHER_COLUMNS,
+    });
   }
 
   /** Records a payment, which lets the card be printed. */

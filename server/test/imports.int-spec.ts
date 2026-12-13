@@ -1,7 +1,7 @@
 import { readSheet } from 'read-excel-file/node';
 import sharp from 'sharp';
 import type { PersonType } from '../generated/prisma/client';
-import { writeSpreadsheet } from '../src/modules/imports/spreadsheet';
+import { writeSpreadsheet } from '../src/common/export/write-file';
 import { Browser, Harness } from './harness';
 import { makeZip } from './zip';
 

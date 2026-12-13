@@ -1,7 +1,10 @@
 import { DataTable } from '@/components/shared/data-table';
+import { ExportMenu } from '@/components/shared/export-menu';
 import { PageHeader } from '@/components/shared/page-header';
 import { FilterSelect, SearchBox } from '@/components/shared/table-filters';
 import { useTableParams } from '@/components/shared/use-table-params';
+import { useCan } from '@/features/auth/current-user';
+import { SavedViews } from '@/features/views/saved-views';
 import { useCards } from './api';
 import { cardColumns } from './card-columns';
 import { CardTypeFilter, DepartmentFilter } from './card-filters';
@@ -20,6 +23,7 @@ const COLUMNS = cardColumns(
 );
 
 export function CardsPage() {
+  const can = useCan();
   const [params, setParams] = useTableParams({ sort: 'createdAt', order: 'desc', filters: FILTERS });
   const cards = useCards(params);
   return (
@@ -40,6 +44,12 @@ export function CardsPage() {
           FILTERS.some((filter) => params[filter])
             ? { title: 'No cards match', description: 'Try another search or clear the filters.' }
             : { title: 'No cards yet', description: 'Open a person and choose "Request card" to start.' }
+        }
+        tools={
+          <>
+            <SavedViews table="cards" />
+            {can('data.export') && <ExportMenu path="/cards" params={params} />}
+          </>
         }
         toolbar={
           <>

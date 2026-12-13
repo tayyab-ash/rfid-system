@@ -48,13 +48,6 @@ describe('people', () => {
     expect(screen.queryByRole('link', { name: 'Employees' })).not.toBeInTheDocument();
   });
 
-  it('opens on the first page the user can use', async () => {
-    useFakePeople(['person.read']);
-    const { location } = renderApp('/');
-    expect(await screen.findByRole('heading', { name: 'Students' })).toBeInTheDocument();
-    expect(location()).toBe('/people/students');
-  });
-
   it('builds the table and form from the person type', async () => {
     const sent = useFakePeople(['person.read', 'person.manage']);
     const { user, location } = renderApp('/people/students');

@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator';
 import { SearchQueryDto } from '../../../common/pagination';
-import { TrimToNull } from '../../../common/transforms';
+import { IsCalendarDate, TrimToNull } from '../../../common/transforms';
 import {
   CARD_STATUSES,
   CardPersonDto,
@@ -15,6 +15,16 @@ export class VoucherQueryDto extends SearchQueryDto {
   @IsIn(VOUCHER_STATUSES)
   @IsOptional()
   status?: VoucherStatusName;
+
+  /** First day of payment to include, "YYYY-MM-DD". */
+  @IsCalendarDate()
+  @IsOptional()
+  paidFrom?: string;
+
+  /** Last day of payment to include, "YYYY-MM-DD". */
+  @IsCalendarDate()
+  @IsOptional()
+  paidTo?: string;
 
   @IsIn(['createdAt', 'paidAt', 'number'])
   @IsOptional()

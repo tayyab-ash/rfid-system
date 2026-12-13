@@ -1,4 +1,12 @@
-import { fromDbDate, parseDate, startOfDay, toDbDate, today } from './dates';
+import {
+  addDays,
+  fromDbDate,
+  parseDate,
+  startOfDay,
+  toDbDate,
+  today,
+  toLocalDateTime,
+} from './dates';
 
 describe('dates', () => {
   it.each([
@@ -26,6 +34,18 @@ describe('dates', () => {
   it("uses the organization's day, not UTC's", () => {
     // 20:30 in London is already 01:30 the next day in Karachi
     expect(today(new Date('2026-06-30T20:30:00Z'))).toBe('2026-07-01');
+  });
+
+  it('moves over month ends', () => {
+    expect(addDays('2026-01-31', 1)).toBe('2026-02-01');
+    expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+  });
+
+  it('writes moments on the clock of the organization', () => {
+    expect(toLocalDateTime(new Date('2026-01-31T20:05:59Z'))).toBe(
+      '2026-02-01 01:05',
+    );
+    expect(toLocalDateTime(null)).toBe('');
   });
 
   it('finds when a day starts where the organization is', () => {

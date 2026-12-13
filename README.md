@@ -75,6 +75,13 @@ The answer is always status 200 for a valid key, with `allowed` (open the gate o
 - `NotificationsService` saves news for single users, inside the transaction of the change. Unread news of one group is counted in one notification. To add a kind: the enum in the schema, the list in `notification.dto.ts`, and its text in `client/src/features/notifications/describe.ts`.
 - This works for one server process. Several would need a socket.io Redis adapter.
 
+## Reports, exports and saved views
+
+- The dashboard (`/`) is one page for everyone. `DashboardService` fills only the parts a user has the permission for.
+- Reports link each number to the list behind it, so a report and its list must use the same filter. The card report, for example, uses the `card` filter of the people list.
+- To let people save a list as a file, call `ExportService.fromList()` with the list's own method. Its filters and access checks then apply to the file too. Wrap the user in `limitedTo(actor, 'data.export')`, and add an `<ExportMenu>` to the table on the client. Every export is in the audit log.
+- `<SavedViews table="...">` works on any table that uses `useTableParams`.
+
 ## Conventions
 
 - Every API route declares who may use it: `@Can('user.read')`, `@SignedIn()` or `@Public()`. A route with none is refused, and a test fails.

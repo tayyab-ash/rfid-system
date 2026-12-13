@@ -20,6 +20,7 @@ type ReasonDialogProps = {
   confirmLabel: string;
   variant?: 'default' | 'destructive';
   maxLength?: number;
+  isRequired?: boolean;
   isPending: boolean;
   onConfirm: (reason: string) => void;
   onClose: () => void;
@@ -52,6 +53,7 @@ export function ReasonDialog({
             <Input
               id="reason"
               maxLength={maxLength}
+              required={props.isRequired}
               value={reason}
               onChange={(event) => setReason(event.target.value)}
             />

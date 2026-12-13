@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, StreamableFile } from '@nestjs/common';
 import { randomInt } from 'node:crypto';
 import type {
   Card,
@@ -7,9 +7,13 @@ import type {
   Prisma,
 } from '../../../generated/prisma/client';
 import { AuditService } from '../../common/audit/audit.service';
-import { assertCan, permittedTypes } from '../../common/auth-user';
+import { assertCan, limitedTo, permittedTypes } from '../../common/auth-user';
 import type { AuthUser } from '../../common/auth-user';
 import { AppException } from '../../common/errors/app.exception';
+import {
+  ExportFormat,
+  ExportService,
+} from '../../common/export/export.service';
 import { matchesText, Page, toSkipTake } from '../../common/pagination';
 import type { Permission } from '../../common/permissions';
 import { StorageService } from '../../common/storage/storage.service';
@@ -18,6 +22,7 @@ import { Copy, DesignsService } from '../designs/designs.service';
 import { photoKey } from '../people/people.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { SettingsService } from '../settings/settings.service';
+import { CARD_COLUMNS } from './export-columns';
 import { CARD_INCLUDE, toCardDto, toFullName } from './card-mapping';
 import {
   columnsToClear,
@@ -62,6 +67,7 @@ export class CardsService {
     private readonly settings: SettingsService,
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
+    private readonly exports: ExportService,
   ) {}
 
   async list(actor: AuthUser, query: CardQueryDto): Promise<Page<CardDto>> {
@@ -117,6 +123,21 @@ export class CardsService {
       this.prisma.card.count({ where }),
     ]);
     return { items: rows.map(toCardDto), total };
+  }
+
+  export(
+    actor: AuthUser,
+    query: CardQueryDto,
+    format: ExportFormat,
+  ): Promise<StreamableFile> {
+    const limited = limitedTo(actor, 'data.export');
+    return this.exports.fromList({
+      name: 'cards',
+      format,
+      query,
+      list: (page) => this.list(limited, page),
+      columns: CARD_COLUMNS,
+    });
   }
 
   /** How much work waits in each queue that this user handles. */

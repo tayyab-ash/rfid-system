@@ -11,6 +11,8 @@ import {
 } from '@nestjs/common';
 import { Can, CurrentUser, SignedIn } from '../../common/auth-user';
 import type { AuthUser } from '../../common/auth-user';
+import { Format } from '../../common/export/export.service';
+import type { ExportFormat } from '../../common/export/export.service';
 import {
   PayVoucherDto,
   VoucherDto,
@@ -30,6 +32,16 @@ export class VouchersController {
     @Query() query: VoucherQueryDto,
   ): Promise<VoucherPageDto> {
     return this.vouchers.list(actor, query);
+  }
+
+  @Get('export/:format')
+  @Can('data.export')
+  exportVouchers(
+    @CurrentUser() actor: AuthUser,
+    @Query() query: VoucherQueryDto,
+    @Format() format: ExportFormat,
+  ): Promise<StreamableFile> {
+    return this.vouchers.export(actor, query, format);
   }
 
   @Post(':id/pay')

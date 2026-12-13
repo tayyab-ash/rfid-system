@@ -19,10 +19,12 @@ import { LookupsModule } from './modules/lookups/lookups.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { PeopleModule } from './modules/people/people.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
+import { ReportsModule } from './modules/reports/reports.module';
 import { RolesModule } from './modules/roles/roles.module';
 import { ScansModule } from './modules/scans/scans.module';
 import { SettingsModule } from './modules/settings/settings.module';
 import { UsersModule } from './modules/users/users.module';
+import { ViewsModule } from './modules/views/views.module';
 import { PrismaModule } from './prisma/prisma.module';
 
 const bodyEmail = (req: Request): string => {
@@ -69,10 +71,12 @@ const bodyEmail = (req: Request): string => {
     NotificationsModule,
     PeopleModule,
     RealtimeModule,
+    ReportsModule,
     RolesModule,
     ScansModule,
     SettingsModule,
     UsersModule,
+    ViewsModule,
   ],
   controllers: [HealthController],
   providers: [

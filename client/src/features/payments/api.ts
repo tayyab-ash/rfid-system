@@ -12,7 +12,7 @@ export type BankDetails = Schemas['PaymentSettingsDto'];
 const VOUCHERS_KEY = ['vouchers'];
 const BANK_DETAILS_KEY = ['bank-details'];
 
-export const useVouchers = (params: TableParams<'q' | 'status'>) =>
+export const useVouchers = (params: TableParams<'q' | 'status' | 'paidFrom' | 'paidTo'>) =>
   useQuery({
     queryKey: [...VOUCHERS_KEY, params],
     queryFn: async () => (await api.get<Schemas['VoucherPageDto']>('/vouchers', { params })).data,

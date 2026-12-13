@@ -32,6 +32,7 @@ model User {
   vouchers      Voucher[]
   scans         Scan[]
   notifications Notification[]
+  savedViews    SavedView[]
 
   @@map("users")
 }
@@ -568,4 +569,20 @@ model Notification {
 
   @@index([userId, createdAt])
   @@map("notifications")
+}
+
+/// Filters and sorting of a table that a user gave a name
+model SavedView {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  /// The table it belongs to, as the client calls it: "cards"
+  table     String
+  name      String
+  /// The part of the address after "?": "status=LOST&sort=createdAt"
+  query     String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, table, name])
+  @@map("saved_views")
 }

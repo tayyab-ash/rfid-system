@@ -12,6 +12,7 @@ import { assertCan } from '../../common/auth-user';
 import type { AuthUser } from '../../common/auth-user';
 import { parseDate } from '../../common/dates';
 import { AppException } from '../../common/errors/app.exception';
+import { writeSpreadsheet } from '../../common/export/write-file';
 import { Page, toSkipTake } from '../../common/pagination';
 import { toSafeWebp } from '../../common/storage/images';
 import { StorageService } from '../../common/storage/storage.service';
@@ -38,7 +39,7 @@ import type {
   ImportRowQueryDto,
   ImportRowState,
 } from './dto/import.dto';
-import { readSpreadsheet, Sheet, writeSpreadsheet } from './spreadsheet';
+import { readSpreadsheet, Sheet } from './spreadsheet';
 
 const KEEP_MS = 7 * DAY_MS;
 const BATCH_SIZE = 200;

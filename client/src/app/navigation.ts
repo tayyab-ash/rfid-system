@@ -11,6 +11,9 @@ import {
   Nfc,
   Printer,
   Building2,
+  ChartColumn,
+  LayoutDashboard,
+  ScrollText,
   CalendarRange,
   GraduationCap,
   Layers,
@@ -31,12 +34,31 @@ export type NavItem = {
   title: string;
   path: string;
   icon: LucideIcon;
-  /** Without one, every signed-in user sees the item. */
-  permission?: Permission;
+  /** Without one, every signed-in user sees the item. Of several, one is enough. */
+  permission?: Permission | readonly Permission[];
   /** Shows how many cards wait there. */
   queue?: keyof QueueCounts;
 };
 export type NavGroup = { title: string; items: NavItem[] };
+
+/** Any of these puts something on the dashboard. */
+const ON_DASHBOARD = [
+  'person.read',
+  'card.read',
+  'card.print',
+  'card.assign',
+  'card.deliver',
+  'payment.manage',
+  'scan.read',
+] as const;
+
+const OVERVIEW: NavGroup = {
+  title: 'Overview',
+  items: [
+    { title: 'Dashboard', path: '/', icon: LayoutDashboard, permission: ON_DASHBOARD },
+    { title: 'Reports', path: '/reports', icon: ChartColumn, permission: 'report.read' },
+  ],
+};
 
 const FIXED_GROUPS: NavGroup[] = [
   {
@@ -76,6 +98,7 @@ const FIXED_GROUPS: NavGroup[] = [
       { title: 'Designs', path: '/designs', icon: LayoutTemplate, permission: 'design.manage' },
       { title: 'Bank details', path: '/bank-details', icon: Landmark, permission: 'settings.manage' },
       { title: 'Branding', path: '/branding', icon: Palette, permission: 'settings.manage' },
+      { title: 'Audit log', path: '/audit-log', icon: ScrollText, permission: 'audit.read' },
     ],
   },
   {
@@ -98,8 +121,10 @@ export function useNavigation(): NavGroup[] {
       icon: Contact,
     })),
   };
-  return [people, ...FIXED_GROUPS]
-    .map((group) => ({ ...group, items: group.items.filter(({ permission }) => !permission || can(permission)) }))
+  const isVisible = ({ permission }: NavItem) =>
+    !permission || (typeof permission === 'string' ? can(permission) : permission.some((one) => can(one)));
+  return [OVERVIEW, people, ...FIXED_GROUPS]
+    .map((group) => ({ ...group, items: group.items.filter(isVisible) }))
     .filter((group) => group.items.length > 0);
 }
 

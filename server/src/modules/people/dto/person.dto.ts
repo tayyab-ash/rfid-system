@@ -15,6 +15,16 @@ import { TrimToNull } from '../../../common/transforms';
 export const PERSON_STATES = ['active', 'expired', 'blocked'] as const;
 export type PersonState = (typeof PERSON_STATES)[number];
 
+/** "none", or the status of a card they have. */
+export const CARD_FILTERS = [
+  'none',
+  'PENDING',
+  'PRINTED',
+  'ASSIGNED',
+  'DELIVERED',
+  'LOST',
+] as const;
+
 export class PersonQueryDto extends SearchQueryDto {
   @IsUUID()
   @IsOptional()
@@ -35,6 +45,16 @@ export class PersonQueryDto extends SearchQueryDto {
   @IsUUID()
   @IsOptional()
   sessionId?: string;
+
+  /** People without a card, or with one in this status. */
+  @IsIn(CARD_FILTERS)
+  @IsOptional()
+  card?: (typeof CARD_FILTERS)[number];
+
+  /** Makes `card` look only at cards of this type. */
+  @IsUUID()
+  @IsOptional()
+  cardTypeId?: string;
 
   @IsIn(['fullName', 'identifier', 'validTill', 'createdAt'])
   @IsOptional()

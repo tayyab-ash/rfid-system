@@ -60,6 +60,8 @@ type DataTableProps<T extends RowData> = {
   onParamsChange: (changes: Partial<TableParams>) => void;
   empty: { title: string; description?: string };
   toolbar?: React.ReactNode;
+  /** Menus next to "View", such as saved views and export. */
+  tools?: React.ReactNode;
   /** Adds checkboxes. `actions` replace the toolbar while rows are selected. */
   selection?: {
     ids: ReadonlySet<string>;
@@ -128,6 +130,7 @@ export function DataTable<T extends RowData>(props: DataTableProps<T>) {
             props.toolbar
           )}
         </div>
+        {props.tools}
         <DropdownMenu>
           <DropdownMenuTrigger render={<Button variant="ghost" size="sm" />}>
             <SlidersHorizontal /> View

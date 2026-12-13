@@ -8,7 +8,7 @@ type Schemas = components['schemas'];
 export type Person = Schemas['PersonDto'];
 export type PersonValues = Schemas['UpdatePersonDto'];
 export type PersonEvent = Schemas['PersonEventDto'];
-export type PersonFilter = 'q' | 'state' | 'departmentId' | 'programId' | 'sessionId';
+export type PersonFilter = 'q' | 'state' | 'card' | 'cardTypeId' | 'departmentId' | 'programId' | 'sessionId';
 
 export const PEOPLE_KEY = ['people'];
 

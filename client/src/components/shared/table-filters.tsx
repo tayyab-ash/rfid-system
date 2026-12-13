@@ -15,8 +15,20 @@ type SearchBoxProps = {
 /** Applies the search after a short pause in typing. */
 export function SearchBox({ label, value = '', onChange, autoFocus }: SearchBoxProps) {
   const [text, setText] = useState(value);
+  const [applied, setApplied] = useState(value);
+  const [lastValue, setLastValue] = useState(value);
+  // Changed from outside, as by a saved view: show that instead of what was typed
+  if (value !== lastValue) {
+    setLastValue(value);
+    if (value !== applied) {
+      setApplied(value);
+      setText(value);
+    }
+  }
   const apply = useEffectEvent(() => {
-    if (text.trim() !== value) onChange(text.trim());
+    if (text.trim() === value) return;
+    setApplied(text.trim());
+    onChange(text.trim());
   });
   useEffect(() => {
     const timer = setTimeout(() => apply(), TYPING_PAUSE_MS);
@@ -64,5 +76,16 @@ export function FilterSelect({ label, value = '', options, onChange }: FilterSel
         </NativeSelectOption>
       ))}
     </NativeSelect>
+  );
+}
+
+type DateFilterProps = { label: string; value: string | undefined; onChange: (value: string) => void };
+
+export function DateFilter({ label, value = '', onChange }: DateFilterProps) {
+  return (
+    <label className="flex items-center gap-1.5 text-xs">
+      {label}
+      <Input type="date" className="w-36" value={value} onChange={(event) => onChange(event.target.value)} />
+    </label>
   );
 }

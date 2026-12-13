@@ -11,6 +11,8 @@ import {
 } from '@nestjs/common';
 import { Can, CurrentUser, SignedIn } from '../../common/auth-user';
 import type { AuthUser } from '../../common/auth-user';
+import { Format } from '../../common/export/export.service';
+import type { ExportFormat } from '../../common/export/export.service';
 import { CardsService } from './cards.service';
 import {
   AssignRfidDto,
@@ -47,6 +49,16 @@ export class CardsController {
     @Body() dto: RequestCardDto,
   ): Promise<CardDto> {
     return this.cards.request(actor, dto);
+  }
+
+  @Get('export/:format')
+  @Can('data.export')
+  exportCards(
+    @CurrentUser() actor: AuthUser,
+    @Query() query: CardQueryDto,
+    @Format() format: ExportFormat,
+  ): Promise<StreamableFile> {
+    return this.cards.export(actor, query, format);
   }
 
   /** The numbers in the menu. Counts only what the user may handle. */

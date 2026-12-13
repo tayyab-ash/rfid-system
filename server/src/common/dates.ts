@@ -92,3 +92,17 @@ export function startOfDay(iso: string, daysLater = 0): Date {
   const guess = new Date(midnight.getTime() - zoneOffsetMs(midnight));
   return new Date(midnight.getTime() - zoneOffsetMs(guess));
 }
+
+/** A moment on the organization's clock, for files: "2026-01-31 09:05". */
+export function toLocalDateTime(at: Date | null): string {
+  if (!at) return '';
+  const local = new Date(at.getTime() + zoneOffsetMs(at)).toISOString();
+  return local.slice(0, 16).replace('T', ' ');
+}
+
+/** The calendar date some days before or after another. */
+export function addDays(iso: string, days: number): string {
+  const date = toDbDate(iso);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}

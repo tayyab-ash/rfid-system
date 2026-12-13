@@ -1,14 +1,15 @@
 import { X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DataTable, type DataColumn } from '@/components/shared/data-table';
+import { ExportMenu } from '@/components/shared/export-menu';
 import { PageHeader } from '@/components/shared/page-header';
 import { StatusBadge } from '@/components/shared/status-badge';
-import { FilterSelect, SearchBox } from '@/components/shared/table-filters';
+import { DateFilter, FilterSelect, SearchBox } from '@/components/shared/table-filters';
 import { useTableParams } from '@/components/shared/use-table-params';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { useCan } from '@/features/auth/current-user';
 import { CardPerson } from '@/features/cards/card-bits';
+import { SavedViews } from '@/features/views/saved-views';
 import { formatDateTime } from '@/lib/format';
 import { useDeviceOptions, useScans, type Scan } from './api';
 import { RESULT_OPTIONS, SCAN_RESULTS } from './scan-labels';
@@ -87,6 +88,12 @@ export function ScansPage() {
             ? { title: 'No scans match', description: 'Try other dates or clear a filter.' }
             : { title: 'No scans yet', description: 'Cards checked at the gate appear here.' }
         }
+        tools={
+          <>
+            <SavedViews table="scans" />
+            {can('data.export') && <ExportMenu path="/scans" params={params} />}
+          </>
+        }
         toolbar={
           <>
             <SearchBox label="Search name, ID or RFID" value={params.q} onChange={(q) => setParams({ q })} />
@@ -115,16 +122,5 @@ export function ScansPage() {
         }
       />
     </>
-  );
-}
-
-type DateFilterProps = { label: string; value: string | undefined; onChange: (value: string) => void };
-
-function DateFilter({ label, value = '', onChange }: DateFilterProps) {
-  return (
-    <label className="flex items-center gap-1.5 text-xs">
-      {label}
-      <Input type="date" className="w-36" value={value} onChange={(event) => onChange(event.target.value)} />
-    </label>
   );
 }

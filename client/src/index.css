@@ -44,8 +44,9 @@ input:-webkit-autofill:active {
   --border: oklch(0.905 0.009 215);
   --input: oklch(0.86 0.012 215);
   --ring: oklch(from var(--brand) 0.6 min(c, 0.1) h);
-  --chart-1: oklch(0.865 0.127 207.078);
-  --chart-2: oklch(0.715 0.143 215.221);
+  /* Told apart by color-blind people too, unlike green and red */
+  --chart-1: #257de0;
+  --chart-2: #f47230;
   --chart-3: oklch(0.609 0.126 221.723);
   --chart-4: oklch(0.52 0.105 223.128);
   --chart-5: oklch(0.45 0.085 224.283);
@@ -81,8 +82,8 @@ input:-webkit-autofill:active {
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(from var(--brand) 0.65 min(c, 0.1) h);
-  --chart-1: oklch(0.865 0.127 207.078);
-  --chart-2: oklch(0.715 0.143 215.221);
+  --chart-1: #338ced;
+  --chart-2: #e76624;
   --chart-3: oklch(0.609 0.126 221.723);
   --chart-4: oklch(0.52 0.105 223.128);
   --chart-5: oklch(0.45 0.085 224.283);

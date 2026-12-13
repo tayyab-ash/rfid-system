@@ -45,3 +45,14 @@ export const SCAN_MESSAGES: Record<ScanResultName, string> = {
   BLOCKED: 'Access is blocked',
   EXPIRED: 'Access has expired',
 };
+
+/** For exported files. The same words as in the scan log. */
+export const SCAN_LABELS: Record<ScanResultName, string> = {
+  VALID: 'Allowed',
+  UNKNOWN: 'Unknown card',
+  LOST: 'Card reported lost',
+  CANCELLED: 'Card cancelled',
+  NOT_DELIVERED: 'Card not handed over yet',
+  BLOCKED: 'Person blocked',
+  EXPIRED: 'Validity expired',
+};

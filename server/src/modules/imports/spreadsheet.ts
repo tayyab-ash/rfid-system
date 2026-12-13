@@ -1,6 +1,5 @@
 import { parse } from 'csv-parse/sync';
 import { readSheet } from 'read-excel-file/node';
-import writeSheet from 'write-excel-file/node';
 import { AppException } from '../../common/errors/app.exception';
 import { assertReasonableZip } from '../../common/zip';
 import type { RawValue } from '../people/person-rules';
@@ -49,23 +48,6 @@ export async function readSpreadsheet(
     );
   }
   return { columns: named, rows };
-}
-
-/** Builds an .xlsx file with a bold header row. */
-export async function writeSpreadsheet(
-  columns: string[],
-  rows: string[][],
-): Promise<Buffer> {
-  const header = columns.map((value) => ({
-    value,
-    fontWeight: 'bold' as const,
-  }));
-  // Typed as text, so a cell starting with "=" can never run as a formula
-  const body = rows.map((row) => row.map((value) => ({ value, type: String })));
-  return writeSheet([header, ...body], {
-    columns: columns.map((name) => ({ width: Math.max(16, name.length + 4) })),
-    stickyRowsCount: 1,
-  }).toBuffer();
 }
 
 function readCsv(data: Buffer): RawValue[][] {

@@ -1,15 +1,18 @@
 import { useState } from 'react';
 import { FileDown } from 'lucide-react';
 import { DataTable, type DataColumn } from '@/components/shared/data-table';
+import { ExportMenu } from '@/components/shared/export-menu';
 import { PageHeader } from '@/components/shared/page-header';
 import { ReasonDialog } from '@/components/shared/reason-dialog';
 import { StatusBadge } from '@/components/shared/status-badge';
-import { FilterSelect, SearchBox } from '@/components/shared/table-filters';
+import { DateFilter, FilterSelect, SearchBox } from '@/components/shared/table-filters';
 import { useTableParams } from '@/components/shared/use-table-params';
 import { Button } from '@/components/ui/button';
+import { useCan } from '@/features/auth/current-user';
 import { useDownloadVoucher } from '@/features/cards/api';
 import { CardPerson } from '@/features/cards/card-bits';
 import { formatMoney } from '@/features/cards/card-labels';
+import { SavedViews } from '@/features/views/saved-views';
 import { formatDateTime } from '@/lib/format';
 import { usePayVoucher, useVouchers, type Voucher } from './api';
 
@@ -20,11 +23,14 @@ const STATUS = {
 } as const;
 const STATUS_OPTIONS = Object.entries(STATUS).map(([value, { label }]) => ({ value, label }));
 
+const FILTERS = ['q', 'status', 'paidFrom', 'paidTo'] as const;
+
 export function PaymentsPage() {
+  const can = useCan();
   const [params, setParams] = useTableParams({
     sort: 'createdAt',
     order: 'desc',
-    filters: ['q', 'status'] as const,
+    filters: FILTERS,
   });
   const vouchers = useVouchers(params);
   const pay = usePayVoucher();
@@ -111,9 +117,15 @@ export function PaymentsPage() {
         params={params}
         onParamsChange={setParams}
         empty={
-          params.q || params.status
+          FILTERS.some((filter) => params[filter])
             ? { title: 'No vouchers match', description: 'Try another search or clear the filter.' }
             : { title: 'No vouchers yet', description: 'They are made when someone requests a reprint with a fee.' }
+        }
+        tools={
+          <>
+            <SavedViews table="payments" />
+            {can('data.export') && <ExportMenu path="/vouchers" params={params} />}
+          </>
         }
         toolbar={
           <>
@@ -124,6 +136,8 @@ export function PaymentsPage() {
               options={STATUS_OPTIONS}
               onChange={(status) => setParams({ status })}
             />
+            <DateFilter label="Paid from" value={params.paidFrom} onChange={(paidFrom) => setParams({ paidFrom })} />
+            <DateFilter label="to" value={params.paidTo} onChange={(paidTo) => setParams({ paidTo })} />
             {currency && (
               <span className="text-muted-foreground text-xs tabular-nums">
                 Sum: {formatMoney({ amount: vouchers.data!.totalAmount, currency })}

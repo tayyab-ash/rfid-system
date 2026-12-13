@@ -1,7 +1,17 @@
-import { Body, Controller, Get, HttpCode, Post, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Post,
+  Query,
+  StreamableFile,
+} from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { Can, CurrentUser } from '../../common/auth-user';
 import type { AuthUser } from '../../common/auth-user';
+import { Format } from '../../common/export/export.service';
+import type { ExportFormat } from '../../common/export/export.service';
 import { MINUTE_MS } from '../auth/auth-tokens';
 import { DevicesService } from './devices.service';
 import { DeviceOptionDto } from './dto/device.dto';
@@ -27,6 +37,16 @@ export class ScansController {
     @Query() query: ScanQueryDto,
   ): Promise<ScanPageDto> {
     return this.scans.list(actor, query);
+  }
+
+  @Get('export/:format')
+  @Can('data.export')
+  exportScans(
+    @CurrentUser() actor: AuthUser,
+    @Query() query: ScanQueryDto,
+    @Format() format: ExportFormat,
+  ): Promise<StreamableFile> {
+    return this.scans.export(actor, query, format);
   }
 
   /** Fills the filter of the scan log. */

@@ -17,6 +17,8 @@ const READ_EVERYTHING: Permission[] = [
   'scan.read',
   'user.read',
   'role.read',
+  'report.read',
+  'audit.read',
 ];
 const MANAGE_PEOPLE: Permission[] = [
   'person.read',
@@ -30,6 +32,8 @@ const HANDLE_CARDS: Permission[] = [
   'card.request',
   'card.deliver',
   'scan.read',
+  'report.read',
+  'data.export',
 ];
 
 /**
@@ -97,7 +101,7 @@ export const SEED_ROLES: SeedRole[] = [
   {
     name: 'Finance',
     description: 'Records reprint payments.',
-    permissions: ['payment.manage'],
+    permissions: ['payment.manage', 'report.read', 'data.export'],
   },
   {
     name: 'Gate Operator',

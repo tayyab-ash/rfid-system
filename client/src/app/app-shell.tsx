@@ -29,6 +29,7 @@ import {
 import { BrandLogo, BrandName } from '@/features/branding/brand';
 import { useQueueCounts } from '@/features/cards/api';
 import { NotificationMenu } from '@/features/notifications/notification-menu';
+import { QuickSearch } from '@/features/search/quick-search';
 import { isWithin, useNavigation } from './navigation';
 import { ThemeMenu } from './theme-menu';
 import { UserMenu } from './user-menu';
@@ -116,7 +117,8 @@ export function AppShell() {
           <SidebarTrigger />
           <Separator orientation="vertical" className="my-4" />
           <PageTrail />
-          <div className="ms-auto flex">
+          <div className="ms-auto flex gap-1">
+            <QuickSearch />
             <NotificationMenu />
             <ThemeMenu />
           </div>

@@ -1,11 +1,21 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, StreamableFile } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import type { Prisma } from '../../../generated/prisma/client';
 import { AuditService } from '../../common/audit/audit.service';
-import { assertCan, permittedTypes } from '../../common/auth-user';
+import { assertCan, limitedTo, permittedTypes } from '../../common/auth-user';
 import type { AuthUser } from '../../common/auth-user';
-import { fromDbDate, toDbDate, today } from '../../common/dates';
+import {
+  fromDbDate,
+  toDbDate,
+  today,
+  toLocalDateTime,
+} from '../../common/dates';
 import { AppException } from '../../common/errors/app.exception';
+import {
+  ExportFormat,
+  ExportService,
+} from '../../common/export/export.service';
+import type { Column } from '../../common/export/export.service';
 import { matchesText, toSkipTake } from '../../common/pagination';
 import type { Permission } from '../../common/permissions';
 import { toSafeWebp } from '../../common/storage/images';
@@ -22,7 +32,7 @@ import type {
   SetBlockedDto,
   UpdatePersonDto,
 } from './dto/person.dto';
-import type { PersonTypeSettings } from './person-fields';
+import type { PersonField, PersonTypeSettings } from './person-fields';
 import { PersonTypesService } from './person-types.service';
 import { checkPerson, PersonValues } from './person-rules';
 
@@ -114,6 +124,7 @@ export class PeopleService {
     private readonly types: PersonTypesService,
     private readonly storage: StorageService,
     private readonly audit: AuditService,
+    private readonly exports: ExportService,
   ) {}
 
   async list(actor: AuthUser, query: PersonQueryDto): Promise<PersonPageDto> {
@@ -126,6 +137,7 @@ export class PeopleService {
       AND: [
         permitted === 'all' ? {} : { typeId: { in: permitted } },
         stateFilter(query.state),
+        cardFilter(actor, query),
         // Each word must match somewhere, so "khan cs-01" narrows down
         ...(query.q ?? '')
           .split(/\s+/)
@@ -154,6 +166,26 @@ export class PeopleService {
       this.prisma.person.count({ where }),
     ]);
     return { items: rows.map(toDto), total };
+  }
+
+  /** The columns follow the person type, like the table on screen. */
+  async export(
+    actor: AuthUser,
+    query: PersonQueryDto,
+    format: ExportFormat,
+  ): Promise<StreamableFile> {
+    if (!query.typeId) {
+      throw new AppException('BAD_REQUEST', 'Choose a person type first.');
+    }
+    const type = await this.types.get(query.typeId);
+    const limited = limitedTo(actor, 'data.export');
+    return this.exports.fromList({
+      name: type.key,
+      format,
+      query,
+      list: (page) => this.list(limited, page),
+      columns: exportColumns(type),
+    });
   }
 
   async get(actor: AuthUser, id: string): Promise<PersonDto> {
@@ -375,6 +407,53 @@ export class PeopleService {
   }: PersonRow): Promise<void> {
     if (photoVersion) await this.storage.remove(photoKey(id, photoVersion));
   }
+}
+
+/** Whether someone has a card is only known to those who may see cards. */
+function cardFilter(
+  actor: AuthUser,
+  { card, cardTypeId }: PersonQueryDto,
+): Prisma.PersonWhereInput {
+  if (!card && !cardTypeId) return {};
+  const permitted = permittedTypes(actor, 'card.read');
+  return {
+    ...(permitted !== 'all' && { typeId: { in: permitted } }),
+    cards:
+      card === 'none'
+        ? { none: { cardTypeId } }
+        : { some: { status: card, cardTypeId } },
+  };
+}
+
+const LOOKUP_NAMES: Partial<Record<PersonField, keyof PersonDto>> = {
+  departmentId: 'departmentName',
+  programId: 'programName',
+  sessionId: 'sessionName',
+};
+
+function exportColumns({
+  fields,
+  customFields,
+}: PersonTypeSettings): Column<PersonDto>[] {
+  return [
+    { title: 'Name', value: ({ fullName }) => fullName },
+    { title: 'Status', value: ({ state }) => state },
+    ...fields
+      .filter(({ use }) => use !== 'hidden')
+      .map(({ field, label }) => ({
+        title: label,
+        value: (person: PersonDto): string | null =>
+          person[LOOKUP_NAMES[field] ?? field] as string | null,
+      })),
+    ...customFields.map(({ key, label }) => ({
+      title: label,
+      value: (person: PersonDto): string | number | null => {
+        const value = person.customFields[key] ?? null;
+        return typeof value === 'boolean' ? (value ? 'Yes' : 'No') : value;
+      },
+    })),
+    { title: 'Added', value: ({ createdAt }) => toLocalDateTime(createdAt) },
+  ];
 }
 
 function stateFilter(state?: PersonState): Prisma.PersonWhereInput {

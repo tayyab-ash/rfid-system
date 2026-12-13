@@ -41,6 +41,17 @@ export const PERMISSION_GROUPS = [
     ],
   },
   {
+    title: 'Reports',
+    byPersonType: true,
+    permissions: [
+      { key: 'report.read', label: 'View reports' },
+      {
+        key: 'data.export',
+        label: 'Save lists as files, for what they can see',
+      },
+    ],
+  },
+  {
     title: 'Organization',
     byPersonType: false,
     permissions: [
@@ -61,6 +72,7 @@ export const PERMISSION_GROUPS = [
       { key: 'user.manage', label: 'Invite, edit and disable users' },
       { key: 'role.read', label: 'View roles' },
       { key: 'role.manage', label: 'Create and edit roles' },
+      { key: 'audit.read', label: 'View the audit log of all changes' },
     ],
   },
 ] as const;
@@ -72,7 +84,7 @@ export const ALL_PERMISSIONS: Permission[] = PERMISSION_GROUPS.flatMap(
   (group) => group.permissions.map(({ key }) => key),
 );
 
-const PERMISSIONS_BY_TYPE = new Set<string>(
+export const PERMISSIONS_BY_TYPE: ReadonlySet<string> = new Set(
   PERMISSION_GROUPS.filter(({ byPersonType }) => byPersonType).flatMap(
     (group) => group.permissions.map(({ key }) => key),
   ),

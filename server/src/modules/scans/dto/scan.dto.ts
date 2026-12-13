@@ -1,7 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import {
   IsIn,
-  IsISO8601,
   IsOptional,
   IsString,
   IsUUID,
@@ -9,6 +8,7 @@ import {
   MaxLength,
 } from 'class-validator';
 import { SearchQueryDto } from '../../../common/pagination';
+import { IsCalendarDate } from '../../../common/transforms';
 import { CardPersonDto } from '../../cards/dto/card.dto';
 
 export const SCAN_RESULTS = [
@@ -94,14 +94,12 @@ export class ScanQueryDto extends SearchQueryDto {
   personId?: string;
 
   /** First day to include, "YYYY-MM-DD". */
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
-  @IsISO8601({ strict: true })
+  @IsCalendarDate()
   @IsOptional()
   from?: string;
 
   /** Last day to include, "YYYY-MM-DD". */
-  @Matches(/^\d{4}-\d{2}-\d{2}$/)
-  @IsISO8601({ strict: true })
+  @IsCalendarDate()
   @IsOptional()
   to?: string;
 

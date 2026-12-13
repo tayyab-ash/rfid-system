@@ -6,7 +6,13 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { AppException } from './errors/app.exception';
-import { Grant, parseGrant, Permission, toGrant } from './permissions';
+import {
+  Grant,
+  parseGrant,
+  Permission,
+  PERMISSIONS_BY_TYPE,
+  toGrant,
+} from './permissions';
 
 export type AuthUser = {
   id: string;
@@ -57,6 +63,19 @@ export function assertCan(
   if (!holds(user, toGrant(permission, personTypeId))) {
     throw new AppException('FORBIDDEN');
   }
+}
+
+/**
+ * The same user, but seeing only people of the types for which they have this
+ * permission. Makes any list safe to use for another purpose, such as a file.
+ */
+export function limitedTo(user: AuthUser, permission: Permission): AuthUser {
+  const types = permittedTypes(user, permission);
+  if (types === 'all') return user;
+  const grants = [...PERMISSIONS_BY_TYPE]
+    .flatMap((name) => types.map((type) => toGrant(name, type)))
+    .filter((grant) => holds(user, grant));
+  return { ...user, isSuper: false, grants: new Set(grants) };
 }
 
 export type AccessLevel = { isSuper: boolean; grants: Iterable<Grant> };

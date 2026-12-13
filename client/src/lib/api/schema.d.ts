@@ -282,6 +282,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/cards/export/{format}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exportCards"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/cards/queues": {
         parameters: {
             query?: never;
@@ -485,6 +501,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["listVouchers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/vouchers/export/{format}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exportVouchers"];
         put?: never;
         post?: never;
         delete?: never;
@@ -753,6 +785,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/people/export/{format}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Needs a typeId, because the columns depend on it. */
+        get: operations["exportPeople"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/people/blocked": {
         parameters: {
             query?: never;
@@ -980,6 +1029,121 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Parts the user may not see are null. */
+        get: operations["getDashboard"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getCardReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/cards/export/{format}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exportCardReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Only for those who handle payments: other reports show no money. */
+        get: operations["getPaymentReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/gate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getGateReport"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-log": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAuditLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/audit-log/export/{format}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Also needs data.export for everyone, which the service checks. */
+        get: operations["exportAuditLog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/roles": {
         parameters: {
             query?: never;
@@ -1023,6 +1187,22 @@ export interface paths {
         put?: never;
         /** The gate screen. A refused card is a normal answer, not an error. */
         post: operations["checkCard"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/scans/export/{format}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["exportScans"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1203,6 +1383,39 @@ export interface paths {
         put?: never;
         post: operations["resendInvite"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listViews"];
+        put?: never;
+        /** Replaces the view of the same table and name, if there is one. */
+        post: operations["saveView"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/views/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["deleteView"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1536,7 +1749,7 @@ export interface components {
             typeId: string;
             fileName: string;
             /** @enum {string} */
-            status: "done" | "preview" | "running" | "failed";
+            status: "preview" | "running" | "done" | "failed";
             counts: components["schemas"]["ImportCountsDto"];
             /** @description Columns that match no field and are left out. */
             ignoredColumns: string[];
@@ -1583,7 +1796,7 @@ export interface components {
             /** @description Changes with every upload. Null when there is no photo. */
             photoVersion: string | null;
             /** @enum {string} */
-            state: "active" | "expired" | "blocked";
+            state: "blocked" | "active" | "expired";
             blockReason: string | null;
             customFields: {
                 [key: string]: unknown;
@@ -1764,6 +1977,106 @@ export interface components {
             /** Format: uuid */
             departmentId?: string | null;
         };
+        PeopleOfTypeDto: {
+            id: string;
+            key: string;
+            name: string;
+            total: number;
+            blocked: number;
+            /** @description Not blocked, but past their "valid till" date. */
+            expired: number;
+        };
+        CardStatusCountDto: {
+            /** @enum {string} */
+            status: "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST" | "CANCELLED";
+            count: number;
+        };
+        DayCountDto: {
+            /** @description "YYYY-MM-DD" */
+            date: string;
+            count: number;
+        };
+        DashboardCardsDto: {
+            byStatus: components["schemas"]["CardStatusCountDto"][];
+            /** @description Cards requested on each of the last 30 days. */
+            requested: components["schemas"]["DayCountDto"][];
+        };
+        MoneyDto: {
+            currency: string;
+            amount: number;
+            count: number;
+        };
+        DashboardPaymentsDto: {
+            /** @description One for each currency; normally there is one. */
+            unpaid: components["schemas"]["MoneyDto"][];
+            paidThisMonth: components["schemas"]["MoneyDto"][];
+        };
+        GateDayDto: {
+            /** @description "YYYY-MM-DD" */
+            date: string;
+            allowed: number;
+            refused: number;
+        };
+        DashboardDto: {
+            people: components["schemas"]["PeopleOfTypeDto"][] | null;
+            cards: components["schemas"]["DashboardCardsDto"] | null;
+            payments: components["schemas"]["DashboardPaymentsDto"] | null;
+            /** @description The last 14 days. */
+            gate: components["schemas"]["GateDayDto"][] | null;
+        };
+        CardReportRowDto: {
+            /** @description Null for people without a program, department or session. */
+            id: string | null;
+            name: string | null;
+            people: number;
+            neverRequested: number;
+            pending: number;
+            printed: number;
+            assigned: number;
+            delivered: number;
+            lost: number;
+        };
+        PaymentMonthDto: {
+            /** @description "YYYY-MM" */
+            month: string;
+            currency: string;
+            count: number;
+            amount: number;
+        };
+        ScanReasonDto: {
+            /** @enum {string} */
+            result: "VALID" | "UNKNOWN" | "LOST" | "CANCELLED" | "NOT_DELIVERED" | "BLOCKED" | "EXPIRED";
+            count: number;
+        };
+        GateReportDto: {
+            /** @description Every day, also those without scans. */
+            days: components["schemas"]["GateDayDto"][];
+            /** @description Why cards were refused, most frequent first. */
+            reasons: components["schemas"]["ScanReasonDto"][];
+        };
+        AuditEntryDto: {
+            before: {
+                [key: string]: unknown;
+            } | null;
+            after: {
+                [key: string]: unknown;
+            } | null;
+            id: string;
+            /** @description Such as "person.updated". */
+            action: string;
+            entityType: string | null;
+            entityId: string | null;
+            actorId: string | null;
+            /** @description Null for what the system or an unknown person did. */
+            actorName: string | null;
+            ipAddress: string | null;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        AuditLogPageDto: {
+            items: components["schemas"]["AuditEntryDto"][];
+            total: number;
+        };
         RoleDto: {
             id: string;
             name: string;
@@ -1775,7 +2088,7 @@ export interface components {
         };
         PermissionDto: {
             /** @enum {string} */
-            key: "person.read" | "person.manage" | "person.block" | "person.delete" | "person.import" | "card.read" | "card.request" | "card.print" | "card.assign" | "card.deliver" | "card.override" | "payment.manage" | "scan.read" | "gate.validate" | "gate.manage" | "person_type.manage" | "lookup.manage" | "design.manage" | "settings.manage" | "user.read" | "user.manage" | "role.read" | "role.manage";
+            key: "person.read" | "person.manage" | "person.block" | "person.delete" | "person.import" | "card.read" | "card.request" | "card.print" | "card.assign" | "card.deliver" | "card.override" | "payment.manage" | "scan.read" | "gate.validate" | "gate.manage" | "report.read" | "data.export" | "person_type.manage" | "lookup.manage" | "design.manage" | "settings.manage" | "user.read" | "user.manage" | "role.read" | "role.manage" | "audit.read";
             label: string;
         };
         PermissionGroupDto: {
@@ -1932,6 +2245,21 @@ export interface components {
         };
         SetUserActiveDto: {
             isActive: boolean;
+        };
+        ViewDto: {
+            id: string;
+            /** @description The table as the client calls it, such as "cards". */
+            table: string;
+            name: string;
+            /** @description The part of the address after "?". */
+            query: string;
+        };
+        SaveViewDto: {
+            /** @description The table as the client calls it, such as "cards". */
+            table: string;
+            name: string;
+            /** @description The part of the address after "?". */
+            query: string;
         };
     };
     responses: never;
@@ -2426,6 +2754,40 @@ export interface operations {
             };
         };
     };
+    exportCards: {
+        parameters: {
+            query: {
+                status?: "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST" | "CANCELLED";
+                /** @description "printable": waiting for print, with nothing left to pay. */
+                queue?: "printable";
+                priority?: "LOW" | "NORMAL" | "HIGH" | "URGENT";
+                kind?: "first" | "reprint";
+                cardTypeId?: string;
+                departmentId?: string;
+                personId?: string;
+                /** @description "priority" puts the most urgent first, then the oldest. */
+                sort: "createdAt" | "updatedAt" | "priority";
+                q?: string;
+                page: number;
+                pageSize: number;
+                order: "asc" | "desc";
+            };
+            header?: never;
+            path: {
+                format: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     countQueues: {
         parameters: {
             query?: never;
@@ -2746,6 +3108,10 @@ export interface operations {
         parameters: {
             query: {
                 status?: "PENDING" | "PAID" | "CANCELLED";
+                /** @description First day of payment to include, "YYYY-MM-DD". */
+                paidFrom?: string;
+                /** @description Last day of payment to include, "YYYY-MM-DD". */
+                paidTo?: string;
                 sort: "createdAt" | "paidAt" | "number";
                 q?: string;
                 page: number;
@@ -2765,6 +3131,36 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["VoucherPageDto"];
                 };
+            };
+        };
+    };
+    exportVouchers: {
+        parameters: {
+            query: {
+                status?: "PENDING" | "PAID" | "CANCELLED";
+                /** @description First day of payment to include, "YYYY-MM-DD". */
+                paidFrom?: string;
+                /** @description Last day of payment to include, "YYYY-MM-DD". */
+                paidTo?: string;
+                sort: "createdAt" | "paidAt" | "number";
+                q?: string;
+                page: number;
+                pageSize: number;
+                order: "asc" | "desc";
+            };
+            header?: never;
+            path: {
+                format: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -3189,6 +3585,10 @@ export interface operations {
                 departmentId?: string;
                 programId?: string;
                 sessionId?: string;
+                /** @description People without a card, or with one in this status. */
+                card?: "none" | "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST";
+                /** @description Makes `card` look only at cards of this type. */
+                cardTypeId?: string;
                 sort: "fullName" | "identifier" | "validTill" | "createdAt";
                 q?: string;
                 page: number;
@@ -3231,6 +3631,40 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PersonDto"];
                 };
+            };
+        };
+    };
+    exportPeople: {
+        parameters: {
+            query: {
+                typeId?: string;
+                state?: "active" | "expired" | "blocked";
+                departmentId?: string;
+                programId?: string;
+                sessionId?: string;
+                /** @description People without a card, or with one in this status. */
+                card?: "none" | "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST";
+                /** @description Makes `card` look only at cards of this type. */
+                cardTypeId?: string;
+                sort: "fullName" | "identifier" | "validTill" | "createdAt";
+                q?: string;
+                page: number;
+                pageSize: number;
+                order: "asc" | "desc";
+            };
+            header?: never;
+            path: {
+                format: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -3869,6 +4303,186 @@ export interface operations {
             };
         };
     };
+    getDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DashboardDto"];
+                };
+            };
+        };
+    };
+    getCardReport: {
+        parameters: {
+            query: {
+                typeId: string;
+                /** @description One row for each of these. */
+                groupBy: "program" | "department" | "session";
+                cardTypeId?: string;
+                programId?: string;
+                departmentId?: string;
+                sessionId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CardReportRowDto"][];
+                };
+            };
+        };
+    };
+    exportCardReport: {
+        parameters: {
+            query: {
+                typeId: string;
+                /** @description One row for each of these. */
+                groupBy: "program" | "department" | "session";
+                cardTypeId?: string;
+                programId?: string;
+                departmentId?: string;
+                sessionId?: string;
+            };
+            header?: never;
+            path: {
+                format: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    getPaymentReport: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentMonthDto"][];
+                };
+            };
+        };
+    };
+    getGateReport: {
+        parameters: {
+            query: {
+                /** @description First day, "YYYY-MM-DD". */
+                from: string;
+                /** @description Last day, "YYYY-MM-DD". At most 92 days after the first. */
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GateReportDto"];
+                };
+            };
+        };
+    };
+    listAuditLog: {
+        parameters: {
+            query: {
+                /** @description A kind of record, such as "card" or "role". */
+                entityType?: string;
+                actorId?: string;
+                /** @description First day to include, "YYYY-MM-DD". */
+                from?: string;
+                /** @description Last day to include, "YYYY-MM-DD". */
+                to?: string;
+                sort: "createdAt";
+                q?: string;
+                page: number;
+                pageSize: number;
+                order: "asc" | "desc";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AuditLogPageDto"];
+                };
+            };
+        };
+    };
+    exportAuditLog: {
+        parameters: {
+            query: {
+                /** @description A kind of record, such as "card" or "role". */
+                entityType?: string;
+                actorId?: string;
+                /** @description First day to include, "YYYY-MM-DD". */
+                from?: string;
+                /** @description Last day to include, "YYYY-MM-DD". */
+                to?: string;
+                sort: "createdAt";
+                q?: string;
+                page: number;
+                pageSize: number;
+                order: "asc" | "desc";
+            };
+            header?: never;
+            path: {
+                format: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listRoles: {
         parameters: {
             query?: never;
@@ -4007,6 +4621,38 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["GateCheckDto"];
                 };
+            };
+        };
+    };
+    exportScans: {
+        parameters: {
+            query: {
+                result?: "VALID" | "UNKNOWN" | "LOST" | "CANCELLED" | "NOT_DELIVERED" | "BLOCKED" | "EXPIRED" | "REFUSED";
+                deviceId?: string;
+                personId?: string;
+                /** @description First day to include, "YYYY-MM-DD". */
+                from?: string;
+                /** @description Last day to include, "YYYY-MM-DD". */
+                to?: string;
+                sort: "createdAt";
+                q?: string;
+                page: number;
+                pageSize: number;
+                order: "asc" | "desc";
+            };
+            header?: never;
+            path: {
+                format: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };
@@ -4302,6 +4948,67 @@ export interface operations {
         };
     };
     resendInvite: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    listViews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ViewDto"][];
+                };
+            };
+        };
+    };
+    saveView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveViewDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ViewDto"];
+                };
+            };
+        };
+    };
+    deleteView: {
         parameters: {
             query?: never;
             header?: never;

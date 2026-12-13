@@ -2,13 +2,17 @@ import { useState } from 'react';
 import { FileUp, Plus } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { DataTable, type DataColumn } from '@/components/shared/data-table';
+import { ExportMenu } from '@/components/shared/export-menu';
 import { PageHeader } from '@/components/shared/page-header';
 import { FilterSelect, SearchBox } from '@/components/shared/table-filters';
 import { useTableParams } from '@/components/shared/use-table-params';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { useCan } from '@/features/auth/current-user';
+import { useCardTypes } from '@/features/card-types/api';
+import { CARD_STATUSES } from '@/features/cards/card-labels';
 import { useLookupOptions } from '@/features/lookups/api';
 import type { PersonType } from '@/features/person-types/api';
+import { SavedViews } from '@/features/views/saved-views';
 import { usePeople, useSetBlocked, type Person } from './api';
 import { BlockDialog } from './block-dialog';
 import { displayCustomField, displayField, LOOKUPS, visibleFields, type BuiltInField } from './fields';
@@ -21,7 +25,14 @@ import { WithPersonType } from './with-person-type';
 const SORTABLE = new Set<BuiltInField>(['identifier', 'validTill']);
 /** Too long for a table, or of little use there. They are on the profile. */
 const NOT_IN_TABLE = new Set<BuiltInField>(['address', 'notes', 'guardianName', 'dateOfBirth', 'issueDate']);
-const FILTERS = ['q', 'state', 'departmentId', 'programId', 'sessionId'] as const;
+const FILTERS = ['q', 'state', 'card', 'cardTypeId', 'departmentId', 'programId', 'sessionId'] as const;
+const CARD_OPTIONS = [
+  { value: 'none', label: 'No card requested' },
+  ...(['PENDING', 'PRINTED', 'ASSIGNED', 'DELIVERED', 'LOST'] as const).map((status) => ({
+    value: status,
+    label: `Card: ${CARD_STATUSES[status].label.toLowerCase()}`,
+  })),
+];
 const NOBODY: ReadonlySet<string> = new Set();
 
 export function PeoplePage() {
@@ -38,6 +49,7 @@ function PeopleOfType({ type }: { type: PersonType }) {
   const navigate = useNavigate();
   const [params, setParams] = useTableParams({ sort: 'createdAt', order: 'desc', filters: FILTERS });
   const people = usePeople(type.id, params);
+  const { data: cardTypes } = useCardTypes();
   const setBlocked = useSetBlocked();
   const [isAdding, setAdding] = useState(false);
   const [isBlocking, setBlocking] = useState(false);
@@ -118,6 +130,12 @@ function PeopleOfType({ type }: { type: PersonType }) {
             ? { title: `No ${plural} match`, description: 'Try another search or clear the filters.' }
             : { title: `No ${plural} yet`, description: 'Add them one by one, or import a file.' }
         }
+        tools={
+          <>
+            <SavedViews table={`people-${type.key}`} />
+            {can('data.export', type.id) && <ExportMenu path="/people" params={{ ...params, typeId: type.id }} />}
+          </>
+        }
         toolbar={
           <>
             <SearchBox label={`Search ${plural}`} value={params.q} onChange={(q) => setParams({ q })} />
@@ -127,6 +145,25 @@ function PeopleOfType({ type }: { type: PersonType }) {
               options={PERSON_STATE_OPTIONS}
               onChange={(state) => setParams({ state })}
             />
+            {can('card.read', type.id) && (
+              <FilterSelect
+                label="With or without card"
+                value={params.card}
+                options={CARD_OPTIONS}
+                // The card type only says which cards are meant
+                onChange={(card) => setParams(card ? { card } : { card, cardTypeId: '' })}
+              />
+            )}
+            {params.card && (
+              <FilterSelect
+                label="Any card type"
+                value={params.cardTypeId}
+                options={(cardTypes ?? [])
+                  .filter(({ personTypeId }) => personTypeId === type.id)
+                  .map(({ id, name }) => ({ value: id, label: name }))}
+                onChange={(cardTypeId) => setParams({ cardTypeId })}
+              />
+            )}
             {fields.map(({ field, label }) =>
               field === 'departmentId' || field === 'programId' || field === 'sessionId' ? (
                 <LookupFilter

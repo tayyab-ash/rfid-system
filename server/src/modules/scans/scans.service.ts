@@ -1,8 +1,18 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, StreamableFile } from '@nestjs/common';
 import type { Prisma } from '../../../generated/prisma/client';
 import type { AuthUser } from '../../common/auth-user';
-import { permittedTypes } from '../../common/auth-user';
-import { fromDbDate, startOfDay, today } from '../../common/dates';
+import { limitedTo, permittedTypes } from '../../common/auth-user';
+import {
+  fromDbDate,
+  startOfDay,
+  today,
+  toLocalDateTime,
+} from '../../common/dates';
+import {
+  ExportFormat,
+  ExportService,
+} from '../../common/export/export.service';
+import type { Column } from '../../common/export/export.service';
 import { matchesText, Page, toSkipTake } from '../../common/pagination';
 import { noteChange } from '../../common/request-context';
 import { StorageService } from '../../common/storage/storage.service';
@@ -18,7 +28,7 @@ import type {
   ScanQueryDto,
   ScanResultName,
 } from './dto/scan.dto';
-import { judgeScan } from './judge-scan';
+import { judgeScan, SCAN_LABELS } from './judge-scan';
 
 const CARD_INCLUDE = {
   person: {
@@ -42,6 +52,23 @@ export type Check = {
 /** A reader at the gate, or a person using the gate screen. */
 type Source = { deviceId: string; place: string } | { userId: string };
 
+const COLUMNS: Column<ScanDto>[] = [
+  { title: 'Time', value: ({ createdAt }) => toLocalDateTime(createdAt) },
+  { title: 'Result', value: ({ result }) => SCAN_LABELS[result] },
+  { title: 'Name', value: ({ person }) => person?.fullName ?? null },
+  { title: 'ID', value: ({ person }) => person?.identifier ?? null },
+  {
+    title: 'Department',
+    value: ({ person }) => person?.departmentName ?? null,
+  },
+  { title: 'RFID number', value: ({ rfidNumber }) => rfidNumber },
+  {
+    title: 'Checked at',
+    value: ({ deviceName }) => deviceName ?? 'Gate screen',
+  },
+  { title: 'Checked by', value: ({ userName }) => userName },
+];
+
 @Injectable()
 export class ScansService {
   constructor(
@@ -49,6 +76,7 @@ export class ScansService {
     private readonly settings: SettingsService,
     private readonly storage: StorageService,
     private readonly notifications: NotificationsService,
+    private readonly exports: ExportService,
   ) {}
 
   /** Decides whether a card may pass, and adds it to the log. */
@@ -176,5 +204,20 @@ export class ScansService {
       })),
       total,
     };
+  }
+
+  export(
+    actor: AuthUser,
+    query: ScanQueryDto,
+    format: ExportFormat,
+  ): Promise<StreamableFile> {
+    const limited = limitedTo(actor, 'data.export');
+    return this.exports.fromList({
+      name: 'scans',
+      format,
+      query,
+      list: (page) => this.list(limited, page),
+      columns: COLUMNS,
+    });
   }
 }

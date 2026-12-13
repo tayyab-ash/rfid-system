@@ -146,6 +146,16 @@ export const routes: RouteObject[] = [
                     async () => (await import('@/features/payments/bank-details-page')).BankDetailsPage,
                   ),
                   protectedPage(
+                    '/reports',
+                    'report.read',
+                    async () => (await import('@/features/reports/reports-page')).ReportsPage,
+                  ),
+                  protectedPage(
+                    '/audit-log',
+                    'audit.read',
+                    async () => (await import('@/features/audit-log/audit-log-page')).AuditLogPage,
+                  ),
+                  protectedPage(
                     '/scans',
                     'scan.read',
                     async () => (await import('@/features/gate/scans-page')).ScansPage,

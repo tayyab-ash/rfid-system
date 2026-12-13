@@ -7,6 +7,7 @@ const QUERIES: Record<string, QueryKey[]> = {
   card_type: [['card-types'], ['designs']],
   design: [['designs'], ['card-types']],
   device: [['devices'], ['scans', 'devices']],
+  export: [],
   import: [['imports']],
   notification: [['notifications']],
   // Lists of cards and scans show people as well
