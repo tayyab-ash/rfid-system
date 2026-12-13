@@ -1,20 +1,27 @@
 import { ChevronsUpDown, LogOut } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/sidebar';
 import { useSignOut } from '@/features/auth/api';
 import { cn } from '@/lib/utils';
 import { tintOf } from '@/lib/tint';
 import { useCurrentUser } from '@/features/auth/current-user';
+import { useNavigation } from './navigation';
 
 export function UserMenu() {
   const user = useCurrentUser();
   const signOut = useSignOut();
+  const { setOpenMobile } = useSidebar();
+  const items = useNavigation()
+    .filter(({ isInUserMenu }) => isInUserMenu)
+    .flatMap((group) => group.items);
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -35,6 +42,12 @@ export function UserMenu() {
             <ChevronsUpDown />
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" className="min-w-52">
+            {items.map(({ title, path, icon: Icon }) => (
+              <DropdownMenuItem key={path} render={<Link to={path} />} onClick={() => setOpenMobile(false)}>
+                <Icon /> {title}
+              </DropdownMenuItem>
+            ))}
+            <DropdownMenuSeparator />
             <DropdownMenuItem disabled={signOut.isPending} onClick={() => signOut.mutate()}>
               <LogOut /> Sign out
             </DropdownMenuItem>

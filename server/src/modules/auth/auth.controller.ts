@@ -7,6 +7,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Put,
   Query,
   Req,
   Res,
@@ -34,6 +35,7 @@ import {
   SessionQueryDto,
   SetPasswordDto,
   SignInDto,
+  UpdateMeDto,
   VerifyOtpDto,
 } from './dto/auth.dto';
 import { PasswordsService } from './passwords.service';
@@ -152,6 +154,15 @@ export class AuthController {
   @SignedIn()
   getMe(@CurrentUser() user: AuthUser): Promise<MeDto> {
     return this.auth.getMe(user);
+  }
+
+  @Put('me')
+  @SignedIn()
+  updateMe(
+    @CurrentUser() user: AuthUser,
+    @Body() dto: UpdateMeDto,
+  ): Promise<MeDto> {
+    return this.auth.updateMe(user, dto);
   }
 
   @Get('sessions')

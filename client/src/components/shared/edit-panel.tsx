@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from '@/components/ui/sheet';
+import { cn } from '@/lib/utils';
 import { FormAlert } from './form-alert';
 
 type EditPanelProps = {
@@ -9,6 +10,8 @@ type EditPanelProps = {
   submitLabel: string;
   isPending: boolean;
   error: Error | null;
+  /** For content that needs room, such as code. */
+  isWide?: boolean;
   onSubmit: React.SubmitEventHandler<HTMLFormElement>;
   onClose: () => void;
   children: React.ReactNode;
@@ -18,7 +21,12 @@ type EditPanelProps = {
 export function EditPanel(props: EditPanelProps) {
   return (
     <Sheet open onOpenChange={(open) => !open && props.onClose()}>
-      <SheetContent className="w-full data-[side=right]:w-full data-[side=right]:sm:max-w-md">
+      <SheetContent
+        className={cn(
+          'w-full data-[side=right]:w-full',
+          props.isWide ? 'data-[side=right]:sm:max-w-3xl' : 'data-[side=right]:sm:max-w-md',
+        )}
+      >
         <form noValidate onSubmit={props.onSubmit} className="flex min-h-0 flex-1 flex-col">
           <SheetHeader className="border-b px-6">
             <SheetTitle className="text-lg font-semibold">{props.title}</SheetTitle>

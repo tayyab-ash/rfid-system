@@ -83,6 +83,32 @@ describe('access control', () => {
     expect(superMe.body.permissions).toContain('role.manage');
   });
 
+  it('lets people change their own name and phone, and nothing else', async () => {
+    const { user, browser } = await harness.signInWith([]);
+    const ME = '/api/v1/auth/me';
+    const name = { firstName: ' Grace ', lastName: 'Hopper' };
+    const { body } = await browser
+      .put(ME)
+      .send({ ...name, phone: '' })
+      .expect(200);
+    expect(body).toMatchObject({
+      id: user.id,
+      email: user.email,
+      firstName: 'Grace',
+      phone: null,
+    });
+    await browser
+      .put(ME)
+      .send({ ...name, firstName: ' ' })
+      .expect(400);
+    for (const extra of [{ email: 'x@example.com' }, { roleIds: [] }]) {
+      await browser
+        .put(ME)
+        .send({ ...name, ...extra })
+        .expect(400);
+    }
+  });
+
   describe('roles', () => {
     it('creates, changes and deletes a role, and records it', async () => {
       const browser = await signInAsSuper();

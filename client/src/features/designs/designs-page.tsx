@@ -19,13 +19,14 @@ import {
 import { DESIGN_FILES } from './design-files';
 import { DesignGuide } from './design-guide';
 import { DesignSettingsForm } from './design-settings-form';
+import { EditHtmlForm } from './edit-html-form';
 import { ImportDesignForm } from './import-design-form';
 
 export function DesignsPage() {
   const designs = useDesigns();
   const remove = useDeleteDesign();
   const [isImporting, setImporting] = useState(false);
-  const [editing, setEditing] = useState<Design | null>(null);
+  const [editing, setEditing] = useState<{ design: Design; part: 'html' | 'settings' } | null>(null);
   const [deleting, setDeleting] = useState<Design | null>(null);
 
   return (
@@ -46,12 +47,18 @@ export function DesignsPage() {
       )}
       <div className="grid gap-5 xl:grid-cols-2">
         {designs.data?.map((design) => (
-          <DesignItem key={design.id} design={design} onEdit={setEditing} onDelete={setDeleting} />
+          <DesignItem
+            key={design.id}
+            design={design}
+            onEdit={(part) => setEditing({ design, part })}
+            onDelete={setDeleting}
+          />
         ))}
       </div>
       <DesignGuide />
       {isImporting && <ImportDesignForm onClose={() => setImporting(false)} />}
-      {editing && <DesignSettingsForm design={editing} onClose={() => setEditing(null)} />}
+      {editing?.part === 'html' && <EditHtmlForm design={editing.design} onClose={() => setEditing(null)} />}
+      {editing?.part === 'settings' && <DesignSettingsForm design={editing.design} onClose={() => setEditing(null)} />}
       <ConfirmDialog
         open={!!deleting}
         title={`Delete ${deleting?.name}?`}
@@ -65,7 +72,11 @@ export function DesignsPage() {
   );
 }
 
-type DesignItemProps = { design: Design; onEdit: (design: Design) => void; onDelete: (design: Design) => void };
+type DesignItemProps = {
+  design: Design;
+  onEdit: (part: 'html' | 'settings') => void;
+  onDelete: (design: Design) => void;
+};
 
 function DesignItem({ design, onEdit, onDelete }: DesignItemProps) {
   const replace = useReplaceDesignFile(design.id);
@@ -95,6 +106,9 @@ function DesignItem({ design, onEdit, onDelete }: DesignItemProps) {
           </div>
         )}
         <div className="mt-auto flex flex-wrap gap-2">
+          <Button size="sm" variant="outline" onClick={() => onEdit('html')}>
+            Edit HTML
+          </Button>
           <FileButton
             size="sm"
             variant="outline"
@@ -107,7 +121,7 @@ function DesignItem({ design, onEdit, onDelete }: DesignItemProps) {
           <Button size="sm" variant="outline" disabled={download.isPending} onClick={() => download.mutate(design.id)}>
             Download HTML
           </Button>
-          <Button size="sm" variant="outline" onClick={() => onEdit(design)}>
+          <Button size="sm" variant="outline" onClick={() => onEdit('settings')}>
             Name and size
           </Button>
           <Button size="sm" variant="ghost" onClick={() => onDelete(design)}>

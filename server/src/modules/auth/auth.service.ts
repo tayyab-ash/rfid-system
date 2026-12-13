@@ -26,6 +26,7 @@ import type {
   SessionPageDto,
   SessionQueryDto,
   SignInDto,
+  UpdateMeDto,
 } from './dto/auth.dto';
 import { hashPassword } from './password';
 
@@ -189,6 +190,30 @@ export class AuthService {
     });
     const permissions = actor.isSuper ? ALL_PERMISSIONS : actor.grants;
     return { ...user, permissions: [...permissions] };
+  }
+
+  async updateMe(
+    actor: AuthUser,
+    { firstName, lastName, phone = null }: UpdateMeDto,
+  ): Promise<MeDto> {
+    const where = { id: actor.id };
+    const select = { firstName: true, lastName: true, phone: true };
+    await this.prisma.$transaction(async (tx) => {
+      const before = await tx.user.findUniqueOrThrow({ where, select });
+      const data = { firstName, lastName, phone };
+      const after = await tx.user.update({ where, data, select });
+      await this.audit.record(
+        {
+          action: 'user.updated',
+          entityType: 'user',
+          entityId: actor.id,
+          before,
+          after,
+        },
+        tx,
+      );
+    });
+    return this.getMe(actor);
   }
 
   async listSessions(

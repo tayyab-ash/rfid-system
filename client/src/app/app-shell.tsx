@@ -31,7 +31,7 @@ import { UserMenu } from './user-menu';
 function AppSidebar() {
   const { pathname } = useLocation();
   const { setOpenMobile } = useSidebar();
-  const groups = useNavigation();
+  const groups = useNavigation().filter(({ isInUserMenu }) => !isInUserMenu);
   const { data: counts } = useQueueCounts();
   const { data: people } = usePeopleCounts();
 

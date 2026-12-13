@@ -41,7 +41,12 @@ export type NavItem = {
   /** The key of a person type. Shows how many people there are. */
   peopleKey?: string;
 };
-export type NavGroup = { title: string; items: NavItem[] };
+export type NavGroup = {
+  title: string;
+  items: NavItem[];
+  /** Shown in the user menu instead of the sidebar. */
+  isInUserMenu?: boolean;
+};
 
 /** Any of these puts something on the dashboard. */
 const ON_DASHBOARD = [
@@ -105,6 +110,7 @@ const FIXED_GROUPS: NavGroup[] = [
   },
   {
     title: 'Account',
+    isInUserMenu: true,
     items: [
       { title: 'Your profile', path: '/account/profile', icon: UserRound },
       { title: 'Signed-in devices', path: '/account/sessions', icon: MonitorSmartphone },
@@ -112,7 +118,7 @@ const FIXED_GROUPS: NavGroup[] = [
   },
 ];
 
-/** What this user can open: the sidebar, and the source of breadcrumb names. */
+/** What this user can open: the sidebar, the user menu, the quick search and the names of pages. */
 export function useNavigation(): NavGroup[] {
   const can = useCan();
   const people: NavGroup = {

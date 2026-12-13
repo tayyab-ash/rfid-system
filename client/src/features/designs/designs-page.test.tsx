@@ -48,3 +48,31 @@ it('imports a design, shows what was left out, and survives a failed preview', a
   expect(item.getByText('Card, 54 × 85.6 mm, 2 pages')).toBeInTheDocument();
   expect(await item.findByText('Check that Gotenberg is running.')).toBeInTheDocument();
 });
+
+it('takes HTML that is typed in, without a file', async () => {
+  let uploads = 0;
+  server.use(
+    http.get(`${API}/auth/me`, () => HttpResponse.json({ ...me, permissions: ['design.manage'] })),
+    http.get(`${API}/designs`, () => HttpResponse.json([])),
+    http.get(`${API}/designs/placeholders`, () => HttpResponse.json([])),
+    http.post(`${API}/designs`, () => {
+      uploads += 1;
+      return apiError(400, 'BAD_REQUEST', 'This design has nothing to print.');
+    }),
+  );
+  const { user } = renderApp('/designs');
+  await user.click(await screen.findByRole('button', { name: 'Import design' }));
+  const form = within(await screen.findByRole('dialog', { name: 'Import a design' }));
+  await user.click(form.getByRole('button', { name: 'Write HTML' }));
+  await user.type(form.getByLabelText('Name'), 'My card');
+  await user.click(form.getByRole('button', { name: 'Import design' }));
+  expect(await form.findByText('Write or paste the HTML')).toBeInTheDocument();
+  expect(uploads).toBe(0);
+
+  await user.click(form.getByRole('button', { name: 'Start from an example' }));
+  expect((form.getByLabelText('HTML') as HTMLTextAreaElement).value).toContain('{{fullName}}');
+  await user.click(form.getByRole('button', { name: 'Import design' }));
+  // What the API says about the design is shown, and nothing typed is lost
+  expect(await form.findByText('This design has nothing to print.')).toBeInTheDocument();
+  expect((form.getByLabelText('HTML') as HTMLTextAreaElement).value).toContain('{{fullName}}');
+});

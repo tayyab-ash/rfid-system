@@ -4,10 +4,11 @@ import { Button } from '@/components/ui/button';
 import { useCurrentUser } from '@/features/auth/current-user';
 import { formatDateTime } from '@/lib/format';
 import { ChangePasswordForm } from './change-password-form';
+import { EditProfileForm } from './edit-profile-form';
 
 export function ProfilePage() {
   const user = useCurrentUser();
-  const [isChangingPassword, setChangingPassword] = useState(false);
+  const [open, setOpen] = useState<'details' | 'password' | null>(null);
   const details = [
     ['Name', `${user.firstName} ${user.lastName}`],
     ['Email', user.email],
@@ -19,11 +20,14 @@ export function ProfilePage() {
     <>
       <PageHeader
         title="Your profile"
-        description="An administrator can change these details."
+        description="Only an administrator can change your email address, because sign-in codes go there."
         actions={
-          <Button variant="outline" onClick={() => setChangingPassword(true)}>
-            Change password
-          </Button>
+          <>
+            <Button variant="outline" onClick={() => setOpen('password')}>
+              Change password
+            </Button>
+            <Button onClick={() => setOpen('details')}>Edit</Button>
+          </>
         }
       />
       <dl className="panel max-w-2xl divide-y text-sm">
@@ -34,7 +38,8 @@ export function ProfilePage() {
           </div>
         ))}
       </dl>
-      {isChangingPassword && <ChangePasswordForm onClose={() => setChangingPassword(false)} />}
+      {open === 'details' && <EditProfileForm onClose={() => setOpen(null)} />}
+      {open === 'password' && <ChangePasswordForm onClose={() => setOpen(null)} />}
     </>
   );
 }

@@ -43,7 +43,6 @@ describe('users page', () => {
     renderApp('/users');
     expect(await screen.findByText("You don't have access to this page")).toBeInTheDocument();
     const targets = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
-    expect(targets).toContain('/account/profile');
     expect(targets).not.toContain('/users');
   });
 

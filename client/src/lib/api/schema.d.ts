@@ -160,7 +160,7 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getMe"];
-        put?: never;
+        put: operations["updateMe"];
         post?: never;
         delete?: never;
         options?: never;
@@ -1470,6 +1470,11 @@ export interface components {
              */
             permissions: string[];
         };
+        UpdateMeDto: {
+            firstName: string;
+            lastName: string;
+            phone?: string | null;
+        };
         SessionDto: {
             id: string;
             ipAddress: string | null;
@@ -2460,6 +2465,29 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeDto"];
+                };
+            };
+        };
+    };
+    updateMe: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateMeDto"];
+            };
+        };
         responses: {
             200: {
                 headers: {

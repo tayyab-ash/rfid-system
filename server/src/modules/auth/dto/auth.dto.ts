@@ -9,7 +9,7 @@ import {
   MinLength,
 } from 'class-validator';
 import { PageQueryDto } from '../../../common/pagination';
-import { TrimLowerCase } from '../../../common/transforms';
+import { Trim, TrimLowerCase, TrimToNull } from '../../../common/transforms';
 
 export class SignInDto {
   @TrimLowerCase()
@@ -77,6 +77,27 @@ export class MeDto {
    * "person.read:<person type id>" for one person type.
    */
   permissions: string[];
+}
+
+/** What people may change about themselves. Email and roles are not here. */
+export class UpdateMeDto {
+  @Trim()
+  @IsString()
+  @IsNotEmpty({ message: 'Enter a first name' })
+  @MaxLength(60)
+  firstName: string;
+
+  @Trim()
+  @IsString()
+  @IsNotEmpty({ message: 'Enter a last name' })
+  @MaxLength(60)
+  lastName: string;
+
+  @TrimToNull()
+  @IsString()
+  @MaxLength(30)
+  @IsOptional()
+  phone?: string | null;
 }
 
 export class SessionQueryDto extends PageQueryDto {

@@ -4,6 +4,7 @@ import { useCan } from '@/features/auth/current-user';
 import { api } from '@/lib/api/client';
 import { downloadFile } from '@/lib/api/download';
 import type { components } from '@/lib/api/schema';
+import { shortenFiles } from './design-files';
 
 type Schemas = components['schemas'];
 export type Design = Schemas['DesignDto'];
@@ -59,8 +60,9 @@ export function useReplaceDesignFile(id: string) {
   const refresh = useRefreshDesigns();
   return useMutation({
     mutationFn: async (file: File) => (await api.put<Design>(`/designs/${id}/file`, toForm(file))).data,
-    onSuccess: () => {
-      toast.success('Design replaced');
+    onSuccess: ({ warnings }) => {
+      if (warnings.length > 0) toast.warning('Design saved, but some parts were left out. See the notes below it.');
+      else toast.success('Design saved');
       return refresh();
     },
   });
@@ -74,5 +76,14 @@ export function useDeleteDesign() {
     onSettled: refresh,
   });
 }
+
+/** The saved HTML, for editing. Read anew each time, so nobody starts from an old version. */
+export const useDesignHtml = ({ id }: Design) =>
+  useQuery({
+    queryKey: ['design-html', id],
+    queryFn: async () => shortenFiles((await api.get<string>(`/designs/${id}/file`, { responseType: 'text' })).data),
+    gcTime: 0,
+    staleTime: Infinity,
+  });
 
 export const useDownloadDesign = () => useMutation({ mutationFn: (id: string) => downloadFile(`/designs/${id}/file`) });

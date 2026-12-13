@@ -9,7 +9,7 @@ export function DesignGuide() {
         How to make your own design
       </h2>
       <ul className="text-muted-foreground mt-2 list-disc space-y-1 ps-4">
-        <li>The easiest way: download one of the designs above, change it, and import it again.</li>
+        <li>The easiest way: choose “Import design”, then “Write HTML”, and start from the example there.</li>
         <li>Put images and fonts in a ZIP together with the HTML file. Links to other websites do not work.</li>
         <li>
           Add <Code>data-page</Code> to the element of each side to print a front and a back.
