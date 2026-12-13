@@ -338,9 +338,14 @@ export class CardsService {
         include: { person: true },
       });
       if (used) {
+        const { typeId, fullName, identifier } = used.person;
+        const types = permittedTypes(actor, 'card.read');
+        const maySee = types === 'all' || types.includes(typeId);
         throw invalid(
           'rfidNumber',
-          `Already used for ${used.person.fullName} (${used.person.identifier})`,
+          maySee
+            ? `Already used for ${fullName} (${identifier})`
+            : 'Already used for someone else',
         );
       }
       await this.notifications.notifyUser(tx, card.requestedById, {

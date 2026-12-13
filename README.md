@@ -5,6 +5,8 @@ ID card management: people records, card requests, printing, RFID assignment, de
 - `server/`: NestJS API, Prisma, PostgreSQL
 - `client/`: React, Vite, shadcn/ui
 
+To set it up for a new customer, see [docs/CUSTOMIZING.md](docs/CUSTOMIZING.md).
+
 ## Run it locally
 
 Needs Node 22 or later and Docker (or any PostgreSQL 16+).

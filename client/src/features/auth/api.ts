@@ -1,4 +1,4 @@
-import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryOptions, useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { api, ApiError } from '@/lib/api/client';
 import { ME_KEY } from '@/lib/api/query-client';
 import type { components } from '@/lib/api/schema';
@@ -35,11 +35,19 @@ export const useResendCode = () =>
     meta: { handlesError: true },
   });
 
+/** Nothing one user loaded may stay in memory for the next one. */
+const forgetLoadedData = (client: QueryClient) =>
+  client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== ME_KEY[0] && queryKey[0] !== 'branding' });
+
 export function useVerifyCode() {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (otp: string) => api.post('/auth/verify-otp', { otp }),
-    onSuccess: () => client.fetchQuery({ ...meQuery, staleTime: 0 }),
+    onSuccess: () => {
+      // Someone else's session may have expired in this tab without signing out
+      forgetLoadedData(client);
+      return client.fetchQuery({ ...meQuery, staleTime: 0 });
+    },
     meta: { handlesError: true },
   });
 }
@@ -50,8 +58,7 @@ export function useSignOut() {
     mutationFn: () => api.post('/auth/sign-out'),
     onSuccess: () => {
       client.setQueryData(ME_KEY, null);
-      // Nothing from this user may stay in memory for the next one
-      client.removeQueries({ predicate: ({ queryKey }) => queryKey[0] !== ME_KEY[0] });
+      forgetLoadedData(client);
     },
   });
 }

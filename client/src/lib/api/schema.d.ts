@@ -1514,6 +1514,11 @@ export interface components {
             allowExpired: boolean;
             /** @description Accepts cards that have a number but were not handed over yet. */
             allowUndelivered: boolean;
+            /**
+             * @description Older scans are deleted every day. Null keeps them forever.
+             * @enum {number|null}
+             */
+            keepScansMonths?: 3 | 6 | 12 | 24 | null;
         };
         CardPersonDto: {
             id: string;
@@ -1749,7 +1754,7 @@ export interface components {
             typeId: string;
             fileName: string;
             /** @enum {string} */
-            status: "preview" | "running" | "done" | "failed";
+            status: "done" | "preview" | "running" | "failed";
             counts: components["schemas"]["ImportCountsDto"];
             /** @description Columns that match no field and are left out. */
             ignoredColumns: string[];
@@ -1796,7 +1801,7 @@ export interface components {
             /** @description Changes with every upload. Null when there is no photo. */
             photoVersion: string | null;
             /** @enum {string} */
-            state: "blocked" | "active" | "expired";
+            state: "active" | "expired" | "blocked";
             blockReason: string | null;
             customFields: {
                 [key: string]: unknown;

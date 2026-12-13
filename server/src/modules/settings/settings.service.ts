@@ -40,6 +40,7 @@ const GATE: Section<GateSettingsDto> = {
   schema: z.object({
     allowExpired: z.boolean().default(false),
     allowUndelivered: z.boolean().default(false),
+    keepScansMonths: z.number().nullable().default(null),
   }),
 };
 

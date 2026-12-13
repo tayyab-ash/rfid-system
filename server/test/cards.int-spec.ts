@@ -318,6 +318,43 @@ describe('cards', () => {
       }
     });
 
+    it('does not name a holder of another person type', async () => {
+      await cardAt('ASSIGNED', {}, 'AAAA');
+      const staff = await harness.createPersonType();
+      const cardType = await harness.prisma.cardType.create({
+        data: { name: 'Staff ID', personTypeId: staff.id },
+      });
+      const grace = await harness.prisma.person.create({
+        data: {
+          typeId: staff.id,
+          fullName: 'Grace',
+          identifier: 'E-1',
+          customFields: {},
+        },
+      });
+      const card = await harness.prisma.card.create({
+        data: {
+          cardNumber: '1',
+          cardTypeId: cardType.id,
+          personId: grace.id,
+          status: 'PRINTED',
+        },
+      });
+      const desk = await harness.signInWith([
+        `card.assign:${staff.id}`,
+        `card.read:${staff.id}`,
+      ]);
+      const { body } = await act(
+        card.id,
+        'rfid',
+        { rfidNumber: 'AAAA' },
+        desk.browser,
+      ).expect(400);
+      expect(body.error.fields.rfidNumber).toEqual([
+        'Already used for someone else',
+      ]);
+    });
+
     it('gives a number to one card only, even at the same moment', async () => {
       const bo = await createPerson('Bo', 'CS-02');
       const ids = [

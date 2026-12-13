@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   Breadcrumb,
@@ -26,6 +27,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/components/ui/sidebar';
+import { useBranding } from '@/features/branding/api';
 import { BrandLogo, BrandName } from '@/features/branding/brand';
 import { useQueueCounts } from '@/features/cards/api';
 import { NotificationMenu } from '@/features/notifications/notification-menu';
@@ -67,7 +69,10 @@ function AppSidebar() {
                       <span>{title}</span>
                     </SidebarMenuButton>
                     {queue && !!counts?.[queue] && (
-                      <SidebarMenuBadge aria-label={`${counts[queue]} waiting`}>{counts[queue]}</SidebarMenuBadge>
+                      <SidebarMenuBadge>
+                        {counts[queue]}
+                        <span className="sr-only"> waiting</span>
+                      </SidebarMenuBadge>
                     )}
                   </SidebarMenuItem>
                 ))}
@@ -88,6 +93,7 @@ function PageTrail() {
   const { pathname } = useLocation();
   const group = useNavigation().find(({ items }) => items.some((item) => isWithin(pathname, item.path)));
   const page = group?.items.find((item) => isWithin(pathname, item.path));
+  usePageTitle(page?.title);
   if (!group || !page) return null;
   return (
     <Breadcrumb>
@@ -106,11 +112,30 @@ function PageTrail() {
   );
 }
 
+/** Names the browser tab, which is also what screen readers announce. */
+function usePageTitle(title: string | undefined) {
+  const { data: branding } = useBranding();
+  const name = branding?.name;
+  useEffect(() => {
+    if (!name) return;
+    document.title = title ? `${title} | ${name}` : name;
+    return () => {
+      document.title = name;
+    };
+  }, [title, name]);
+}
+
 const readSidebarCookie = () => !document.cookie.includes('sidebar_state=false');
 
 export function AppShell() {
   return (
     <SidebarProvider defaultOpen={readSidebarCookie()}>
+      <a
+        href="#content"
+        className="bg-primary text-primary-foreground fixed start-4 top-2 z-50 -translate-y-20 rounded-md px-3 py-2 text-sm font-medium focus:translate-y-0"
+      >
+        Skip to content
+      </a>
       <AppSidebar />
       <SidebarInset className="min-w-0">
         <div className="bg-background sticky top-0 z-10 flex h-14 items-center gap-3 border-b px-4">
@@ -123,7 +148,7 @@ export function AppShell() {
             <ThemeMenu />
           </div>
         </div>
-        <div className="mx-auto w-full max-w-7xl flex-1 p-4 md:p-6">
+        <div id="content" tabIndex={-1} className="mx-auto w-full max-w-7xl flex-1 p-4 outline-none md:p-6">
           <Outlet />
         </div>
       </SidebarInset>

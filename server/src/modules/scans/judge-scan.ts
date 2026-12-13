@@ -20,7 +20,7 @@ export type ScannedCard = {
  */
 export function judgeScan(
   card: ScannedCard | null,
-  rules: GateSettingsDto,
+  rules: Pick<GateSettingsDto, 'allowExpired' | 'allowUndelivered'>,
   today: string,
 ): ScanResultName {
   if (!card) return 'UNKNOWN';

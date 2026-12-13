@@ -6,6 +6,7 @@ import type {
   Person,
   PersonType,
 } from '../generated/prisma/client';
+import { ScanCleanupService } from '../src/modules/scans/scan-cleanup.service';
 import { Browser, Harness } from './harness';
 
 const SCANS = '/api/v1/scans';
@@ -236,6 +237,23 @@ describe('gate', () => {
       expect(await totalOf('from=2026-02-01&to=2026-02-01')).toBe(1);
       await browser.get(`${SCANS}?from=2026-02-30`).expect(400);
     });
+  });
+
+  it('deletes old scans only when there is a limit', async () => {
+    const cleanup = harness.app.get(ScanCleanupService, { strict: false });
+    const scan = { rfidNumber: 'OLD', result: 'UNKNOWN' } as const;
+    await harness.prisma.scan.createMany({
+      data: [{ ...scan, createdAt: new Date('2020-01-01') }, scan],
+    });
+    expect(await cleanup.removeOld()).toBe(0);
+    const { browser } = await harness.signInWith(['gate.manage']);
+    const rules = { allowExpired: false, allowUndelivered: false };
+    const save = (keepScansMonths: number | null): request.Test =>
+      browser.put('/api/v1/settings/gate').send({ ...rules, keepScansMonths });
+    await save(1).expect(400);
+    await save(6).expect(200);
+    expect(await cleanup.removeOld()).toBe(1);
+    expect(await harness.prisma.scan.count()).toBe(1);
   });
 
   describe('notifications', () => {

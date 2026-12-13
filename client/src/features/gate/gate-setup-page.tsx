@@ -7,6 +7,8 @@ import { RowMenu } from '@/components/shared/row-menu';
 import { ErrorState, MessageState } from '@/components/shared/states';
 import { StatusBadge } from '@/components/shared/status-badge';
 import { Button } from '@/components/ui/button';
+import { Label } from '@/components/ui/label';
+import { NativeSelect, NativeSelectOption } from '@/components/ui/native-select';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -19,6 +21,7 @@ import {
   useSaveGateRules,
   type Device,
   type DeviceKey,
+  type GateRules as GateRulesValues,
 } from './api';
 import { DeviceForm } from './device-form';
 import { DeviceKeyDialog } from './device-key-dialog';
@@ -64,6 +67,28 @@ function GateRules() {
         disabled={save.isPending}
         onChange={(allowUndelivered) => save.mutate({ ...current, allowUndelivered })}
       />
+      <div className="mt-3 space-y-1.5">
+        <Label htmlFor="keep-scans">Keep the scan log for</Label>
+        <NativeSelect
+          id="keep-scans"
+          value={current.keepScansMonths ?? ''}
+          disabled={save.isPending}
+          onChange={(event) =>
+            save.mutate({
+              ...current,
+              keepScansMonths: (Number(event.target.value) || null) as GateRulesValues['keepScansMonths'],
+            })
+          }
+        >
+          <NativeSelectOption value="">No limit</NativeSelectOption>
+          {[3, 6, 12, 24].map((months) => (
+            <NativeSelectOption key={months} value={months}>
+              {months} months
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+        <p className="text-muted-foreground text-xs">Older scans are deleted once a day and cannot be brought back.</p>
+      </div>
     </section>
   );
 }

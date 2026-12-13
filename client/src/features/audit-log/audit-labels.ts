@@ -15,6 +15,7 @@ const ACTIONS: Record<string, string> = {
   'card.corrected': 'Card status corrected',
   'data.exported': 'List saved as a file',
   'person.imported': 'People imported',
+  'scan.old_deleted': 'Old scans deleted',
 };
 
 /** "person_type.updated" becomes "Person type updated". New actions need no entry here. */
@@ -36,6 +37,7 @@ export const ENTITY_OPTIONS = [
   { value: 'role', label: 'Roles' },
   { value: 'setting', label: 'Settings' },
   { value: 'device', label: 'Gate devices' },
+  { value: 'scan', label: 'Scan log' },
   { value: 'person_type', label: 'Person types' },
   { value: 'card_type', label: 'Card types' },
   { value: 'design', label: 'Designs' },

@@ -8,6 +8,8 @@ const MB = 1024 * 1024;
 const MAX_ENTRIES = 25_000;
 const MAX_FILE_BYTES = 50 * MB;
 const MAX_TOTAL_BYTES = 1024 * MB;
+/** A spreadsheet is unpacked in memory, all at once. */
+const MAX_SPREADSHEET_BYTES = 100 * MB;
 
 // validateEntrySizes makes reading fail when a file is larger than it claims
 const OPTIONS: Options = { lazyEntries: true, validateEntrySizes: true };
@@ -47,7 +49,10 @@ export async function openZip(source: string | Buffer): Promise<ZipArchive> {
 
 /** An .xlsx is a ZIP too. Refuses one that would unpack to a huge size. */
 export async function assertReasonableZip(data: Buffer): Promise<void> {
-  await listEntries(await open(() => fromBuffer(data, OPTIONS)));
+  await listEntries(
+    await open(() => fromBuffer(data, OPTIONS)),
+    MAX_SPREADSHEET_BYTES,
+  );
 }
 
 async function open(start: () => Promise<ZipFile>): Promise<ZipFile> {
@@ -61,7 +66,10 @@ async function open(start: () => Promise<ZipFile>): Promise<ZipFile> {
   }
 }
 
-function listEntries(zip: ZipFile): Promise<Entry[]> {
+function listEntries(
+  zip: ZipFile,
+  maxTotal = MAX_TOTAL_BYTES,
+): Promise<Entry[]> {
   return new Promise((resolve, reject) => {
     const entries: Entry[] = [];
     let total = 0;
@@ -73,7 +81,7 @@ function listEntries(zip: ZipFile): Promise<Entry[]> {
       if (
         entries.length > MAX_ENTRIES ||
         entry.uncompressedSize > MAX_FILE_BYTES ||
-        total > MAX_TOTAL_BYTES
+        total > maxTotal
       ) {
         refuse('This file is too large once unpacked.');
         return;
