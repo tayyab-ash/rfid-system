@@ -260,7 +260,7 @@ describe('card validity', () => {
         HttpResponse.json({
           items: [
             person(),
-            person({ id: 'person-2', fullName: 'Alan Turing', cardStatus: 'PENDING', state: 'expired' }),
+            person({ id: 'person-2', fullName: 'Alan Turing', cardStatus: 'PENDING' }),
             person({ id: 'person-3', fullName: 'Grace Hopper', cardStatus: 'EXPIRED' }),
           ],
           total: 3,

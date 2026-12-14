@@ -209,6 +209,9 @@ model AuditLog {
   @@index([createdAt])
   @@index([actorId, createdAt])
   @@index([entityType, entityId])
+  // Fast "contains" search
+  @@index([action(ops: raw("gin_trgm_ops"))], type: Gin, map: "audit_logs_action_trgm")
+  @@index([entityId(ops: raw("gin_trgm_ops"))], type: Gin, map: "audit_logs_entity_id_trgm")
   @@map("audit_logs")
 }
 
@@ -541,6 +544,8 @@ model Scan {
   @@index([personId, createdAt])
   @@index([deviceId, createdAt])
   @@index([cardId])
+  // Fast "contains" search
+  @@index([rfidNumber(ops: raw("gin_trgm_ops"))], type: Gin, map: "scans_rfid_number_trgm")
   @@map("scans")
 }
 

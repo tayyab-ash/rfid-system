@@ -8,7 +8,7 @@ const testEnv: Record<string, string> = {
   LOG_LEVEL: 'silent',
   DATABASE_URL:
     process.env.TEST_DATABASE_URL ??
-    'postgresql://rfid:rfid@localhost:5433/rfid_test',
+    'postgresql://rfid:rfid@127.0.0.1:5433/rfid_test',
   JWT_ACCESS_SECRET: 'a'.repeat(32),
   JWT_REFRESH_SECRET: 'r'.repeat(32),
   JWT_OTP_SECRET: 'o'.repeat(32),

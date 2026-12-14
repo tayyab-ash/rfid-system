@@ -3,7 +3,7 @@ import { EditPanel } from '@/components/shared/edit-panel';
 import { ErrorState } from '@/components/shared/states';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useDesignHtml, useReplaceDesignFile, type Design } from './api';
-import { restoreFiles, shortenFiles, toHtmlFile } from './design-files';
+import { restoreFiles, toHtmlFile } from './design-files';
 import { HtmlField } from './html-field';
 
 type EditHtmlFormProps = { design: Design; onClose: () => void };

@@ -9,6 +9,37 @@ export default defineConfig({
   plugins: [react(), babel({ presets: [reactCompilerPreset()] }), tailwindcss()],
   // The API only accepts requests from this origin; see CORS_ORIGINS
   server: { port: 5175, strictPort: true },
+  build: {
+    rolldownOptions: {
+      // The report of slow plugins only names the React Compiler, which is
+      // expected to take most of the build
+      checks: { bundlerTimings: false },
+      output: {
+        // Libraries needed at start get files of their own: they change less
+        // often than the app, so browsers keep them across releases. Libraries
+        // only some pages use stay with those pages.
+        codeSplitting: {
+          groups: [
+            {
+              name: 'react',
+              test: /node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom)[\\/]/,
+              priority: 30,
+            },
+            {
+              name: 'ui',
+              test: /node_modules[\\/](@base-ui|@floating-ui|lucide-react|sonner|input-otp)[\\/]/,
+              priority: 20,
+            },
+            {
+              name: 'data',
+              test: /node_modules[\\/](@tanstack[\\/]query-core|@tanstack[\\/]react-query|axios|socket\.io-client|engine\.io-client|socket\.io-parser|zod|react-hook-form|@hookform)[\\/]/,
+              priority: 20,
+            },
+          ],
+        },
+      },
+    },
+  },
   test: {
     environment: 'jsdom',
     globals: true,

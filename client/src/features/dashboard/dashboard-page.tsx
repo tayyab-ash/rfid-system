@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { Eye, EyeOff } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { DayChart } from '@/components/shared/day-chart';
 import { PageHeader } from '@/components/shared/page-header';
@@ -5,7 +7,7 @@ import { StatCard } from '@/components/shared/stat-card';
 import { ErrorState } from '@/components/shared/states';
 import { useRowClick } from '@/components/shared/use-row-click';
 import { Badge } from '@/components/ui/badge';
-import { buttonVariants } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useCan } from '@/features/auth/current-user';
@@ -29,7 +31,8 @@ export function DashboardPage() {
       <div className="space-y-6">
         {data && <Stats dashboard={data} />}
         {data && (data.gate || data.cards) && (
-          <div className="grid items-start gap-6 lg:grid-cols-3">
+          // Panels in a row are as tall as the tallest
+          <div className="grid gap-6 lg:grid-cols-3">
             {data.gate && (
               <Panel className="lg:col-span-2">
                 <DayChart
@@ -67,7 +70,7 @@ export function DashboardPage() {
 
 function Panel({ title, className = '', children }: { title?: string; className?: string; children: React.ReactNode }) {
   return (
-    <section aria-label={title} className={`panel min-w-0 p-6 ${className}`}>
+    <section aria-label={title} className={`panel flex min-w-0 flex-col p-6 ${className}`}>
       {title && <h2 className="mb-4 text-lg font-semibold">{title}</h2>}
       {children}
     </section>
@@ -78,6 +81,7 @@ function Stats({ dashboard: { people, payments, gate } }: { dashboard: Dashboard
   const today = gate?.at(-1);
   const yesterday = gate?.at(-2);
   const paid = payments?.paidThisMonth ?? [];
+  const [feesHidden, setFeesHidden] = useStoredFlag(HIDE_FEES_KEY);
   return (
     <section
       aria-label="Key numbers"
@@ -102,12 +106,45 @@ function Stats({ dashboard: { people, payments, gate } }: { dashboard: Dashboard
       {payments && (
         <StatCard
           label="Reprint fees paid this month"
-          value={paid.length > 0 ? paid.map(formatMoney).join(', ') : '0'}
+          value={feesHidden ? '••••••' : paid.length > 0 ? paid.map(formatMoney).join(', ') : '0'}
+          action={
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label={feesHidden ? 'Show the amount' : 'Hide the amount'}
+              aria-pressed={feesHidden}
+              onClick={() => setFeesHidden(!feesHidden)}
+            >
+              {feesHidden ? <EyeOff /> : <Eye />}
+            </Button>
+          }
           caption={`${payments.unpaid.reduce((sum, { count }) => sum + count, 0).toLocaleString()} vouchers not paid yet`}
         />
       )}
     </section>
   );
+}
+
+/** Remembered in this browser, so the amount stays hidden when the page opens */
+const HIDE_FEES_KEY = 'dashboard.hide-fees';
+
+function useStoredFlag(key: string): [boolean, (value: boolean) => void] {
+  const [value, setValue] = useState(() => {
+    try {
+      return localStorage.getItem(key) === 'true';
+    } catch {
+      return false; // storage can be blocked
+    }
+  });
+  const store = (next: boolean) => {
+    setValue(next);
+    try {
+      localStorage.setItem(key, String(next));
+    } catch {
+      // still works for this visit
+    }
+  };
+  return [value, store];
 }
 
 const STATUS_ORDER = Object.keys(CARD_STATUSES) as (keyof typeof CARD_STATUSES)[];

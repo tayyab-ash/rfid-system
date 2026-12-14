@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { card } from '@/test/cards';
 import { renderApp } from '@/test/render-app';
@@ -49,5 +49,20 @@ describe('dashboard', () => {
     await user.keyboard('{ArrowLeft}');
     const readout = screen.getAllByRole('status').find((element) => element.textContent?.includes('Refused'));
     expect(readout).toHaveTextContent(/40\s*Allowed\s*2\s*Refused/);
+  });
+
+  it('hides the fees, and remembers it', async () => {
+    signIn(['payment.read'], {
+      payments: { paidThisMonth: [{ amount: 76500, currency: 'PKR', count: 153 }], unpaid: [] },
+    });
+    const { user } = renderApp('/');
+    expect(await screen.findByText('PKR 76,500')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Hide the amount' }));
+    expect(screen.queryByText('PKR 76,500')).not.toBeInTheDocument();
+
+    cleanup();
+    renderApp('/');
+    expect(await screen.findByRole('button', { name: 'Show the amount' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.queryByText('PKR 76,500')).not.toBeInTheDocument();
   });
 });

@@ -34,6 +34,17 @@ export class AuditLogService {
   ) {}
 
   async list(query: AuditLogQueryDto): Promise<Page<AuditEntryDto>> {
+    const words = (query.q ?? '').split(/\s+/).filter(Boolean);
+    // Users are few, so they are looked up first: matching them through a
+    // join would read every entry there is
+    const actors = await Promise.all(
+      words.map((word) =>
+        this.prisma.user.findMany({
+          where: matchesText(word, ['firstName', 'lastName', 'email']),
+          select: { id: true },
+        }),
+      ),
+    );
     const where: Prisma.AuditLogWhereInput = {
       entityType: query.entityType,
       actorId: query.actorId,
@@ -41,15 +52,12 @@ export class AuditLogService {
         gte: query.from && startOfDay(query.from),
         lt: query.to && startOfDay(query.to, 1),
       },
-      AND: (query.q ?? '')
-        .split(/\s+/)
-        .filter(Boolean)
-        .map((word) => ({
-          OR: [
-            matchesText(word, ['action', 'entityId']),
-            { actor: matchesText(word, ['firstName', 'lastName', 'email']) },
-          ],
-        })),
+      AND: words.map((word, index) => ({
+        OR: [
+          matchesText(word, ['action', 'entityId']),
+          { actorId: { in: actors[index].map(({ id }) => id) } },
+        ],
+      })),
     };
     const [rows, total] = await Promise.all([
       this.prisma.auditLog.findMany({

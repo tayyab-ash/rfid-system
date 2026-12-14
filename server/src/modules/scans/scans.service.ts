@@ -69,6 +69,12 @@ const COLUMNS: Column<ScanDto>[] = [
   { title: 'Checked by', value: ({ userName }) => userName },
 ];
 
+/**
+ * Above this, a search word is matched through a join instead. Postgres takes
+ * the IDs as one array, so even thousands stay fast.
+ */
+const MAX_MATCHED_PEOPLE = 10_000;
+
 @Injectable()
 export class ScansService {
   constructor(
@@ -161,6 +167,9 @@ export class ScansService {
   async list(actor: AuthUser, query: ScanQueryDto): Promise<Page<ScanDto>> {
     const permitted = permittedTypes(actor, 'scan.read');
     const words = (query.q ?? '').split(/\s+/).filter(Boolean);
+    const matches = await Promise.all(
+      words.map((word) => this.matchWord(word, permitted)),
+    );
     const where: Prisma.ScanWhereInput = {
       result: query.result === 'REFUSED' ? { not: 'VALID' } : query.result,
       deviceId: query.deviceId,
@@ -170,14 +179,7 @@ export class ScansService {
         lt: query.to && startOfDay(query.to, 1),
       },
       ...(permitted !== 'all' && { person: { typeId: { in: permitted } } }),
-      AND: words.map((word) => ({
-        OR: [
-          ...(normalizeRfid(word)
-            ? [matchesText(normalizeRfid(word), ['rfidNumber'])]
-            : []),
-          { person: matchesText(word, ['fullName', 'identifier']) },
-        ],
-      })),
+      AND: matches,
     };
     const [rows, total] = await Promise.all([
       this.prisma.scan.findMany({
@@ -204,6 +206,36 @@ export class ScansService {
         createdAt: row.createdAt,
       })),
       total,
+    };
+  }
+
+  /**
+   * Scans with this RFID number, or of people with this name or ID number.
+   * The people are looked up first: matching them through a join would read
+   * every scan there is. Only a word that fits very many people, such as a
+   * single letter, still does that.
+   */
+  private async matchWord(
+    word: string,
+    permitted: 'all' | string[],
+  ): Promise<Prisma.ScanWhereInput> {
+    const rfidNumber = normalizeRfid(word);
+    const byPerson = matchesText(word, ['fullName', 'identifier']);
+    const people = await this.prisma.person.findMany({
+      where: {
+        ...byPerson,
+        ...(permitted !== 'all' && { typeId: { in: permitted } }),
+      },
+      select: { id: true },
+      take: MAX_MATCHED_PEOPLE + 1,
+    });
+    return {
+      OR: [
+        ...(rfidNumber ? [matchesText(rfidNumber, ['rfidNumber'])] : []),
+        people.length > MAX_MATCHED_PEOPLE
+          ? { person: byPerson }
+          : { personId: { in: people.map(({ id }) => id) } },
+      ],
     };
   }
 

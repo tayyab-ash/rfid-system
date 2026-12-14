@@ -35,7 +35,7 @@ export function DayChart({ title, series, days }: DayChartProps) {
   const shown = active === null ? undefined : days[active];
 
   return (
-    <figure aria-labelledby={id} className="space-y-3">
+    <figure aria-labelledby={id} className="flex flex-1 flex-col gap-3">
       <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <span id={id} className="text-lg font-semibold">
           {title}
@@ -51,21 +51,23 @@ export function DayChart({ title, series, days }: DayChartProps) {
         )}
       </figcaption>
 
-      <div className="flex gap-2">
-        <div
-          aria-hidden
-          className="text-muted-foreground flex h-40 flex-col justify-between text-end text-xs leading-none tabular-nums"
-        >
-          {[top, top / 2, 0].map((tick) => (
-            <span key={tick}>{tick.toLocaleString()}</span>
-          ))}
+      {/* At least 10rem tall; taller when the panel is stretched to its neighbour */}
+      <div className="flex flex-1 gap-2">
+        <div aria-hidden className="text-muted-foreground flex flex-col text-end text-xs tabular-nums">
+          <div className="flex min-h-40 flex-1 flex-col justify-between leading-none">
+            {[top, top / 2, 0].map((tick) => (
+              <span key={tick}>{tick.toLocaleString()}</span>
+            ))}
+          </div>
+          {/* As tall as the dates under the bars */}
+          <span className="invisible mt-1.5">0</span>
         </div>
-        <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 flex-col">
           <div
             role="group"
             aria-label={`${title}. Use the arrow keys to go through the days.`}
             tabIndex={0}
-            className="relative flex h-40 items-stretch rounded-sm outline-none"
+            className="relative flex min-h-40 flex-1 items-stretch rounded-sm outline-none"
             onKeyDown={({ key }) => {
               if (key === 'ArrowLeft') move(-1);
               if (key === 'ArrowRight') move(1);
