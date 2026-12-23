@@ -50,4 +50,9 @@ export class DashboardDto {
   payments: DashboardPaymentsDto | null;
   /** The last 14 days. */
   gate: GateDayDto[] | null;
+  /**
+   * How many people are inside. Also null when no gate records who goes in
+   * and out.
+   */
+  inside: number | null;
 }

@@ -77,7 +77,7 @@ function Panel({ title, className = '', children }: { title?: string; className?
   );
 }
 
-function Stats({ dashboard: { people, payments, gate } }: { dashboard: Dashboard }) {
+function Stats({ dashboard: { people, payments, gate, inside } }: { dashboard: Dashboard }) {
   const today = gate?.at(-1);
   const yesterday = gate?.at(-2);
   const paid = payments?.paidThisMonth ?? [];
@@ -95,6 +95,17 @@ function Stats({ dashboard: { people, payments, gate } }: { dashboard: Dashboard
           caption={`${expired.toLocaleString()} with an expired card · ${blocked.toLocaleString()} blocked`}
         />
       ))}
+      {inside !== null && (
+        <StatCard
+          label="Inside now"
+          value={inside.toLocaleString()}
+          caption={
+            <Link to="/inside" className="underline-offset-4 hover:underline">
+              See who is inside
+            </Link>
+          }
+        />
+      )}
       {today && yesterday && (
         <StatCard
           label="Refused at the gate today"

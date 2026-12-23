@@ -14,4 +14,12 @@ export class GateSettingsDto {
   @IsIn([3, 6, 12, 24])
   @IsOptional()
   keepScansMonths?: number | null;
+
+  /**
+   * After this many hours, someone who never scanned out no longer counts as
+   * inside. Null counts them until they leave.
+   */
+  @IsIn([12, 24])
+  @IsOptional()
+  leaveAfterHours?: number | null;
 }

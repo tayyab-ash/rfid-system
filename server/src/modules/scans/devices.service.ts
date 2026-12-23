@@ -16,6 +16,7 @@ const toDto = (device: Device): DeviceDto => ({
   id: device.id,
   name: device.name,
   isActive: device.isActive,
+  mode: device.mode,
   keyHint: device.keyHint,
   lastSeenAt: device.lastSeenAt,
   createdAt: device.createdAt,
@@ -47,25 +48,28 @@ export class DevicesService {
     });
   }
 
-  create({ name, isActive }: SaveDeviceDto): Promise<DeviceKeyDto> {
+  create({ name, isActive, mode }: SaveDeviceDto): Promise<DeviceKeyDto> {
     return this.prisma.$transaction(async (tx) => {
       await this.assertNameIsFree(tx, name);
       const { key, ...stored } = createKey();
       const device = await tx.device.create({
-        data: { name, isActive, ...stored },
+        data: { name, isActive, mode, ...stored },
       });
       await this.record(tx, 'device.created', device);
       return { device: toDto(device), key };
     });
   }
 
-  update(id: string, { name, isActive }: SaveDeviceDto): Promise<DeviceDto> {
+  update(
+    id: string,
+    { name, isActive, mode }: SaveDeviceDto,
+  ): Promise<DeviceDto> {
     return this.prisma.$transaction(async (tx) => {
       await this.assertNameIsFree(tx, name, id);
       const before = await this.find(tx, id);
       const device = await tx.device.update({
         where: { id },
-        data: { name, isActive },
+        data: { name, isActive, mode },
       });
       await this.record(tx, 'device.updated', device, before);
       return toDto(device);
@@ -126,7 +130,7 @@ export class DevicesService {
   private record(
     tx: Prisma.TransactionClient,
     action: string,
-    { id, name, isActive }: Device,
+    { id, name, isActive, mode }: Device,
     before?: Device,
   ): Promise<void> {
     return this.audit.record(
@@ -134,8 +138,12 @@ export class DevicesService {
         action,
         entityType: 'device',
         entityId: id,
-        before: before && { name: before.name, isActive: before.isActive },
-        after: { name, isActive },
+        before: before && {
+          name: before.name,
+          isActive: before.isActive,
+          mode: before.mode,
+        },
+        after: { name, isActive, mode },
       },
       tx,
     );

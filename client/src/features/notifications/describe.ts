@@ -38,5 +38,11 @@ export function describe(notification: Notification): Description {
         text: `${subject}. ${detail}`,
         path: `/scans?personId=${entityId}`,
       };
+    case 'BLOCKED_LEFT':
+      return {
+        title: isOne ? 'A blocked person left' : `A blocked person left ${count} times`,
+        text: `${subject}. ${detail}`,
+        path: `/scans?personId=${entityId}`,
+      };
   }
 }

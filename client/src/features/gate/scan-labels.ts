@@ -1,4 +1,5 @@
-import type { ScanResult } from './api';
+import type { Scan, ScanResult } from './api';
+import { DIRECTIONS } from './gate-modes';
 
 export const SCAN_RESULTS = {
   VALID: { label: 'Allowed', tone: 'success' },
@@ -9,6 +10,10 @@ export const SCAN_RESULTS = {
   BLOCKED: { label: 'Person blocked', tone: 'danger' },
   EXPIRED: { label: 'Validity expired', tone: 'warning' },
 } as const satisfies Record<ScanResult, { label: string; tone: string }>;
+
+/** "Entered", "Left", "Allowed" or why not. */
+export const describeResult = ({ result, direction }: Pick<Scan, 'result' | 'direction'>): string =>
+  result === 'VALID' && direction ? DIRECTIONS[direction].done : SCAN_RESULTS[result].label;
 
 export const RESULT_OPTIONS = [
   { value: 'VALID', label: 'Allowed' },

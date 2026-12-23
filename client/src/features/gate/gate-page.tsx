@@ -8,10 +8,14 @@ import { BrandLogo, BrandName } from '@/features/branding/brand';
 import { formatDate, formatTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { GateCheck } from './api';
-import { SCAN_RESULTS } from './scan-labels';
+import { GATE_MODES, MODE_KEYS, type GateMode } from './gate-modes';
+import { describeResult } from './scan-labels';
 import { useGateChecks, type GateState } from './use-gate-checks';
 
 const SOUND_KEY = 'gate:sound';
+const MODE_KEY = 'gate:mode';
+
+const readMode = (): GateMode => MODE_KEYS.find((mode) => mode === localStorage.getItem(MODE_KEY)) ?? 'CHECK';
 
 /**
  * Fixed colors, the same for every organization and theme: green always means
@@ -27,7 +31,13 @@ function colorsOf(state: GateState): string {
 
 export function GatePage() {
   const [hasSound, setHasSound] = useState(() => localStorage.getItem(SOUND_KEY) !== 'off');
-  const { state, recent, check } = useGateChecks(hasSound);
+  // Each gate has its own computer, so its browser remembers what it is for
+  const [mode, setMode] = useState(readMode);
+  const { state, recent, check } = useGateChecks(mode, hasSound);
+  const chooseMode = (next: GateMode) => {
+    localStorage.setItem(MODE_KEY, next);
+    setMode(next);
+  };
   const toggleSound = () => {
     localStorage.setItem(SOUND_KEY, hasSound ? 'off' : 'on');
     setHasSound(!hasSound);
@@ -36,6 +46,7 @@ export function GatePage() {
   return (
     <main className={cn('flex min-h-svh flex-col [--ring:currentColor]', colorsOf(state))}>
       <GateHeader hasSound={hasSound} onToggleSound={toggleSound} />
+      <ModeChoice mode={mode} onChange={chooseMode} />
       <section
         role="status"
         aria-live="assertive"
@@ -84,6 +95,27 @@ function GateHeader({ hasSound, onToggleSound }: { hasSound: boolean; onToggleSo
   );
 }
 
+/** What the scans on this screen mean. Always in sight, because a wrong choice makes the list of people inside wrong. */
+function ModeChoice({ mode, onChange }: { mode: GateMode; onChange: (mode: GateMode) => void }) {
+  return (
+    <div role="group" aria-label="Scans on this screen mean" className="flex flex-wrap justify-center gap-1 px-4">
+      {MODE_KEYS.map((key) => (
+        <Button
+          key={key}
+          variant="ghost"
+          size="lg"
+          className={cn(ON_COLOR, 'border-transparent', key === mode && 'border-current bg-current/10 font-semibold')}
+          aria-pressed={key === mode}
+          title={GATE_MODES[key].hint}
+          onClick={() => onChange(key)}
+        >
+          {GATE_MODES[key].label}
+        </Button>
+      ))}
+    </div>
+  );
+}
+
 const TITLE = 'text-5xl leading-tight font-bold tracking-tight text-balance md:text-7xl';
 
 function GateMessage({ state }: { state: GateState }) {
@@ -110,7 +142,8 @@ function GateMessage({ state }: { state: GateState }) {
   }
 }
 
-function CheckResult({ check: { result, person, rfidNumber } }: { check: GateCheck }) {
+function CheckResult({ check }: { check: GateCheck }) {
+  const { result, person, rfidNumber } = check;
   const isAllowed = result === 'VALID';
   const Icon = isAllowed ? CircleCheck : CircleX;
   const details = person && [
@@ -137,8 +170,8 @@ function CheckResult({ check: { result, person, rfidNumber } }: { check: GateChe
       <div className="min-w-0 space-y-5">
         <div className="space-y-2">
           <Icon className="size-16 max-md:mx-auto md:size-24" strokeWidth={1.75} />
-          <p className={TITLE}>{isAllowed ? 'Allowed' : 'Not allowed'}</p>
-          {!isAllowed && <p className="text-2xl font-semibold md:text-4xl">{SCAN_RESULTS[result].label}</p>}
+          <p className={TITLE}>{isAllowed ? describeResult(check) : 'Not allowed'}</p>
+          {!isAllowed && <p className="text-2xl font-semibold md:text-4xl">{describeResult(check)}</p>}
         </div>
         {person ? (
           <div className="space-y-1 text-lg md:text-2xl">
@@ -201,13 +234,13 @@ function RecentChecks({ checks }: { checks: GateCheck[] }) {
   return (
     <section aria-label="Recent checks" className="max-sm:w-full">
       <ul className="space-y-0.5 text-sm">
-        {checks.map(({ scannedAt, result, person, rfidNumber }) => (
+        {checks.map(({ scannedAt, person, rfidNumber, ...check }) => (
           <li key={scannedAt} className="flex gap-3">
             <time dateTime={scannedAt} className="tabular-nums">
               {formatTime(scannedAt)}
             </time>
             <span className="min-w-0 flex-1 truncate sm:w-48 sm:flex-none">{person?.fullName ?? rfidNumber}</span>
-            <span className="font-medium">{SCAN_RESULTS[result].label}</span>
+            <span className="font-medium">{describeResult(check)}</span>
           </li>
         ))}
       </ul>

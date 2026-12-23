@@ -12,6 +12,7 @@ import { Browser, Harness } from './harness';
 const SCANS = '/api/v1/scans';
 const DEVICES = '/api/v1/devices';
 const DEVICE_SCANS = '/api/v1/device/scans';
+const PRESENCE = '/api/v1/presence';
 const NOTIFICATIONS = '/api/v1/notifications';
 
 describe('gate', () => {
@@ -57,6 +58,17 @@ describe('gate', () => {
   };
   const scan = (browser: Browser, rfidNumber: string): request.Test =>
     browser.post(SCANS).send({ rfidNumber }).expect(200);
+  const addDevice = async (
+    browser: Browser,
+    name = 'Main gate',
+    mode = 'CHECK',
+  ): Promise<{ id: string; key: string }> => {
+    const { body } = await browser
+      .post(DEVICES)
+      .send({ name, isActive: true, mode })
+      .expect(201);
+    return { id: body.device.id as string, key: body.key as string };
+  };
   /** A reader has no cookies and sends no Origin. */
   const deviceScan = (key: string, rfidNumber: string): request.Test =>
     request(harness.app.getHttpServer())
@@ -119,17 +131,6 @@ describe('gate', () => {
   });
 
   describe('devices', () => {
-    const addDevice = async (
-      browser: Browser,
-      name = 'Main gate',
-    ): Promise<{ id: string; key: string }> => {
-      const { body } = await browser
-        .post(DEVICES)
-        .send({ name, isActive: true })
-        .expect(201);
-      return { id: body.device.id as string, key: body.key as string };
-    };
-
     it('opens the gate with its key and nothing else', async () => {
       await createCard('AAAA', { identifier: 'CS-01' });
       const { browser } = await harness.signInWith([
@@ -175,7 +176,7 @@ describe('gate', () => {
       await deviceScan(newKey, 'AAAA').expect(200);
       await browser
         .put(`${DEVICES}/${id}`)
-        .send({ name: 'Main gate', isActive: false })
+        .send({ name: 'Main gate', isActive: false, mode: 'CHECK' })
         .expect(200);
       await deviceScan(newKey, 'AAAA').expect(401);
     });
@@ -185,12 +186,168 @@ describe('gate', () => {
       const { id, key } = await addDevice(browser);
       await browser
         .post(DEVICES)
-        .send({ name: 'main GATE', isActive: true })
+        .send({ name: 'main GATE', isActive: true, mode: 'CHECK' })
         .expect(400);
       const unused = await addDevice(browser, 'Back gate');
       await browser.delete(`${DEVICES}/${unused.id}`).expect(204);
       await deviceScan(key, 'AAAA').expect(200);
       await browser.delete(`${DEVICES}/${id}`).expect(409);
+    });
+  });
+
+  describe('entry and exit', () => {
+    const insideNow = async (browser: Browser): Promise<string[]> => {
+      const { body } = await browser
+        .get(`${PRESENCE}?sort=fullName&order=asc`)
+        .expect(200);
+      return (body.items as { person: { fullName: string } }[]).map(
+        ({ person }) => person.fullName,
+      );
+    };
+    /** Makes the scans so far old enough to not count as a second tap. */
+    const later = async (minutes = 5): Promise<void> => {
+      await harness.prisma.$executeRaw`
+        UPDATE scans
+        SET created_at = created_at - make_interval(mins => ${minutes}::int)`;
+      await harness.prisma.$executeRaw`
+        UPDATE presences
+        SET entered_at = entered_at - make_interval(mins => ${minutes}::int)`;
+    };
+    const signIn = async (): Promise<Browser> =>
+      (await harness.signInWith(['gate.manage', 'gate.validate', 'scan.read']))
+        .browser;
+
+    it('takes turns at a gate for both, and counts a second tap once', async () => {
+      const card = await createCard('AAAA', { fullName: 'Ada' });
+      const browser = await signIn();
+      const { key } = await addDevice(browser, 'Main gate', 'BOTH');
+
+      for (let tap = 0; tap < 2; tap++) {
+        const { body } = await deviceScan(key, 'AAAA').expect(200);
+        expect(body).toMatchObject({
+          allowed: true,
+          direction: 'ENTRY',
+          message: 'Welcome',
+        });
+      }
+      expect(await harness.prisma.scan.count()).toBe(1);
+      expect(await insideNow(browser)).toEqual(['Ada']);
+
+      await later();
+      expect((await deviceScan(key, 'AAAA')).body).toMatchObject({
+        direction: 'EXIT',
+        message: 'Goodbye',
+      });
+      expect(await insideNow(browser)).toEqual([]);
+      const { body } = await browser
+        .get(`${PRESENCE}/people/${card.personId}`)
+        .expect(200);
+      expect(body.enteredAt).toBeNull();
+      expect(body.lastLeftAt).not.toBeNull();
+      const log = await browser.get(`${SCANS}?direction=EXIT`).expect(200);
+      expect(log.body.total).toBe(1);
+    });
+
+    it('counts two scans at the same moment as one entry', async () => {
+      await createCard('AAAA', { fullName: 'Ada' });
+      const browser = await signIn();
+      const { key } = await addDevice(browser, 'Main gate', 'BOTH');
+      const answers = await Promise.all(
+        [1, 2, 3].map(() => deviceScan(key, 'AAAA')),
+      );
+      expect(answers.map(({ body }) => body.direction as string)).toEqual([
+        'ENTRY',
+        'ENTRY',
+        'ENTRY',
+      ]);
+      expect(await harness.prisma.scan.count()).toBe(1);
+      expect(await insideNow(browser)).toEqual(['Ada']);
+    });
+
+    it('lets a blocked person leave but not enter, and tells security', async () => {
+      const { personId } = await createCard('AAAA', { fullName: 'Ada' });
+      const browser = await signIn();
+      const security = await harness.signInWith(['person.block']);
+      const at = (mode: string): request.Test =>
+        browser.post(SCANS).send({ rfidNumber: 'AAAA', mode }).expect(200);
+      expect((await at('ENTRY')).body.result).toBe('VALID');
+      await harness.prisma.person.update({
+        where: { id: personId },
+        data: { status: 'BLOCKED' },
+      });
+      expect((await at('EXIT')).body).toMatchObject({
+        result: 'VALID',
+        direction: 'EXIT',
+      });
+      expect(await insideNow(browser)).toEqual([]);
+      const { body } = await security.browser.get(NOTIFICATIONS).expect(200);
+      expect(body.items).toMatchObject([
+        { kind: 'BLOCKED_LEFT', subject: 'Ada' },
+      ]);
+      expect((await at('ENTRY')).body.result).toBe('BLOCKED');
+      expect(await insideNow(browser)).toEqual([]);
+    });
+
+    it('changes nothing for a refused card or a gate that only checks', async () => {
+      const card = await createCard('AAAA', { fullName: 'Ada' });
+      const browser = await signIn();
+      expect((await scan(browser, 'AAAA')).body.direction).toBeNull();
+      expect(await insideNow(browser)).toEqual([]);
+
+      const at = (mode: string): request.Test =>
+        browser.post(SCANS).send({ rfidNumber: 'AAAA', mode });
+      await at('ENTRY').expect(200);
+      await harness.prisma.card.update({
+        where: { id: card.id },
+        data: { status: 'LOST' },
+      });
+      expect((await at('EXIT').expect(200)).body.result).toBe('LOST');
+      expect(await insideNow(browser)).toEqual(['Ada']);
+      await at('SIDEWAYS').expect(400);
+    });
+
+    it('drops people who never scanned out, unless told not to', async () => {
+      await createCard('AAAA', { fullName: 'Ada' });
+      const browser = await signIn();
+      await browser
+        .post(SCANS)
+        .send({ rfidNumber: 'AAAA', mode: 'ENTRY' })
+        .expect(200);
+      await later(13 * 60);
+      expect(await insideNow(browser)).toEqual(['Ada']);
+
+      const rules = { allowExpired: false, allowUndelivered: false };
+      const save = (leaveAfterHours: number | null): request.Test =>
+        browser
+          .put('/api/v1/settings/gate')
+          .send({ ...rules, leaveAfterHours });
+      await save(12).expect(200);
+      expect(await insideNow(browser)).toEqual([]);
+      await save(null).expect(200);
+      expect(await insideNow(browser)).toEqual(['Ada']);
+      await save(5).expect(400);
+    });
+
+    it('shows a limited role only its person type, and says so', async () => {
+      const staff = await harness.createPersonType();
+      const ada = await createCard('AAAA', { fullName: 'Ada' });
+      await createCard('BBBB', { fullName: 'Grace' }, 'DELIVERED', staff);
+      const browser = await signIn();
+      for (const rfidNumber of ['AAAA', 'BBBB']) {
+        await browser.post(SCANS).send({ rfidNumber, mode: 'ENTRY' });
+      }
+      const all = await browser.get(`${PRESENCE}/roll-call`).expect(200);
+      expect(all.body.people).toHaveLength(2);
+      expect(all.body.isComplete).toBe(true);
+
+      const hr = await harness.signInWith([`scan.read:${staff.id}`]);
+      expect(await insideNow(hr.browser)).toEqual(['Grace']);
+      const some = await hr.browser.get(`${PRESENCE}/roll-call`).expect(200);
+      expect(some.body.people).toHaveLength(1);
+      expect(some.body.isComplete).toBe(false);
+      await hr.browser.get(`${PRESENCE}/people/${ada.personId}`).expect(403);
+      const guard = await harness.signInWith(['gate.validate']);
+      await guard.browser.get(PRESENCE).expect(403);
     });
   });
 

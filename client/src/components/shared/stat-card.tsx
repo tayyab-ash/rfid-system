@@ -6,7 +6,7 @@ type StatCardProps = {
   value: string;
   /** The change since an earlier time. */
   delta?: { value: number; isGood: boolean };
-  caption?: string;
+  caption?: ReactNode;
   /** A small button beside the label */
   action?: ReactNode;
 };

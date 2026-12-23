@@ -77,6 +77,6 @@ export class AuthGuard implements CanActivate {
         data: { lastSeenAt: new Date(now) },
       });
     }
-    return { id: device.id, name: device.name };
+    return { id: device.id, name: device.name, mode: device.mode };
   }
 }

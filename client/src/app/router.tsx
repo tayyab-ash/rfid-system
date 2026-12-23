@@ -45,6 +45,12 @@ export const routes: RouteObject[] = [
         children: [
           // Fills the whole screen, so it is not inside the shell
           protectedPage('/gate', 'gate.validate', async () => (await import('@/features/gate/gate-page')).GatePage),
+          // Prints without the shell around it
+          protectedPage(
+            '/inside/print',
+            'scan.read',
+            async () => (await import('@/features/gate/roll-call-page')).RollCallPage,
+          ),
           {
             element: <AppShell />,
             children: [
@@ -154,6 +160,11 @@ export const routes: RouteObject[] = [
                     '/audit-log',
                     'audit.read',
                     async () => (await import('@/features/audit-log/audit-log-page')).AuditLogPage,
+                  ),
+                  protectedPage(
+                    '/inside',
+                    'scan.read',
+                    async () => (await import('@/features/gate/inside-page')).InsidePage,
                   ),
                   protectedPage(
                     '/scans',

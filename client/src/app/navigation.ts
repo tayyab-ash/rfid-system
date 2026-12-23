@@ -20,6 +20,7 @@ import {
   MonitorSmartphone,
   Palette,
   ShieldCheck,
+  UserCheck,
   UserRound,
   UserRoundCog,
   Contact,
@@ -83,6 +84,7 @@ const FIXED_GROUPS: NavGroup[] = [
     title: 'Gate',
     items: [
       { title: 'Gate screen', path: '/gate', icon: ScanLine, permission: 'gate.validate' },
+      { title: 'Inside now', path: '/inside', icon: UserCheck, permission: 'scan.read' },
       { title: 'Scan log', path: '/scans', icon: History, permission: 'scan.read' },
       { title: 'Gate setup', path: '/gate-setup', icon: DoorOpen, permission: 'gate.manage' },
     ],

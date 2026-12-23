@@ -74,7 +74,21 @@ Cards are checked in two ways. Both write to the scan log and follow the rules o
 curl http://localhost:3009/api/v1/device/scans -H "X-Device-Key: <key>" -H "Content-Type: application/json" -d '{"rfidNumber":"04:A2:1B:9F"}'
 ```
 
-The answer is always status 200 for a valid key, with `allowed` (open the gate or not), `result`, a short `message` for a display, and `person`. `GET /api/v1/device` tests the address and key. What decides a result is in `server/src/modules/scans/judge-scan.ts`. The gate screen is green for allowed, yellow for an expired card, red for every other refusal and gray when the server could not be reached.
+The answer is always status 200 for a valid key, with `allowed` (open the gate or not), `result`, a short `message` for a display, and `person`. `GET /api/v1/device` tests the address and key. `direction` is `ENTRY`, `EXIT` or null. What decides a result is in `server/src/modules/scans/judge-scan.ts`. The gate screen is green for allowed, yellow for an expired card, red for every other refusal and gray when the server could not be reached.
+
+### Entry and exit
+
+Each network reader has a mode under Gate setup, and each gate screen has one that its browser remembers:
+
+- **Check only** (the default) checks the card and does not record who is inside.
+- **Entry** and **Exit** are for gates with separate lanes.
+- **Entry and exit** works it out: someone who is inside is leaving, anyone else is entering. The same card at the same gate within 30 seconds counts once.
+
+Whoever wants out may leave, even with an expired card or when blocked, so that nobody is locked in. Those who can block people are told when a blocked person leaves. Lost, cancelled and unknown cards are refused both ways.
+
+**Use separate lanes where blocked people must be kept out.** A gate for both cannot see that someone left without a scan. Until they drop off the list, their next scan counts as leaving, and passes even when they are blocked.
+
+`/inside` lists who is inside now and prints an evacuation list. Whoever does not scan out drops off after 24 hours, which Gate setup can change to 12 hours or never. The rules are in `server/src/modules/scans/movement.ts`. The list is kept in its own table, so deleting old scans does not change it.
 
 ## Live updates and notifications
 

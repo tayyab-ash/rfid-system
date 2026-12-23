@@ -16,10 +16,10 @@ import { MINUTE_MS } from '../auth/auth-tokens';
 import { DevicesService } from './devices.service';
 import { DeviceOptionDto } from './dto/device.dto';
 import {
+  CheckCardDto,
   GateCheckDto,
   ScanPageDto,
   ScanQueryDto,
-  SubmitScanDto,
 } from './dto/scan.dto';
 import { ScansService } from './scans.service';
 
@@ -64,11 +64,12 @@ export class ScansController {
   @Throttle({ default: { limit: 1200, ttl: MINUTE_MS } })
   async checkCard(
     @CurrentUser() actor: AuthUser,
-    @Body() { rfidNumber }: SubmitScanDto,
+    @Body() { rfidNumber, mode }: CheckCardDto,
   ): Promise<GateCheckDto> {
     const { card, ...check } = await this.scans.check(
       { userId: actor.id },
       rfidNumber,
+      mode,
     );
     return { ...check, person: card && (await this.scans.describe(card)) };
   }

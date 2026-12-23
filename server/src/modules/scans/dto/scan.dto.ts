@@ -22,6 +22,13 @@ export const SCAN_RESULTS = [
 ] as const;
 export type ScanResultName = (typeof SCAN_RESULTS)[number];
 
+/** What a scan at a gate means. CHECK records no direction. */
+export const GATE_MODES = ['CHECK', 'ENTRY', 'EXIT', 'BOTH'] as const;
+export type GateModeName = (typeof GATE_MODES)[number];
+
+export const SCAN_DIRECTIONS = ['ENTRY', 'EXIT'] as const;
+export type ScanDirectionName = (typeof SCAN_DIRECTIONS)[number];
+
 /** A result, or "REFUSED" for all except VALID. */
 const RESULT_FILTERS = [...SCAN_RESULTS, 'REFUSED'] as const;
 
@@ -33,6 +40,14 @@ export class SubmitScanDto {
     message: 'Use only letters and numbers',
   })
   rfidNumber: string;
+}
+
+export class CheckCardDto extends SubmitScanDto {
+  /** What the gate screen is set to. */
+  @ApiProperty({ enum: GATE_MODES, required: false })
+  @IsIn(GATE_MODES)
+  @IsOptional()
+  mode: GateModeName = 'CHECK';
 }
 
 export class GatePersonDto {
@@ -54,6 +69,9 @@ export class GatePersonDto {
 export class GateCheckDto {
   @ApiProperty({ enum: SCAN_RESULTS })
   result: ScanResultName;
+  /** Null when the gate only checks cards, or for an unknown card. */
+  @ApiProperty({ enum: SCAN_DIRECTIONS, nullable: true })
+  direction: ScanDirectionName | null;
   rfidNumber: string;
   /** Null when no card has this number. */
   person: GatePersonDto | null;
@@ -70,6 +88,9 @@ export class DeviceScanDto {
   allowed: boolean;
   @ApiProperty({ enum: SCAN_RESULTS })
   result: ScanResultName;
+  /** Null when the device only checks cards, or for an unknown card. */
+  @ApiProperty({ enum: SCAN_DIRECTIONS, nullable: true })
+  direction: ScanDirectionName | null;
   /** Short enough for a small display. */
   message: string;
   person: DevicePersonDto | null;
@@ -84,6 +105,10 @@ export class ScanQueryDto extends SearchQueryDto {
   @IsIn(RESULT_FILTERS)
   @IsOptional()
   result?: (typeof RESULT_FILTERS)[number];
+
+  @IsIn(SCAN_DIRECTIONS)
+  @IsOptional()
+  direction?: ScanDirectionName;
 
   @IsUUID()
   @IsOptional()
@@ -112,6 +137,9 @@ export class ScanDto {
   id: string;
   @ApiProperty({ enum: SCAN_RESULTS })
   result: ScanResultName;
+  /** Null for scans that only checked the card. */
+  @ApiProperty({ enum: SCAN_DIRECTIONS, nullable: true })
+  direction: ScanDirectionName | null;
   rfidNumber: string;
   cardId: string | null;
   person: CardPersonDto | null;

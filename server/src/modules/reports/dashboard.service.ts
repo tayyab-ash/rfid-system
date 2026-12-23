@@ -5,6 +5,7 @@ import { addDays, startOfDay, today } from '../../common/dates';
 import type { Permission } from '../../common/permissions';
 import { ENV } from '../../config/env.config';
 import { PrismaService } from '../../prisma/prisma.service';
+import { PresenceService } from '../scans/presence.service';
 import type {
   DashboardCardsDto,
   DashboardDto,
@@ -26,6 +27,7 @@ export class DashboardService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly reports: ReportsService,
+    private readonly presence: PresenceService,
   ) {}
 
   /** Each part only for those who may open the list behind it. */
@@ -38,15 +40,16 @@ export class DashboardService {
       return types === 'all' || types.length > 0 ? load(types) : null;
     };
     const now = today();
-    const [people, cards, payments, gate] = await Promise.all([
+    const [people, cards, payments, gate, inside] = await Promise.all([
       part('person.read', (types) => this.countPeople(types, now)),
       part('card.read', (types) => this.countCards(types, now)),
       part('payment.manage', (types) => this.sumPayments(types, now)),
       part('scan.read', (types) =>
         this.reports.countGateDays(types, addDays(now, 1 - GATE_DAYS), now),
       ),
+      part('scan.read', (types) => this.presence.count(types)),
     ]);
-    return { people, cards, payments, gate };
+    return { people, cards, payments, gate, inside };
   }
 
   private countPeople(types: Types, now: string): Promise<PeopleOfTypeDto[]> {

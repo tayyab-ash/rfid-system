@@ -11,6 +11,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useCan } from '@/features/auth/current-user';
 import { PersonCardStatus } from '@/features/cards/card-bits';
 import { PersonCards } from '@/features/cards/person-cards';
+import { PersonPresence } from '@/features/gate/person-presence';
 import type { PersonType } from '@/features/person-types/api';
 import { formatDateTime } from '@/lib/format';
 import { IMAGE_TYPES } from '@/lib/image-types';
@@ -132,6 +133,7 @@ function Profile({ person, type }: { person: Person; type: PersonType }) {
         </div>
         <div className="space-y-6">
           <PhotoPanel person={person} canManage={canManage} />
+          {can('scan.read', type.id) && <PersonPresence personId={person.id} />}
           <History personId={person.id} type={type} />
         </div>
       </div>

@@ -49,6 +49,17 @@ describe('judgeScan', () => {
     ).toBe('VALID');
   });
 
+  it('lets everyone out whose card proves who they are', () => {
+    const leave = (scanned: ScannedCard | null): ScanResultName =>
+      judgeScan(scanned, STRICT, TODAY, 'EXIT');
+    expect(leave(card('DELIVERED', { status: 'BLOCKED' }))).toBe('VALID');
+    expect(leave(card('DELIVERED', { validTill: '2020-01-01' }))).toBe('VALID');
+    expect(leave(card('ASSIGNED'))).toBe('VALID');
+    expect(leave(card('LOST'))).toBe('LOST');
+    expect(leave(card('CANCELLED'))).toBe('CANCELLED');
+    expect(leave(null)).toBe('UNKNOWN');
+  });
+
   it('never lets a blocked person in, whatever the rules', () => {
     const blocked = card('ASSIGNED', { status: 'BLOCKED' });
     const loose = { allowExpired: true, allowUndelivered: true };

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { toApiError } from '@/lib/api/client';
 import { checkCard, type GateCheck } from './api';
+import type { GateMode } from './gate-modes';
 import { playResultSound } from './result-sound';
 
 export type GateState =
@@ -18,10 +19,15 @@ const REPEAT_MS = 1500;
 const RECENT_LENGTH = 5;
 
 /** Checks scanned numbers and keeps what the gate screen shows. */
-export function useGateChecks(hasSound: boolean) {
+export function useGateChecks(mode: GateMode, hasSound: boolean) {
   const [state, setState] = useState<GateState>(READY);
   const [recent, setRecent] = useState<GateCheck[]>([]);
-  const latest = useRef({ turn: 0, number: '', at: 0 });
+  const latest = useRef<{ turn: number; number: string; mode: GateMode; at: number }>({
+    turn: 0,
+    number: '',
+    mode,
+    at: 0,
+  });
 
   useEffect(() => {
     if (state.step !== 'checked' && state.step !== 'failed') return;
@@ -31,15 +37,15 @@ export function useGateChecks(hasSound: boolean) {
 
   const check = async (number: string) => {
     const now = Date.now();
-    const { turn: lastTurn, number: lastNumber, at } = latest.current;
-    if (number === lastNumber && now - at < REPEAT_MS) return;
+    const { turn: lastTurn, at, ...last } = latest.current;
+    if (number === last.number && mode === last.mode && now - at < REPEAT_MS) return;
     const turn = lastTurn + 1;
-    latest.current = { turn, number, at: now };
+    latest.current = { turn, number, mode, at: now };
 
     setState({ step: 'checking' });
     let next: GateState;
     try {
-      const result = await checkCard(number);
+      const result = await checkCard({ rfidNumber: number, mode });
       setRecent((checks) => [result, ...checks].slice(0, RECENT_LENGTH));
       next = { step: 'checked', check: result };
     } catch (cause) {

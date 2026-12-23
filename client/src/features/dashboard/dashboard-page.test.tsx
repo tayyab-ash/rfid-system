@@ -5,7 +5,7 @@ import { renderApp } from '@/test/render-app';
 import { API, me, server } from '@/test/server';
 import type { Dashboard } from './api';
 
-const EMPTY: Dashboard = { people: null, cards: null, payments: null, gate: null };
+const EMPTY: Dashboard = { people: null, cards: null, payments: null, gate: null, inside: null };
 
 function signIn(permissions: string[], dashboard: Partial<Dashboard> = {}) {
   server.use(
@@ -27,6 +27,7 @@ describe('dashboard', () => {
         ],
       },
       gate: [{ date: '2026-01-02', allowed: 40, refused: 2 }],
+      inside: 87,
     });
     const { user } = renderApp('/');
     expect(await screen.findByRole('heading', { name: 'Overview' })).toBeInTheDocument();
@@ -41,6 +42,7 @@ describe('dashboard', () => {
       'href',
       '/cards?status=DELIVERED',
     );
+    expect(screen.getByText('87')).toBeInTheDocument();
     // Without person.read there are no numbers about people
     expect(screen.queryByText('Students')).not.toBeInTheDocument();
 

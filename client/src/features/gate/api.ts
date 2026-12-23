@@ -8,7 +8,7 @@ type Schemas = components['schemas'];
 export type GateCheck = Schemas['GateCheckDto'];
 export type Scan = Schemas['ScanDto'];
 export type ScanResult = Scan['result'];
-export type ScanFilter = 'q' | 'result' | 'deviceId' | 'personId' | 'from' | 'to';
+export type ScanFilter = 'q' | 'result' | 'direction' | 'deviceId' | 'personId' | 'from' | 'to';
 export type Device = Schemas['DeviceDto'];
 export type DeviceValues = Schemas['SaveDeviceDto'];
 export type DeviceKey = Schemas['DeviceKeyDto'];
@@ -21,8 +21,8 @@ const GATE_RULES_KEY = ['gate-rules'];
 /** Give up rather than leave someone waiting at the gate. */
 const CHECK_TIMEOUT_MS = 8000;
 
-export const checkCard = async (rfidNumber: string) =>
-  (await api.post<GateCheck>('/scans', { rfidNumber }, { timeout: CHECK_TIMEOUT_MS })).data;
+export const checkCard = async (values: Schemas['CheckCardDto']) =>
+  (await api.post<GateCheck>('/scans', values, { timeout: CHECK_TIMEOUT_MS })).data;
 
 export const useScans = (params: TableParams<ScanFilter>) =>
   useQuery({
