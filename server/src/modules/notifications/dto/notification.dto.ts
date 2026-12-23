@@ -9,6 +9,7 @@ export const NOTIFICATION_KINDS = [
   'URGENT_CARD',
   'CARD_REFUSED',
   'BLOCKED_LEFT',
+  'PHOTO_SUBMITTED',
 ] as const;
 export type NotificationKindName = (typeof NOTIFICATION_KINDS)[number];
 

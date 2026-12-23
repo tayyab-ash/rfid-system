@@ -14,6 +14,7 @@ const MIN_SELECTION = 48;
 type CropPhotoDialogProps = {
   image: Blob;
   isSaving: boolean;
+  saveLabel?: string;
   onSave: (photo: File) => void;
   onClose: () => void;
 };
@@ -23,7 +24,7 @@ type CropPhotoDialogProps = {
  * square, like the photo everywhere in the app, so what is chosen here is
  * exactly what is shown. Render it only while open.
  */
-export function CropPhotoDialog({ image, isSaving, onSave, onClose }: CropPhotoDialogProps) {
+export function CropPhotoDialog({ image, isSaving, saveLabel = 'Save photo', onSave, onClose }: CropPhotoDialogProps) {
   const url = useObjectUrl(image);
   const photo = useRef<HTMLImageElement>(null);
   const [selection, setSelection] = useState<PercentCrop>();
@@ -91,7 +92,7 @@ export function CropPhotoDialog({ image, isSaving, onSave, onClose }: CropPhotoD
           Cancel
         </Button>
         <Button disabled={!selection || isBroken || isSaving} onClick={() => void save()}>
-          {isSaving ? 'Saving…' : 'Save photo'}
+          {isSaving ? 'Saving…' : saveLabel}
         </Button>
       </div>
     </Dialog>

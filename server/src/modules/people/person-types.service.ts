@@ -12,6 +12,7 @@ const toDto = (row: PersonType): PersonTypeDto => ({
   name: row.name,
   pluralName: row.pluralName,
   isActive: row.isActive,
+  hasPortal: row.hasPortal,
   ...readSettings(row),
 });
 
@@ -152,6 +153,7 @@ function toData(
     name: dto.name,
     pluralName: dto.pluralName,
     isActive: dto.isActive,
+    hasPortal: dto.hasPortal,
     fields: dto.fields.map((setting) => ({
       field: setting.field,
       // Everyone needs an identifier; it is how they are found and imported

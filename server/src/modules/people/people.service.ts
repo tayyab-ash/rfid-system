@@ -21,6 +21,7 @@ import type { Permission } from '../../common/permissions';
 import { toSafeWebp } from '../../common/storage/images';
 import { StorageService } from '../../common/storage/storage.service';
 import { PrismaService } from '../../prisma/prisma.service';
+import { toActorName } from '../cards/card-mapping';
 import type {
   BlockedCountDto,
   CardSummary,
@@ -37,7 +38,7 @@ import type { PersonField, PersonTypeSettings } from './person-fields';
 import { PersonTypesService } from './person-types.service';
 import { checkPerson, fitProgram, PersonValues } from './person-rules';
 
-const PHOTO_MAX_SIZE = 800;
+export const PHOTO_MAX_SIZE = 800;
 const HISTORY_LENGTH = 50;
 
 const INCLUDE = {
@@ -281,7 +282,7 @@ export class PeopleService {
   }
 
   async remove(actor: AuthUser, id: string): Promise<void> {
-    const person = await this.prisma.$transaction(async (tx) => {
+    await this.prisma.$transaction(async (tx) => {
       const person = await this.find(tx, actor, id, 'person.delete');
       if ((await tx.card.count({ where: { personId: id } })) > 0) {
         throw new AppException(
@@ -299,9 +300,9 @@ export class PeopleService {
         },
         tx,
       );
-      return person;
     });
-    await this.removePhotoFile(person);
+    // Also a photo from the portal that waits for approval
+    await this.storage.removeFolder(`people/${id}`);
   }
 
   /** Changes all of them or, when one is not allowed, none. */
@@ -382,8 +383,7 @@ export class PeopleService {
     return entries.map((entry) => ({
       id: String(entry.id),
       action: entry.action,
-      actorName:
-        entry.actor && `${entry.actor.firstName} ${entry.actor.lastName}`,
+      actorName: toActorName(entry),
       changedFields:
         entry.action === 'person.updated'
           ? Object.keys((entry.after ?? {}) as object)

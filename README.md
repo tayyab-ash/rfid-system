@@ -53,6 +53,21 @@ The steps are in `server/src/modules/cards/card-state.ts`. Only `card.override` 
 - **Request cards** (`/request-cards`) requests first cards for up to 500 people at once. People who could not get one are listed with the reason.
 - **Drafts:** while someone new is added, the form is kept as a draft on the server, for that user only. Drafts are under the Drafts button on the people list and are deleted after 30 days.
 
+## Self-service portal
+
+At `/my`, cardholders see their card, report it lost, request a reprint, download the voucher and send a new photo. It is off until someone switches it on for a person type, under Person types.
+
+- **Signing in** takes the ID number and the email on record, then a code sent to that email. Whoever reads that inbox can cancel the card, so the emails on record must be correct. The page says when the ID number does not exist or the email is not the one on record, and only sends a code when both are right. With `MAIL_DRIVER=log` the code is in the server console.
+- **Sessions** last 7 days. They end at once when staff change the email or switch the portal off. They have cookies and tables of their own (`server/src/modules/portal/`), so a cardholder can never reach a route for staff.
+- **Limits:** 30 seconds between codes, 5 unused codes an hour and 10 a day for the same details, 5 guesses for each code, and 20 tries in 15 minutes for one ID number.
+- **Photos** wait under "Photos to approve" for someone with `person.manage`. The current photo stays in use until then.
+- **Emails:** cardholders of a type with the portal switched on get one when their card is requested, paid, printed, ready to collect, handed over, reported lost or cancelled, and when staff correct its status. They wait in `card_emails` and are sent in the background, about 90 a minute, with new tries for about 21 hours. Nobody without an email on record gets one.
+- **Cancelled requests** show with the reason staff gave, until there is a newer request. So write it for the cardholder.
+- **Blocked people** can only look and report a loss.
+- **Many people behind one address**, as on a campus network, share `RATE_LIMIT_LIMIT`. Raise it if they see "Too many attempts".
+
+What cardholders do is marked "Cardholder" in the history and the audit log.
+
 ## Card and voucher designs
 
 A design is an HTML file, or a ZIP with the HTML, its images and fonts. Import it on the Designs screen, which lists every placeholder, then choose it under Card types (cards) or Bank details (vouchers). The files in `server/prisma/seeds/designs/` are good examples to start from.
@@ -107,7 +122,7 @@ Whoever wants out may leave, even with an expired card or when blocked, so that 
 ## Conventions
 
 - New screens follow [docs/DESIGN.md](docs/DESIGN.md).
-- Every API route declares who may use it: `@Can('user.read')`, `@SignedIn()` or `@Public()`. A route with none is refused, and a test fails.
+- Every API route declares who may use it: `@Can('user.read')`, `@SignedIn()`, `@ForCardholders()`, `@ForDevices()` or `@Public()`. A route with none is refused, and a test fails.
 - Permissions are listed in `server/src/common/permissions.ts`. Add one there and it appears in the roles screen. The Super Admin role has new permissions automatically; add them to the other starting roles in `server/prisma/seeds/roles.ts`.
 - Some permissions can be limited to a person type, such as `person.read` for students only. Routes using them must also check the type, with `assertCan()` or `permittedTypes()`.
 - What is recorded about a kind of person (student, employee, visitor) is set on the Person types screen. `checkPerson()` in `server/src/modules/people/person-rules.ts` is the only place that checks it; the form and the import both use it.

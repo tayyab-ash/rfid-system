@@ -51,6 +51,13 @@ export const toFullName = (
   user: { firstName: string; lastName: string } | null,
 ): string | null => user && `${user.firstName} ${user.lastName}`;
 
+/** Who did what an entry of the audit log says. Null for the system. */
+export const toActorName = (entry: {
+  actor: { firstName: string; lastName: string } | null;
+  byCardholder: boolean;
+}): string | null =>
+  entry.byCardholder ? 'Cardholder' : toFullName(entry.actor);
+
 export const toCardDto = (row: CardRow): CardDto => ({
   id: row.id,
   cardNumber: row.cardNumber,

@@ -4,6 +4,7 @@ import { AuditService } from '../../common/audit/audit.service';
 import {
   assertCan,
   AuthUser,
+  Cardholder,
   limitedTo,
   permittedTypes,
 } from '../../common/auth-user';
@@ -28,6 +29,7 @@ import {
 } from './card-mapping';
 import { PRINT_INCLUDE } from './card-values';
 import { VOUCHER_COLUMNS } from './export-columns';
+import { CardEmailsService } from './card-emails.service';
 import { CardsService } from './cards.service';
 import type {
   PayVoucherDto,
@@ -71,6 +73,7 @@ export class VouchersService {
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
     private readonly exports: ExportService,
+    private readonly emails: CardEmailsService,
   ) {}
 
   async list(actor: AuthUser, query: VoucherQueryDto): Promise<VoucherPageDto> {
@@ -190,6 +193,7 @@ export class VouchersService {
         subject: card.person.fullName,
         entityId: card.id,
       });
+      await this.emails.queue(tx, [card.id], 'PAID');
       if (card.priority === 'URGENT') {
         await this.cards.notifyUrgent(tx, card.id, card.person);
       }
@@ -201,7 +205,7 @@ export class VouchersService {
 
   /** For those who hand it out, and for those who collect the money. */
   async printFile(
-    actor: AuthUser,
+    actor: AuthUser | Cardholder,
     id: string,
   ): Promise<{ fileName: string; data: Buffer }> {
     const voucher = await this.prisma.voucher.findUnique({
@@ -209,8 +213,12 @@ export class VouchersService {
       include: { card: { include: PRINT_INCLUDE } },
     });
     if (!voucher) throw new AppException('NOT_FOUND');
-    const { typeId } = voucher.card.person;
-    if (!canSeeVoucher(actor, typeId)) throw new AppException('FORBIDDEN');
+    const { person } = voucher.card;
+    if ('personId' in actor) {
+      if (actor.personId !== person.id) throw new AppException('NOT_FOUND');
+    } else if (!canSeeVoucher(actor, person.typeId)) {
+      throw new AppException('FORBIDDEN');
+    }
 
     const { voucherDesignId } = await this.settings.getPayments();
     const design =

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { FullPageSpinner } from '@/components/shared/states';
-import { useMe, type OtpSent } from './api';
+import { useMe, useResendCode, useVerifyCode, type OtpSent } from './api';
 import { Badge } from './badge';
 import { CodeForm } from './code-form';
 import { PasswordForm } from './password-form';
@@ -22,10 +22,37 @@ export function SignInPage() {
   return (
     <Badge side={sent ? 'back' : 'front'}>
       {sent ? (
-        <CodeForm sent={sent} onResent={setSent} onBack={() => setSent(null)} />
+        <StaffCode sent={sent} onResent={setSent} onBack={() => setSent(null)} />
       ) : (
         <PasswordForm onSent={setSent} />
       )}
     </Badge>
+  );
+}
+
+type StaffCodeProps = { sent: OtpSent; onResent: (sent: OtpSent) => void; onBack: () => void };
+
+function StaffCode({ sent, onResent, onBack }: StaffCodeProps) {
+  const verify = useVerifyCode();
+  const resend = useResendCode();
+  return (
+    <CodeForm
+      description={`We emailed a 6-digit code to ${sent.destination}.`}
+      resendAt={sent.resendAt}
+      error={verify.error ?? resend.error}
+      isVerifying={verify.isPending}
+      isResending={resend.isPending}
+      // On success the signed-in user is loaded and SignInPage moves on
+      onSubmit={(code, onRefused) => {
+        resend.reset();
+        verify.mutate(code, { onError: onRefused });
+      }}
+      onResend={() => {
+        verify.reset();
+        resend.mutate(undefined, { onSuccess: onResent });
+      }}
+      backLabel="Use another account"
+      onBack={onBack}
+    />
   );
 }

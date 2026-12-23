@@ -8,6 +8,8 @@ export type RequestContext = {
   userAgent?: string;
   /** Set by AuthGuard once the session is verified. */
   userId?: string;
+  /** Set by AuthGuard for a request from the self-service portal. */
+  isCardholder?: boolean;
   /** The browser tab that made the request, if it is connected. */
   socketId?: string;
   /** Kinds of records it changed. Sent to all browsers when it succeeds. */

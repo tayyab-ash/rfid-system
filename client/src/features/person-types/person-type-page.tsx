@@ -33,6 +33,7 @@ const schema = z.object({
   name: z.string().trim().min(1, 'Enter a name').max(40, 'Use at most 40 characters'),
   pluralName: z.string().trim().min(1, 'Enter the plural').max(40, 'Use at most 40 characters'),
   isActive: z.boolean(),
+  hasPortal: z.boolean(),
   fields: z.array(
     z.object({
       field: z.custom<FieldSetting['field']>(),
@@ -110,6 +111,7 @@ function Editor({ type }: { type: PersonType | null }) {
       name: type?.name ?? '',
       pluralName: type?.pluralName ?? '',
       isActive: type?.isActive ?? true,
+      hasPortal: type?.hasPortal ?? false,
       fields: (type?.fields ?? DEFAULT_FIELDS).map((field) => ({ ...field, mask: field.mask ?? '' })),
       customFields: (type?.customFields ?? []).map((field) => ({ ...field, options: field.options.join(', ') })),
     },
@@ -174,6 +176,18 @@ function Editor({ type }: { type: PersonType | null }) {
               <CheckRow
                 label="Active"
                 hint="Inactive types disappear from the menu. Their people are kept."
+                checked={field.value}
+                onChange={field.onChange}
+              />
+            )}
+          />
+          <Controller
+            control={form.control}
+            name="hasPortal"
+            render={({ field }) => (
+              <CheckRow
+                label="Self-service portal"
+                hint={`At ${window.location.origin}/my they see their card, report it lost, request a reprint and send a photo. They also get an email at each step of their card. They sign in with the email address on record, so check that these are correct.`}
                 checked={field.value}
                 onChange={field.onChange}
               />

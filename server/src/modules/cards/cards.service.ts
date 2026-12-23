@@ -8,8 +8,13 @@ import type {
 } from '../../../generated/prisma/client';
 import { AuditService } from '../../common/audit/audit.service';
 import { toDbDate, today, toPrintDate } from '../../common/dates';
-import { assertCan, limitedTo, permittedTypes } from '../../common/auth-user';
-import type { AuthUser } from '../../common/auth-user';
+import {
+  assertCan,
+  assertCanFor,
+  limitedTo,
+  permittedTypes,
+} from '../../common/auth-user';
+import type { AuthUser, Cardholder } from '../../common/auth-user';
 import { AppException } from '../../common/errors/app.exception';
 import {
   ExportFormat,
@@ -23,8 +28,9 @@ import { Copy, DesignsService } from '../designs/designs.service';
 import { photoKey } from '../people/people.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import { SettingsService } from '../settings/settings.service';
+import { CardEmailsService } from './card-emails.service';
 import { CARD_COLUMNS } from './export-columns';
-import { CARD_INCLUDE, toCardDto, toFullName } from './card-mapping';
+import { CARD_INCLUDE, toActorName, toCardDto } from './card-mapping';
 import {
   columnsToClear,
   IN_PROGRESS,
@@ -71,6 +77,7 @@ export class CardsService {
     private readonly audit: AuditService,
     private readonly notifications: NotificationsService,
     private readonly exports: ExportService,
+    private readonly emails: CardEmailsService,
   ) {}
 
   async list(actor: AuthUser, query: CardQueryDto): Promise<Page<CardDto>> {
@@ -180,14 +187,17 @@ export class CardsService {
     return entries.map((entry) => ({
       id: String(entry.id),
       action: entry.action,
-      actorName: toFullName(entry.actor),
+      actorName: toActorName(entry),
       note: (entry.after as { note?: string } | null)?.note ?? null,
       createdAt: entry.createdAt,
     }));
   }
 
   /** Asks for a first card or, with a cause, for one that replaces it. */
-  async request(actor: AuthUser, dto: RequestCardDto): Promise<CardDto> {
+  async request(
+    actor: AuthUser | Cardholder,
+    dto: RequestCardDto,
+  ): Promise<CardDto> {
     const { currency } = await this.settings.getPayments();
     return this.prisma.$transaction(async (tx) => {
       // Two requests for the same person wait for each other
@@ -198,7 +208,7 @@ export class CardsService {
         where: { id: dto.personId },
         include: { session: { select: { name: true } } },
       });
-      assertCan(actor, 'card.request', person.typeId);
+      assertCanFor(actor, 'card.request', person);
       if (person.status === 'BLOCKED') {
         throw new AppException(
           'CONFLICT',
@@ -252,7 +262,7 @@ export class CardsService {
           validTill: validTill ? toDbDate(validTill) : null,
           reprintCause: dto.reprintCause ?? null,
           notes: dto.notes ?? null,
-          requestedById: actor.id,
+          requestedById: 'personId' in actor ? null : actor.id,
         },
       });
       const isCharged =
@@ -267,6 +277,7 @@ export class CardsService {
         await this.notifyUrgent(tx, id, person);
       }
       await this.record(tx, 'card.requested', id, { note: dto.notes });
+      await this.emails.queue(tx, [id], 'PENDING');
       return this.load(tx, id);
     });
   }
@@ -364,11 +375,9 @@ export class CardsService {
         data: { status: STEPS.print.to, printedAt: new Date() },
         select: { id: true },
       });
-      await this.recordAll(
-        tx,
-        'card.printed',
-        printed.map(({ id }) => id),
-      );
+      const printedIds = printed.map(({ id }) => id);
+      await this.recordAll(tx, 'card.printed', printedIds);
+      await this.emails.queue(tx, printedIds, 'PRINTED');
       return { changed: printed.length };
     });
   }
@@ -414,7 +423,11 @@ export class CardsService {
     });
   }
 
-  reportLost(actor: AuthUser, id: string, dto: CloseCardDto): Promise<CardDto> {
+  reportLost(
+    actor: AuthUser | Cardholder,
+    id: string,
+    dto: CloseCardDto,
+  ): Promise<CardDto> {
     return this.step(actor, id, 'lose', () => ({ note: dto.reason }));
   }
 
@@ -464,6 +477,7 @@ export class CardsService {
       await this.record(tx, 'card.corrected', id, {
         note: `${STATUS_NAMES[card.status]} → ${STATUS_NAMES[status]}: ${reason}`,
       });
+      await this.emails.queue(tx, [id], status);
       return this.load(tx, id);
     });
   }
@@ -494,7 +508,7 @@ export class CardsService {
 
   /** Checks access and runs one step, with any extra checks and columns. */
   private step(
-    actor: AuthUser,
+    actor: AuthUser | Cardholder,
     id: string,
     name: StepName,
     prepare: (
@@ -510,6 +524,9 @@ export class CardsService {
       assertStep(card, name);
       const { data, note } = await prepare(tx, card);
       await this.move(tx, card, name, note, data);
+      // Other notes are for staff only
+      const reason = name === 'cancel' ? note : null;
+      await this.emails.queue(tx, [id], STEPS[name].to, reason);
       return this.load(tx, id);
     });
   }
@@ -538,7 +555,7 @@ export class CardsService {
 
   private async find(
     db: Tx,
-    actor: AuthUser,
+    actor: AuthUser | Cardholder,
     id: string,
     permission: Permission,
   ): Promise<CardWithPerson> {
@@ -547,7 +564,7 @@ export class CardsService {
       include: { person: true },
     });
     if (!card) throw new AppException('NOT_FOUND');
-    assertCan(actor, permission, card.person.typeId);
+    assertCanFor(actor, permission, card.person);
     return card;
   }
 

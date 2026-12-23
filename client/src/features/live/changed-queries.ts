@@ -12,7 +12,7 @@ const QUERIES: Record<string, QueryKey[]> = {
   import: [['imports']],
   notification: [['notifications']],
   // Lists of cards and scans show people as well
-  person: [['people'], ['cards'], ['presence'], ['dashboard']],
+  person: [['people'], ['photo-submissions'], ['cards'], ['presence'], ['dashboard']],
   person_type: [['person-types']],
   // What a user may do can change with their roles
   role: [['roles'], ['users'], ME_KEY],

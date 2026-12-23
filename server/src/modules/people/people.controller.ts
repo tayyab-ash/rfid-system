@@ -34,7 +34,7 @@ import {
 } from './dto/person.dto';
 import { PeopleService } from './people.service';
 
-const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+export const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
 
 @Controller('people')
 export class PeopleController {

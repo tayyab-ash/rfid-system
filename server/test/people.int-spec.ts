@@ -317,6 +317,7 @@ describe('people', () => {
       name: 'Visitor',
       pluralName: 'Visitors',
       isActive: true,
+      hasPortal: false,
       fields: [
         { field: 'identifier', use: 'hidden', label: 'Pass No' },
         { field: 'phone', use: 'required', label: 'Mobile' },
