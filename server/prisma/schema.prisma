@@ -276,6 +276,7 @@ model Person {
   session      AcademicSession? @relation(fields: [sessionId], references: [id], onDelete: NoAction)
   cards        Card[]
   scans        Scan[]
+  presence     Presence?
 
   @@unique([typeId, identifier])
   @@unique([typeId, nationalId])
@@ -493,20 +494,37 @@ model Voucher {
 }
 
 /// A reader at a gate that checks cards by itself, through the device API
+/// What a scan at a gate means
+enum GateMode {
+  /// Only checks the card
+  CHECK
+  ENTRY
+  EXIT
+  /// Lets people in, and those who are inside out
+  BOTH
+}
+
+enum ScanDirection {
+  ENTRY
+  EXIT
+}
+
 model Device {
-  id         String    @id @default(uuid()) @db.Uuid
+  id         String     @id @default(uuid()) @db.Uuid
   /// Where it is, such as "Main gate"
-  name       String    @unique
+  name       String     @unique
   /// The key itself is shown once and never stored
-  keyHash    String    @unique @map("key_hash")
+  keyHash    String     @unique @map("key_hash")
   /// Its last characters, to tell keys apart
-  keyHint    String    @map("key_hint")
-  isActive   Boolean   @default(true) @map("is_active")
+  keyHint    String     @map("key_hint")
+  isActive   Boolean    @default(true) @map("is_active")
+  mode       GateMode   @default(CHECK)
   /// Updated at most once a minute
-  lastSeenAt DateTime? @map("last_seen_at") @db.Timestamptz(3)
-  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt  DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+  lastSeenAt DateTime?  @map("last_seen_at") @db.Timestamptz(3)
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
   scans      Scan[]
+  presences  Presence[]
 
   @@map("devices")
 }
@@ -525,20 +543,22 @@ enum ScanResult {
 
 /// One check at a gate. Append-only.
 model Scan {
-  id         BigInt     @id @default(autoincrement())
+  id         BigInt         @id @default(autoincrement())
   /// As normalized for cards: upper case, without separators
-  rfidNumber String     @map("rfid_number")
+  rfidNumber String         @map("rfid_number")
   result     ScanResult
-  cardId     String?    @map("card_id") @db.Uuid
-  personId   String?    @map("person_id") @db.Uuid
+  /// Null when the gate only checks cards, or could not tell
+  direction  ScanDirection?
+  cardId     String?        @map("card_id") @db.Uuid
+  personId   String?        @map("person_id") @db.Uuid
   /// Either the reader, or the person who checked it on the gate screen
-  deviceId   String?    @map("device_id") @db.Uuid
-  userId     String?    @map("user_id") @db.Uuid
-  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  card       Card?      @relation(fields: [cardId], references: [id], onDelete: NoAction)
-  person     Person?    @relation(fields: [personId], references: [id], onDelete: NoAction)
-  device     Device?    @relation(fields: [deviceId], references: [id], onDelete: NoAction)
-  user       User?      @relation(fields: [userId], references: [id], onDelete: SetNull)
+  deviceId   String?        @map("device_id") @db.Uuid
+  userId     String?        @map("user_id") @db.Uuid
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  card       Card?          @relation(fields: [cardId], references: [id], onDelete: NoAction)
+  person     Person?        @relation(fields: [personId], references: [id], onDelete: NoAction)
+  device     Device?        @relation(fields: [deviceId], references: [id], onDelete: NoAction)
+  user       User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
 
   @@index([createdAt])
   @@index([personId, createdAt])
@@ -549,6 +569,21 @@ model Scan {
   @@map("scans")
 }
 
+/// Who is inside. Kept apart from the scans, because old scans are deleted.
+model Presence {
+  personId  String   @id @map("person_id") @db.Uuid
+  /// The same moment as the scan
+  enteredAt DateTime @map("entered_at") @db.Timestamptz(3)
+  /// Null when they came in past the gate screen
+  deviceId  String?  @map("device_id") @db.Uuid
+  person    Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+  device    Device?  @relation(fields: [deviceId], references: [id], onDelete: SetNull)
+
+  @@index([enteredAt])
+  @@index([deviceId])
+  @@map("presences")
+}
+
 enum NotificationKind {
   IMPORT_DONE
   IMPORT_FAILED
@@ -557,6 +592,8 @@ enum NotificationKind {
   URGENT_CARD
   /// A lost card, or the card of a blocked person, was used at a gate
   CARD_REFUSED
+  /// A blocked person was let out
+  BLOCKED_LEFT
 }
 
 /// Something one user should know. The client turns it into a sentence.

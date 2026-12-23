@@ -3,6 +3,7 @@ import { card } from './cards';
 
 export const gateCheck = (changes: Partial<GateCheck> = {}): GateCheck => ({
   result: 'VALID',
+  direction: null,
   rfidNumber: 'AAAA',
   person: {
     fullName: 'Ada Lovelace',
@@ -21,6 +22,7 @@ export const gateCheck = (changes: Partial<GateCheck> = {}): GateCheck => ({
 export const scan = (changes: Partial<Scan> = {}): Scan => ({
   id: '1',
   result: 'VALID',
+  direction: null,
   rfidNumber: 'AAAA',
   cardId: 'card-1',
   person: card().person,
@@ -34,6 +36,7 @@ export const device = (changes: Partial<Device> = {}): Device => ({
   id: 'device-1',
   name: 'Main gate',
   isActive: true,
+  mode: 'CHECK',
   keyHint: 'wxyz',
   lastSeenAt: null,
   createdAt: '2026-01-01T00:00:00Z',

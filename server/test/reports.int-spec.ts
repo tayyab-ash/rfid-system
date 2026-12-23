@@ -5,6 +5,7 @@ import type {
   CardType,
   Person,
   PersonType,
+  Prisma,
   Program,
 } from '../generated/prisma/client';
 import { today } from '../src/common/dates';
@@ -173,6 +174,58 @@ describe('reports', () => {
       .expect(400);
   });
 
+  it('measures time inside, and guesses nothing without an exit', async () => {
+    const ada = await createPerson({ fullName: 'Ada' });
+    const grace = await createPerson({ fullName: 'Grace' });
+    const move = (
+      personId: string,
+      direction: 'ENTRY' | 'EXIT',
+      time: string,
+    ): Prisma.ScanCreateManyInput => ({
+      personId,
+      direction,
+      createdAt: new Date(time),
+      rfidNumber: 'AAAA',
+      result: 'VALID',
+    });
+    await harness.prisma.scan.createMany({
+      data: [
+        move(ada.id, 'ENTRY', '2026-01-01T04:00:00Z'),
+        move(ada.id, 'EXIT', '2026-01-01T05:30:00Z'),
+        // Goes on after midnight in Karachi, and counts on the day it began
+        move(ada.id, 'ENTRY', '2026-01-01T18:00:00Z'),
+        move(ada.id, 'EXIT', '2026-01-01T20:00:00Z'),
+        move(grace.id, 'ENTRY', '2026-01-01T04:00:00Z'),
+        move(grace.id, 'ENTRY', '2026-01-01T09:00:00Z'),
+        move(grace.id, 'EXIT', '2026-01-01T10:00:00Z'),
+      ],
+    });
+    const { browser } = await harness.signInWith(['report.read']);
+    const period = 'from=2026-01-01&to=2026-01-01';
+    const movement = await browser
+      .get(`/api/v1/reports/movement?${period}`)
+      .expect(200);
+    expect(movement.body.days).toEqual([
+      { date: '2026-01-01', entries: 4, exits: 2 },
+    ]);
+    expect(movement.body.hours).toHaveLength(24);
+    expect(movement.body.hours[9]).toEqual({ hour: 9, entries: 2, exits: 0 });
+
+    const path = `/api/v1/reports/time-inside?${period}`;
+    const { body } = await browser.get(path).expect(200);
+    expect(body.total).toBe(2);
+    expect(body.items).toMatchObject([
+      { fullName: 'Ada', visits: 2, minutes: 210, missedExits: 0 },
+      { fullName: 'Grace', visits: 2, minutes: 60, missedExits: 1 },
+    ]);
+    expect((await browser.get(`${path}&q=grace`)).body.total).toBe(1);
+    const other = await harness.signInWith([`report.read:${randomUUID()}`]);
+    expect((await other.browser.get(path)).body.total).toBe(0);
+    await browser
+      .get(`/api/v1/reports/time-inside/export/csv?${period}`)
+      .expect(403);
+  });
+
   it('adds up payments by month', async () => {
     const card = await createCard(await createPerson(), 'PENDING');
     await harness.prisma.voucher.create({
@@ -222,6 +275,7 @@ describe('reports', () => {
       cards: null,
       payments: null,
       gate: null,
+      inside: null,
     });
 
     const hr = await harness.signInWith([

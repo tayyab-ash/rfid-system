@@ -3,13 +3,15 @@ import { formatDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 
 type Series = { label: string; color: 'bg-chart-1' | 'bg-chart-2' };
-type Day = {
-  /** "YYYY-MM-DD" */
-  date: string;
-  /** One for each series, in the same order. */
-  values: number[];
+/** One value for each series, in the same order. */
+type Bar = { values: number[]; label: string; shortLabel: string };
+type BarChartProps = {
+  title: string;
+  series: Series[];
+  bars: Bar[];
+  /** What one bar stands for, as "day". */
+  unit: 'day' | 'hour';
 };
-type DayChartProps = { title: string; series: Series[]; days: Day[] };
 
 /** The next round number at or above the highest bar, so the axis is easy to read. */
 function roundUp(value: number): number {
@@ -22,17 +24,49 @@ const shortDate = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 's
 const formatShort = (iso: string) => shortDate.format(new Date(`${iso}T00:00:00Z`));
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);
 
-/**
- * One bar for each day, stacked when there are several series. Point at a day
- * or use the arrow keys to read its numbers; all of them are in the table below.
- */
+type DayChartProps = {
+  title: string;
+  series: Series[];
+  /** The dates are "YYYY-MM-DD". */
+  days: { date: string; values: number[] }[];
+};
+
 export function DayChart({ title, series, days }: DayChartProps) {
+  const bars = days.map(({ date, values }) => ({ values, label: formatDate(date), shortLabel: formatShort(date) }));
+  return <BarChart title={title} series={series} bars={bars} unit="day" />;
+}
+
+const clock = new Intl.DateTimeFormat(undefined, { timeStyle: 'short', timeZone: 'UTC' });
+const formatHour = (hour: number) => clock.format(new Date(Date.UTC(2000, 0, 1, hour)));
+
+type HourChartProps = {
+  title: string;
+  series: Series[];
+  /** From 0 to 23. */
+  hours: { hour: number; values: number[] }[];
+};
+
+/** The hours of a day, added up over a period. */
+export function HourChart({ title, series, hours }: HourChartProps) {
+  const bars = hours.map(({ hour, values }) => ({
+    values,
+    label: `${formatHour(hour)} – ${formatHour(hour + 1)}`,
+    shortLabel: formatHour(hour),
+  }));
+  return <BarChart title={title} series={series} bars={bars} unit="hour" />;
+}
+
+/**
+ * One bar for each day or hour, stacked when there are several series. Point at
+ * a bar or use the arrow keys to read its numbers; all of them are in the table below.
+ */
+function BarChart({ title, series, bars, unit }: BarChartProps) {
   const id = useId();
   const [active, setActive] = useState<number | null>(null);
-  const top = roundUp(Math.max(0, ...days.map(({ values }) => sum(values))));
+  const top = roundUp(Math.max(0, ...bars.map(({ values }) => sum(values))));
   const move = (step: number) =>
-    setActive((index) => Math.min(days.length - 1, Math.max(0, (index ?? days.length) + step)));
-  const shown = active === null ? undefined : days[active];
+    setActive((index) => Math.min(bars.length - 1, Math.max(0, (index ?? bars.length) + step)));
+  const shown = active === null ? undefined : bars[active];
 
   return (
     <figure aria-labelledby={id} className="flex flex-1 flex-col gap-3">
@@ -65,7 +99,7 @@ export function DayChart({ title, series, days }: DayChartProps) {
         <div className="flex min-w-0 flex-1 flex-col">
           <div
             role="group"
-            aria-label={`${title}. Use the arrow keys to go through the days.`}
+            aria-label={`${title}. Use the arrow keys to go through the ${unit}s.`}
             tabIndex={0}
             className="relative flex min-h-40 flex-1 items-stretch rounded-sm outline-none"
             onKeyDown={({ key }) => {
@@ -83,9 +117,9 @@ export function DayChart({ title, series, days }: DayChartProps) {
                 style={{ bottom: `${percent}%` }}
               />
             ))}
-            {days.map(({ date, values }, index) => (
+            {bars.map(({ label, values }, index) => (
               <div
-                key={date}
+                key={label}
                 className={cn('relative flex flex-1 items-end justify-center', active === index && 'bg-muted')}
                 onPointerEnter={() => setActive(index)}
               >
@@ -109,12 +143,12 @@ export function DayChart({ title, series, days }: DayChartProps) {
                 role="status"
                 className="bg-popover text-popover-foreground shadow-floating pointer-events-none absolute bottom-full z-10 mb-1 rounded-md border px-2.5 py-1.5 text-xs whitespace-nowrap"
                 style={
-                  active < days.length / 2
-                    ? { left: `${(active / days.length) * 100}%` }
-                    : { right: `${((days.length - 1 - active) / days.length) * 100}%` }
+                  active < bars.length / 2
+                    ? { left: `${(active / bars.length) * 100}%` }
+                    : { right: `${((bars.length - 1 - active) / bars.length) * 100}%` }
                 }
               >
-                <span className="text-muted-foreground block">{formatDate(shown.date)}</span>
+                <span className="text-muted-foreground block">{shown.label}</span>
                 {series.map(({ label, color }, part) => (
                   <span key={label} className="flex items-center gap-1.5">
                     <span className={cn('h-0.5 w-3', color)} />
@@ -126,9 +160,9 @@ export function DayChart({ title, series, days }: DayChartProps) {
             )}
           </div>
           <div aria-hidden className="text-muted-foreground mt-1.5 flex justify-between text-xs">
-            {days.length > 0 &&
-              [...new Set([0, Math.floor((days.length - 1) / 2), days.length - 1])].map((index) => (
-                <span key={index}>{formatShort(days[index].date)}</span>
+            {bars.length > 0 &&
+              [...new Set([0, Math.floor((bars.length - 1) / 2), bars.length - 1])].map((index) => (
+                <span key={index}>{bars[index].shortLabel}</span>
               ))}
           </div>
         </div>
@@ -140,7 +174,7 @@ export function DayChart({ title, series, days }: DayChartProps) {
           <table className="w-full tabular-nums">
             <thead>
               <tr className="text-start">
-                <th className="py-1 text-start font-medium">Day</th>
+                <th className="py-1 text-start font-medium">{unit === 'day' ? 'Day' : 'Hour'}</th>
                 {series.map(({ label }) => (
                   <th key={label} className="py-1 text-end font-medium">
                     {label}
@@ -149,9 +183,9 @@ export function DayChart({ title, series, days }: DayChartProps) {
               </tr>
             </thead>
             <tbody>
-              {days.map(({ date, values }) => (
-                <tr key={date} className="border-t">
-                  <td className="py-1">{formatDate(date)}</td>
+              {bars.map(({ label, values }) => (
+                <tr key={label} className="border-t">
+                  <td className="py-1">{label}</td>
                   {values.map((value, part) => (
                     <td key={series[part].label} className="py-1 text-end">
                       {value.toLocaleString()}

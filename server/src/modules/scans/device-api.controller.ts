@@ -6,7 +6,7 @@ import type { AuthDevice } from '../../common/auth-user';
 import { DEVICE_KEY_HEADER } from '../../common/guards/auth.guard';
 import { MINUTE_MS } from '../auth/auth-tokens';
 import { DeviceScanDto, DeviceStatusDto, SubmitScanDto } from './dto/scan.dto';
-import { SCAN_MESSAGES } from './judge-scan';
+import { toMessage } from './judge-scan';
 import { ScansService } from './scans.service';
 
 /** All a gate reader can do with its key. See "Gate readers" in the README. */
@@ -32,14 +32,16 @@ export class DeviceApiController {
     @CurrentDevice() device: AuthDevice,
     @Body() { rfidNumber }: SubmitScanDto,
   ): Promise<DeviceScanDto> {
-    const { result, card, scannedAt } = await this.scans.check(
+    const { result, direction, card, scannedAt } = await this.scans.check(
       { deviceId: device.id, place: device.name },
       rfidNumber,
+      device.mode,
     );
     return {
       allowed: result === 'VALID',
       result,
-      message: SCAN_MESSAGES[result],
+      direction,
+      message: toMessage(result, direction),
       person: card && {
         fullName: card.person.fullName,
         identifier: card.person.identifier,

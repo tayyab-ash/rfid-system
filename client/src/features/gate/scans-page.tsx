@@ -13,9 +13,10 @@ import { CardPerson } from '@/features/cards/card-bits';
 import { SavedViews } from '@/features/views/saved-views';
 import { formatDateTime } from '@/lib/format';
 import { useDeviceOptions, useScans, type Scan } from './api';
+import { DIRECTION_OPTIONS, DIRECTIONS } from './gate-modes';
 import { RESULT_OPTIONS, SCAN_RESULTS } from './scan-labels';
 
-const FILTERS = ['q', 'result', 'deviceId', 'personId', 'from', 'to'] as const;
+const FILTERS = ['q', 'result', 'direction', 'deviceId', 'personId', 'from', 'to'] as const;
 
 export function ScansPage() {
   const can = useCan();
@@ -53,6 +54,11 @@ export function ScansPage() {
         const { label, tone } = SCAN_RESULTS[row.original.result];
         return <StatusBadge tone={tone}>{label}</StatusBadge>;
       },
+    },
+    {
+      id: 'direction',
+      header: 'Direction',
+      cell: ({ row: { original: scan } }) => scan.direction && DIRECTIONS[scan.direction].label,
     },
     { id: 'department', header: 'Department', cell: ({ row }) => row.original.person?.departmentName },
     {
@@ -106,6 +112,12 @@ export function ScansPage() {
               value={params.result}
               options={RESULT_OPTIONS}
               onChange={(result) => setParams({ result })}
+            />
+            <FilterSelect
+              label="In and out"
+              value={params.direction}
+              options={DIRECTION_OPTIONS}
+              onChange={(direction) => setParams({ direction })}
             />
             {!!devices?.length && (
               <FilterSelect

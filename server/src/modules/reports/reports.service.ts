@@ -132,12 +132,7 @@ export class ReportsService {
     actor: AuthUser,
     { from, to }: GateReportQueryDto,
   ): Promise<GateReportDto> {
-    if (from > to || addDays(from, MAX_GATE_DAYS) < to) {
-      throw new AppException(
-        'BAD_REQUEST',
-        `Choose a period of at most ${MAX_GATE_DAYS} days.`,
-      );
-    }
+    assertPeriod(from, to);
     const types = permittedTypes(actor, 'report.read');
     const [days, reasons] = await Promise.all([
       this.countGateDays(types, from, to),
@@ -172,6 +167,16 @@ export class ReportsService {
         AND s.created_at < ${startOfDay(to, 1)} ${onlyTypes(types)}
       GROUP BY 1`;
     return fillDays(from, to, rows, { allowed: 0, refused: 0 });
+  }
+}
+
+/** Reports on scans read every scan in the period, so it has a limit. */
+export function assertPeriod(from: string, to: string): void {
+  if (from > to || addDays(from, MAX_GATE_DAYS) < to) {
+    throw new AppException(
+      'BAD_REQUEST',
+      `Choose a period of at most ${MAX_GATE_DAYS} days.`,
+    );
   }
 }
 

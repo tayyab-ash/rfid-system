@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { device, gateCheck, scan } from '@/test/gate';
 import { renderApp } from '@/test/render-app';
@@ -52,6 +52,53 @@ describe('gate screen', () => {
     await user.keyboard('AAAA{Enter}');
     expect(await screen.findByText('Not checked')).toBeInTheDocument();
     expect(screen.queryByText('Allowed')).not.toBeInTheDocument();
+  });
+});
+
+describe('entry and exit', () => {
+  it('sends what the gate screen is for, and remembers it', async () => {
+    signIn('gate.validate');
+    const sent: unknown[] = [];
+    server.use(
+      http.post(`${API}/scans`, async ({ request }) => {
+        sent.push(await request.json());
+        return HttpResponse.json(gateCheck({ direction: 'EXIT' }));
+      }),
+    );
+    const { user } = renderApp('/gate');
+    await user.click(await screen.findByRole('button', { name: 'Exit' }));
+    await user.keyboard('AAAA{Enter}');
+    expect(await within(screen.getByRole('status')).findByText('Left')).toBeInTheDocument();
+    expect(sent).toEqual([{ rfidNumber: 'AAAA', mode: 'EXIT' }]);
+
+    cleanup();
+    renderApp('/gate');
+    expect(await screen.findByRole('button', { name: 'Exit' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  it('warns on the evacuation list when people may be missing', async () => {
+    signIn('scan.read');
+    server.use(
+      http.get(`${API}/presence/roll-call`, () =>
+        HttpResponse.json({
+          people: [
+            {
+              id: 'person-1',
+              person: scan().person,
+              typeName: 'Student',
+              phone: '0300',
+              enteredAt: '2026-01-01T08:00:00Z',
+              deviceName: null,
+            },
+          ],
+          isComplete: false,
+          createdAt: '2026-01-01T09:00:00Z',
+        }),
+      ),
+    );
+    renderApp('/inside/print');
+    expect(await screen.findByRole('row', { name: /Ada Lovelace/ })).toBeInTheDocument();
+    expect(screen.getByRole('note')).toHaveTextContent('Not everyone may be on this list');
   });
 });
 

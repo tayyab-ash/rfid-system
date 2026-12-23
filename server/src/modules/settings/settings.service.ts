@@ -41,6 +41,7 @@ const GATE: Section<GateSettingsDto> = {
     allowExpired: z.boolean().default(false),
     allowUndelivered: z.boolean().default(false),
     keepScansMonths: z.number().nullable().default(null),
+    leaveAfterHours: z.number().nullable().default(24),
   }),
 };
 

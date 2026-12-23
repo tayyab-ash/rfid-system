@@ -8,12 +8,18 @@ import { DashboardService } from './dashboard.service';
 import { AuditLogPageDto, AuditLogQueryDto } from './dto/audit-log.dto';
 import { DashboardDto } from './dto/dashboard.dto';
 import {
+  MovementReportDto,
+  TimeInsidePageDto,
+  TimeInsideQueryDto,
+} from './dto/movement.dto';
+import {
   CardReportQueryDto,
   CardReportRowDto,
   GateReportDto,
   GateReportQueryDto,
   PaymentMonthDto,
 } from './dto/report.dto';
+import { MovementReportService } from './movement-report.service';
 import { ReportsService } from './reports.service';
 
 @Controller('dashboard')
@@ -30,7 +36,10 @@ export class DashboardController {
 
 @Controller('reports')
 export class ReportsController {
-  constructor(private readonly reports: ReportsService) {}
+  constructor(
+    private readonly reports: ReportsService,
+    private readonly movements: MovementReportService,
+  ) {}
 
   @Get('cards')
   @Can('report.read')
@@ -65,6 +74,35 @@ export class ReportsController {
     @Query() query: GateReportQueryDto,
   ): Promise<GateReportDto> {
     return this.reports.gate(actor, query);
+  }
+
+  /** People going in and out, by day and by hour. */
+  @Get('movement')
+  @Can('report.read')
+  getMovementReport(
+    @CurrentUser() actor: AuthUser,
+    @Query() query: GateReportQueryDto,
+  ): Promise<MovementReportDto> {
+    return this.movements.movement(actor, query);
+  }
+
+  @Get('time-inside')
+  @Can('report.read')
+  listTimeInside(
+    @CurrentUser() actor: AuthUser,
+    @Query() query: TimeInsideQueryDto,
+  ): Promise<TimeInsidePageDto> {
+    return this.movements.timeInside(actor, query);
+  }
+
+  @Get('time-inside/export/:format')
+  @Can('data.export')
+  exportTimeInside(
+    @CurrentUser() actor: AuthUser,
+    @Query() query: TimeInsideQueryDto,
+    @Format() format: ExportFormat,
+  ): Promise<StreamableFile> {
+    return this.movements.exportTimeInside(actor, query, format);
   }
 }
 

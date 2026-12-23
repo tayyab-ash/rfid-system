@@ -33,3 +33,10 @@ const longDate = new Intl.DateTimeFormat(undefined, {
 
 /** "Monday, 14 December" */
 export const formatLongDate = (iso: string): string => longDate.format(new Date(`${iso}T00:00:00Z`));
+
+/** "8 h 30 min" */
+export function formatDuration(minutes: number): string {
+  const hours = Math.floor(minutes / 60);
+  const rest = `${minutes % 60} min`;
+  return hours > 0 ? `${hours.toLocaleString()} h ${rest}` : rest;
+}

@@ -5,6 +5,7 @@ import {
   SetMetadata,
 } from '@nestjs/common';
 import type { Request } from 'express';
+import type { GateMode } from '../../generated/prisma/client';
 import { AppException } from './errors/app.exception';
 import {
   Grant,
@@ -24,7 +25,7 @@ export type AuthUser = {
 export type AuthenticatedRequest = Request & { user: AuthUser };
 
 /** A gate reader, signed in by its key instead of a session. */
-export type AuthDevice = { id: string; name: string };
+export type AuthDevice = { id: string; name: string; mode: GateMode };
 export type DeviceRequest = Request & { device: AuthDevice };
 
 const holds = (user: AuthUser, grant: Grant): boolean =>

@@ -4,5248 +4,6117 @@
  */
 
 export interface paths {
-    "/api/v1/health": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Returns 200 only when the database answers. */
-        get: operations["check"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/sign-in": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["signIn"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/resend-otp": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["resendOtp"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/verify-otp": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["verifyOtp"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/refresh": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["refresh"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/sign-out": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Public so that signing out still works after the access token expires. */
-        post: operations["signOut"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/forgot-password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Always succeeds, whether or not the account exists. */
-        post: operations["forgotPassword"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/set-password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Completes an emailed invite or reset link. */
-        post: operations["setPassword"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/change-password": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["changePassword"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/me": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getMe"];
-        put: operations["updateMe"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/sessions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listSessions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/auth/sessions/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["revokeSession"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/settings/branding": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Public because the sign-in page shows it. */
-        get: operations["getBranding"];
-        put: operations["saveBranding"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/settings/branding/logo": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The client adds ?v=<logoVersion>, so a cached copy is never outdated. */
-        get: operations["getLogo"];
-        put: operations["setLogo"];
-        post?: never;
-        delete: operations["removeLogo"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/settings/payments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getPaymentSettings"];
-        put: operations["savePaymentSettings"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/settings/gate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getGateSettings"];
-        put: operations["saveGateSettings"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/cards": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listCards"];
-        put?: never;
-        post: operations["requestCard"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/cards/bulk": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Needs card.request for each person, which the service checks. */
-        post: operations["requestCards"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/cards/export/{format}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["exportCards"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/cards/queues": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The numbers in the menu. Counts only what the user may handle. */
-        get: operations["countQueues"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/cards/print-file": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** One PDF with the chosen cards. Does not change their status. */
-        post: operations["downloadPrintFile"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/cards/printed": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["markCardsPrinted"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/cards/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getCard"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/cards/{id}/history": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getCardHistory"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/cards/{id}/rfid": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["assignRfid"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/cards/{id}/deliver": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["deliverCard"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/cards/{id}/lost": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["reportCardLost"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/cards/{id}/cancel": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["cancelCard"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/cards/{id}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["overrideCardStatus"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/card-types": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Open to everyone signed in: it fills forms and filters. */
-        get: operations["listCardTypes"];
-        put?: never;
-        post: operations["createCardType"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/card-types/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["updateCardType"];
-        post?: never;
-        delete: operations["deleteCardType"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vouchers": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listVouchers"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vouchers/export/{format}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["exportVouchers"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vouchers/{id}/pay": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["payVoucher"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/vouchers/{id}/pdf": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Needs card.request or payment.manage, which the service checks. */
-        get: operations["downloadVoucher"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/designs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listDesigns"];
-        put?: never;
-        /** Imports an .html file, or a .zip with one .html file and its images. */
-        post: operations["createDesign"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/designs/placeholders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Everything a design can show. */
-        get: operations["listPlaceholders"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/designs/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["updateDesign"];
-        post?: never;
-        delete: operations["deleteDesign"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/designs/{id}/file": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Sent as a download, so the browser never shows the HTML on our address. */
-        get: operations["downloadDesign"];
-        put: operations["replaceDesignFile"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/designs/{id}/preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["previewDesign"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/notifications": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listNotifications"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/notifications/read": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["markNotificationsRead"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/imports": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["createImport"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/imports/template": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["downloadTemplate"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/imports/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getImport"];
-        put?: never;
-        post?: never;
-        delete: operations["deleteImport"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/imports/{id}/rows": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listImportRows"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/imports/{id}/problems": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["downloadProblems"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/imports/{id}/start": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["startImport"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/people": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listPeople"];
-        put?: never;
-        post: operations["createPerson"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/people/export/{format}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Needs a typeId, because the columns depend on it. */
-        get: operations["exportPeople"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/people/blocked": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Blocks or unblocks up to 500 people at once. */
-        post: operations["setBlocked"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/people/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getPerson"];
-        put: operations["updatePerson"];
-        post?: never;
-        delete: operations["deletePerson"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/people/{id}/history": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getPersonHistory"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/people/{id}/photo": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The client adds ?v=<photoVersion>, so a cached copy is never outdated. */
-        get: operations["getPhoto"];
-        put: operations["setPhoto"];
-        post?: never;
-        delete: operations["removePhoto"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/person-types": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Open to everyone signed in: it decides which forms and menus to show. */
-        get: operations["listPersonTypes"];
-        put?: never;
-        post: operations["createPersonType"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/person-types/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["updatePersonType"];
-        post?: never;
-        delete: operations["deletePersonType"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/person-drafts": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listPersonDrafts"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/person-drafts/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** The client chooses the id, so saving again goes to the same draft. */
-        put: operations["savePersonDraft"];
-        post?: never;
-        delete: operations["deletePersonDraft"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/academic-sessions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listAcademicSessions"];
-        put?: never;
-        post: operations["createAcademicSession"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/academic-sessions/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["updateAcademicSession"];
-        post?: never;
-        delete: operations["deleteAcademicSession"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/departments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listDepartments"];
-        put?: never;
-        post: operations["createDepartment"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/departments/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["updateDepartment"];
-        post?: never;
-        delete: operations["deleteDepartment"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/program-levels": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listProgramLevels"];
-        put?: never;
-        post: operations["createProgramLevel"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/program-levels/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["updateProgramLevel"];
-        post?: never;
-        delete: operations["deleteProgramLevel"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/programs": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listPrograms"];
-        put?: never;
-        post: operations["createProgram"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/programs/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["updateProgram"];
-        post?: never;
-        delete: operations["deleteProgram"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/dashboard": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Parts the user may not see are null. */
-        get: operations["getDashboard"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/reports/cards": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getCardReport"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/reports/cards/export/{format}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["exportCardReport"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/reports/payments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Only for those who handle payments: other reports show no money. */
-        get: operations["getPaymentReport"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/reports/gate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getGateReport"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/audit-log": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listAuditLog"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/audit-log/export/{format}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Also needs data.export for everyone, which the service checks. */
-        get: operations["exportAuditLog"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/roles": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listRoles"];
-        put?: never;
-        post: operations["createRole"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/roles/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["updateRole"];
-        post?: never;
-        delete: operations["deleteRole"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/scans": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listScans"];
-        put?: never;
-        /** The gate screen. A refused card is a normal answer, not an error. */
-        post: operations["checkCard"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/scans/export/{format}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["exportScans"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/scans/devices": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Fills the filter of the scan log. */
-        get: operations["listDeviceOptions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/devices": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listDevices"];
-        put?: never;
-        post: operations["createDevice"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/devices/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["updateDevice"];
-        post?: never;
-        delete: operations["deleteDevice"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/devices/{id}/key": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["replaceDeviceKey"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/device": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Lets an installer test the address and the key. */
-        get: operations["getDeviceStatus"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/device/scans": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Answers 200 for refused cards too: look at `allowed`. */
-        post: operations["submitDeviceScan"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listUsers"];
-        put?: never;
-        post: operations["inviteUser"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/assignable-roles": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listAssignableRoles"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["updateUser"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/{id}/active": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put: operations["setUserActive"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/users/{id}/invite": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["resendInvite"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/views": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["listViews"];
-        put?: never;
-        /** Replaces the view of the same table and name, if there is one. */
-        post: operations["saveView"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/views/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["deleteView"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
+  '/api/v1/health': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Returns 200 only when the database answers. */
+    get: operations['check'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/sign-in': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['signIn'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/resend-otp': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['resendOtp'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/verify-otp': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['verifyOtp'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/refresh': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['refresh'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/sign-out': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Public so that signing out still works after the access token expires. */
+    post: operations['signOut'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/forgot-password': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Always succeeds, whether or not the account exists. */
+    post: operations['forgotPassword'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/set-password': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Completes an emailed invite or reset link. */
+    post: operations['setPassword'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/change-password': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['changePassword'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getMe'];
+    put: operations['updateMe'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/sessions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listSessions'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/sessions/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations['revokeSession'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/settings/branding': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Public because the sign-in page shows it. */
+    get: operations['getBranding'];
+    put: operations['saveBranding'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/settings/branding/logo': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The client adds ?v=<logoVersion>, so a cached copy is never outdated. */
+    get: operations['getLogo'];
+    put: operations['setLogo'];
+    post?: never;
+    delete: operations['removeLogo'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/settings/payments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getPaymentSettings'];
+    put: operations['savePaymentSettings'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/settings/gate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getGateSettings'];
+    put: operations['saveGateSettings'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/cards': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listCards'];
+    put?: never;
+    post: operations['requestCard'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/cards/bulk': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Needs card.request for each person, which the service checks. */
+    post: operations['requestCards'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/cards/export/{format}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['exportCards'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/cards/queues': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The numbers in the menu. Counts only what the user may handle. */
+    get: operations['countQueues'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/cards/print-file': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** One PDF with the chosen cards. Does not change their status. */
+    post: operations['downloadPrintFile'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/cards/printed': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['markCardsPrinted'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/cards/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getCard'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/cards/{id}/history': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getCardHistory'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/cards/{id}/rfid': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['assignRfid'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/cards/{id}/deliver': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['deliverCard'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/cards/{id}/lost': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['reportCardLost'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/cards/{id}/cancel': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['cancelCard'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/cards/{id}/status': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['overrideCardStatus'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/card-types': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Open to everyone signed in: it fills forms and filters. */
+    get: operations['listCardTypes'];
+    put?: never;
+    post: operations['createCardType'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/card-types/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['updateCardType'];
+    post?: never;
+    delete: operations['deleteCardType'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/vouchers': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listVouchers'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/vouchers/export/{format}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['exportVouchers'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/vouchers/{id}/pay': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['payVoucher'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/vouchers/{id}/pdf': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Needs card.request or payment.manage, which the service checks. */
+    get: operations['downloadVoucher'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/designs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listDesigns'];
+    put?: never;
+    /** Imports an .html file, or a .zip with one .html file and its images. */
+    post: operations['createDesign'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/designs/placeholders': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Everything a design can show. */
+    get: operations['listPlaceholders'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/designs/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['updateDesign'];
+    post?: never;
+    delete: operations['deleteDesign'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/designs/{id}/file': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Sent as a download, so the browser never shows the HTML on our address. */
+    get: operations['downloadDesign'];
+    put: operations['replaceDesignFile'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/designs/{id}/preview': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['previewDesign'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/notifications': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listNotifications'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/notifications/read': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['markNotificationsRead'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/imports': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['createImport'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/imports/template': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['downloadTemplate'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/imports/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getImport'];
+    put?: never;
+    post?: never;
+    delete: operations['deleteImport'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/imports/{id}/rows': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listImportRows'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/imports/{id}/problems': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['downloadProblems'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/imports/{id}/start': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['startImport'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/people': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listPeople'];
+    put?: never;
+    post: operations['createPerson'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/people/export/{format}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Needs a typeId, because the columns depend on it. */
+    get: operations['exportPeople'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/people/blocked': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Blocks or unblocks up to 500 people at once. */
+    post: operations['setBlocked'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/people/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getPerson'];
+    put: operations['updatePerson'];
+    post?: never;
+    delete: operations['deletePerson'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/people/{id}/history': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getPersonHistory'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/people/{id}/photo': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** The client adds ?v=<photoVersion>, so a cached copy is never outdated. */
+    get: operations['getPhoto'];
+    put: operations['setPhoto'];
+    post?: never;
+    delete: operations['removePhoto'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/person-types': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Open to everyone signed in: it decides which forms and menus to show. */
+    get: operations['listPersonTypes'];
+    put?: never;
+    post: operations['createPersonType'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/person-types/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['updatePersonType'];
+    post?: never;
+    delete: operations['deletePersonType'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/person-drafts': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listPersonDrafts'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/person-drafts/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    /** The client chooses the id, so saving again goes to the same draft. */
+    put: operations['savePersonDraft'];
+    post?: never;
+    delete: operations['deletePersonDraft'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/academic-sessions': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listAcademicSessions'];
+    put?: never;
+    post: operations['createAcademicSession'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/academic-sessions/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['updateAcademicSession'];
+    post?: never;
+    delete: operations['deleteAcademicSession'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/departments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listDepartments'];
+    put?: never;
+    post: operations['createDepartment'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/departments/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['updateDepartment'];
+    post?: never;
+    delete: operations['deleteDepartment'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/program-levels': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listProgramLevels'];
+    put?: never;
+    post: operations['createProgramLevel'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/program-levels/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['updateProgramLevel'];
+    post?: never;
+    delete: operations['deleteProgramLevel'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/programs': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listPrograms'];
+    put?: never;
+    post: operations['createProgram'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/programs/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['updateProgram'];
+    post?: never;
+    delete: operations['deleteProgram'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/dashboard': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Parts the user may not see are null. */
+    get: operations['getDashboard'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/reports/cards': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getCardReport'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/reports/cards/export/{format}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['exportCardReport'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/reports/payments': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Only for those who handle payments: other reports show no money. */
+    get: operations['getPaymentReport'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/reports/gate': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getGateReport'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/reports/movement': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** People going in and out, by day and by hour. */
+    get: operations['getMovementReport'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/reports/time-inside': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listTimeInside'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/reports/time-inside/export/{format}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['exportTimeInside'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/reports/movement': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** People going in and out, by day and by hour. */
+    get: operations['getMovementReport'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/reports/time-inside': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listTimeInside'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/reports/time-inside/export/{format}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['exportTimeInside'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/audit-log': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listAuditLog'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/audit-log/export/{format}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Also needs data.export for everyone, which the service checks. */
+    get: operations['exportAuditLog'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/roles': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listRoles'];
+    put?: never;
+    post: operations['createRole'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/roles/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['updateRole'];
+    post?: never;
+    delete: operations['deleteRole'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/scans': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listScans'];
+    put?: never;
+    /** The gate screen. A refused card is a normal answer, not an error. */
+    post: operations['checkCard'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/scans/export/{format}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['exportScans'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/scans/devices': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Fills the filter of the scan log. */
+    get: operations['listDeviceOptions'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/presence': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listPresence'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/presence/export/{format}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['exportPresence'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/presence/roll-call': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Everyone at once, to print for an evacuation. */
+    get: operations['getRollCall'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/presence/people/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getPersonPresence'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/presence': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listPresence'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/presence/export/{format}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['exportPresence'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/presence/roll-call': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Everyone at once, to print for an evacuation. */
+    get: operations['getRollCall'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/presence/people/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['getPersonPresence'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/devices': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listDevices'];
+    put?: never;
+    post: operations['createDevice'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/devices/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['updateDevice'];
+    post?: never;
+    delete: operations['deleteDevice'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/devices/{id}/key': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['replaceDeviceKey'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/device': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Lets an installer test the address and the key. */
+    get: operations['getDeviceStatus'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/device/scans': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Answers 200 for refused cards too: look at `allowed`. */
+    post: operations['submitDeviceScan'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/users': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listUsers'];
+    put?: never;
+    post: operations['inviteUser'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/users/assignable-roles': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listAssignableRoles'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/users/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['updateUser'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/users/{id}/active': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put: operations['setUserActive'];
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/users/{id}/invite': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post: operations['resendInvite'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/views': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get: operations['listViews'];
+    put?: never;
+    /** Replaces the view of the same table and name, if there is one. */
+    post: operations['saveView'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/views/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete: operations['deleteView'];
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
-    schemas: {
-        SignInDto: {
-            /** Format: email */
-            email: string;
-            password: string;
-        };
-        OtpSentDto: {
-            /** @description Masked address the code was sent to, such as "a***@example.com". */
-            destination: string;
-            /** Format: date-time */
-            expiresAt: string;
-            /**
-             * Format: date-time
-             * @description Earliest time another code can be requested.
-             */
-            resendAt: string;
-        };
-        VerifyOtpDto: {
-            otp: string;
-        };
-        ForgotPasswordDto: {
-            /** Format: email */
-            email: string;
-        };
-        SetPasswordDto: {
-            token: string;
-            password: string;
-        };
-        ChangePasswordDto: {
-            currentPassword: string;
-            newPassword: string;
-        };
-        MeDto: {
-            id: string;
-            email: string;
-            firstName: string;
-            lastName: string;
-            phone: string | null;
-            /** Format: date-time */
-            lastLoginAt: string | null;
-            /**
-             * @description Everything this user may do: "person.read" for everyone, or
-             *     "person.read:<person type id>" for one person type.
-             */
-            permissions: string[];
-        };
-        UpdateMeDto: {
-            firstName: string;
-            lastName: string;
-            phone?: string | null;
-        };
-        SessionDto: {
-            id: string;
-            ipAddress: string | null;
-            userAgent: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            lastActiveAt: string;
-            isCurrent: boolean;
-        };
-        SessionPageDto: {
-            items: components["schemas"]["SessionDto"][];
-            total: number;
-        };
-        BrandingDto: {
-            /** @description Changes with every upload, so browsers can cache the logo. Null: no logo. */
-            logoVersion: string | null;
-            name: string;
-            /** @description Main color as #rrggbb. The client adjusts its lightness for contrast. */
-            color: string;
-        };
-        SaveBrandingDto: {
-            name: string;
-            /** @description Main color as #rrggbb. The client adjusts its lightness for contrast. */
-            color: string;
-        };
-        PaymentSettingsDto: {
-            /** @description Written before amounts, such as "Rs." or "USD". */
-            currency: string;
-            bankName: string;
-            accountTitle: string;
-            accountNumber: string;
-            iban: string;
-            /**
-             * Format: uuid
-             * @description Null uses the oldest voucher design.
-             */
-            voucherDesignId: string | null;
-        };
-        GateSettingsDto: {
-            /** @description Lets people in after their "valid till" date. */
-            allowExpired: boolean;
-            /** @description Accepts cards that have a number but were not handed over yet. */
-            allowUndelivered: boolean;
-            /**
-             * @description Older scans are deleted every day. Null keeps them forever.
-             * @enum {number|null}
-             */
-            keepScansMonths?: 3 | 6 | 12 | 24 | null;
-        };
-        CardPersonDto: {
-            id: string;
-            typeId: string;
-            fullName: string;
-            identifier: string;
-            departmentName: string | null;
-            photoVersion: string | null;
-        };
-        CardTypeRefDto: {
-            id: string;
-            name: string;
-        };
-        CardVoucherDto: {
-            /** @enum {string} */
-            status: "PENDING" | "PAID" | "CANCELLED";
-            id: string;
-            /** @description Such as "INV-000123". */
-            number: string;
-            amount: number;
-            currency: string;
-        };
-        CardDto: {
-            /** @enum {string} */
-            status: "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST" | "CANCELLED";
-            /** @enum {string} */
-            priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
-            /**
-             * @description Null for a first card.
-             * @enum {string|null}
-             */
-            reprintCause: "LOST" | "DAMAGED" | "EXPIRED" | "INSTITUTION" | null;
-            id: string;
-            cardNumber: string;
-            notes: string | null;
-            rfidNumber: string | null;
-            /** @description Last day the card opens the gate, "YYYY-MM-DD". */
-            validTill: string | null;
-            person: components["schemas"]["CardPersonDto"];
-            cardType: components["schemas"]["CardTypeRefDto"];
-            requestedByName: string | null;
-            /** @description The reprint fee, if there is one. */
-            voucher: components["schemas"]["CardVoucherDto"] | null;
-            /** Format: date-time */
-            downloadedAt: string | null;
-            /** Format: date-time */
-            printedAt: string | null;
-            /** Format: date-time */
-            assignedAt: string | null;
-            /** Format: date-time */
-            deliveredAt: string | null;
-            /** Format: date-time */
-            closedAt: string | null;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        CardPageDto: {
-            items: components["schemas"]["CardDto"][];
-            total: number;
-        };
-        RequestCardDto: {
-            /** Format: uuid */
-            personId: string;
-            /** Format: uuid */
-            cardTypeId: string;
-            /** @enum {string} */
-            priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
-            /**
-             * @description Last day the card opens the gate, "YYYY-MM-DD". At most the end of the
-             *     person's session. Left out, the person's own date is used.
-             */
-            validTill?: string;
-            /**
-             * @description Set to replace a card the person already had.
-             * @enum {string|null}
-             */
-            reprintCause?: "LOST" | "DAMAGED" | "EXPIRED" | "INSTITUTION" | null;
-            notes?: string | null;
-        };
-        BulkRequestDto: {
-            personIds: string[];
-            /** Format: uuid */
-            cardTypeId: string;
-            /** @enum {string} */
-            priority: "LOW" | "NORMAL" | "HIGH" | "URGENT";
-            /** @description Last day the cards open the gate, "YYYY-MM-DD". */
-            validTill: string;
-        };
-        BulkProblemDto: {
-            personId: string;
-            fullName: string;
-            identifier: string;
-            message: string;
-        };
-        BulkRequestResultDto: {
-            requested: number;
-            /** @description The people who got no card, and why. */
-            problems: components["schemas"]["BulkProblemDto"][];
-        };
-        QueueCountsDto: {
-            print: number;
-            assign: number;
-            deliver: number;
-            /** @description Reprints that were not paid yet. */
-            pay: number;
-        };
-        CardIdsDto: {
-            ids: string[];
-        };
-        ChangedCountDto: {
-            changed: number;
-        };
-        CardEventDto: {
-            id: string;
-            action: string;
-            actorName: string | null;
-            /** @description A reason or note that was given with it. */
-            note: string | null;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        AssignRfidDto: {
-            /** @description As the reader sends it. Spaces, colons and hyphens are removed. */
-            rfidNumber: string;
-        };
-        DeliverCardDto: {
-            /**
-             * @description What the person showed.
-             * @enum {string}
-             */
-            proof: "identifier" | "nationalId";
-            value: string;
-            notes?: string | null;
-        };
-        CloseCardDto: {
-            reason?: string | null;
-        };
-        OverrideCardDto: {
-            /** @enum {string} */
-            status: "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST" | "CANCELLED";
-            reason: string;
-        };
-        CardTypeDto: {
-            id: string;
-            name: string;
-            personTypeId: string;
-            designId: string | null;
-            designName: string | null;
-            reprintFee: number;
-            isActive: boolean;
-        };
-        SaveCardTypeDto: {
-            name: string;
-            /**
-             * Format: uuid
-             * @description Who can get it. Cannot change once there are cards.
-             */
-            personTypeId: string;
-            /** Format: uuid */
-            designId?: string | null;
-            reprintFee: number;
-            isActive: boolean;
-        };
-        VoucherDto: {
-            /** @enum {string} */
-            status: "PENDING" | "PAID" | "CANCELLED";
-            /** @enum {string} */
-            cardStatus: "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST" | "CANCELLED";
-            reference: string | null;
-            /** Format: date-time */
-            paidAt: string | null;
-            receivedByName: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            person: components["schemas"]["CardPersonDto"];
-            cardType: components["schemas"]["CardTypeRefDto"];
-            cardId: string;
-            cardNumber: string;
-            id: string;
-            /** @description Such as "INV-000123". */
-            number: string;
-            amount: number;
-            currency: string;
-        };
-        VoucherPageDto: {
-            items: components["schemas"]["VoucherDto"][];
-            total: number;
-            /** @description Sum of all that match the filters, not just this page. */
-            totalAmount: number;
-        };
-        PayVoucherDto: {
-            /** @description Bank slip or receipt number. */
-            reference?: string | null;
-        };
-        DesignDto: {
-            /** @enum {string} */
-            kind: "CARD" | "VOUCHER";
-            id: string;
-            pageCount: number;
-            /** @description What the import left out or did not understand. */
-            warnings: string[];
-            /** @description Names of the card types that use it. */
-            usedBy: string[];
-            /** Format: date-time */
-            updatedAt: string;
-            name: string;
-            widthMm: number;
-            heightMm: number;
-            /** @description Width in pixels the HTML was drawn at. */
-            canvasWidth: number;
-        };
-        PlaceholderDto: {
-            name: string;
-            label: string;
-        };
-        PlaceholderGroupDto: {
-            kinds: ("CARD" | "VOUCHER")[];
-            title: string;
-            items: components["schemas"]["PlaceholderDto"][];
-        };
-        UpdateDesignDto: {
-            name: string;
-            widthMm: number;
-            heightMm: number;
-            /** @description Width in pixels the HTML was drawn at. */
-            canvasWidth: number;
-        };
-        NotificationDto: {
-            /** @enum {string} */
-            kind: "IMPORT_DONE" | "IMPORT_FAILED" | "CARD_READY" | "REPRINT_PAID" | "URGENT_CARD" | "CARD_REFUSED";
-            id: string;
-            /** @description How many of these happened. The rest describes the latest. */
-            count: number;
-            subject: string;
-            detail: string | null;
-            entityId: string;
-            isRead: boolean;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        NotificationListDto: {
-            /** @description The latest ones, newest first. */
-            items: components["schemas"]["NotificationDto"][];
-            unread: number;
-        };
-        MarkReadDto: {
-            /** @description Leave out to mark all of them. */
-            ids?: string[];
-        };
-        ImportCountsDto: {
-            ready: number;
-            invalid: number;
-            imported: number;
-            skipped: number;
-            /** @description Ready or imported rows that have a photo. */
-            photos: number;
-        };
-        ImportDto: {
-            id: string;
-            typeId: string;
-            fileName: string;
-            /** @enum {string} */
-            status: "done" | "preview" | "running" | "failed";
-            counts: components["schemas"]["ImportCountsDto"];
-            /** @description Columns that match no field and are left out. */
-            ignoredColumns: string[];
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            finishedAt: string | null;
-        };
-        ImportRowDto: {
-            rowNumber: number;
-            /** @enum {string} */
-            state: "ready" | "invalid" | "imported" | "skipped";
-            /** @description As written in the file, even when it is not valid. */
-            fullName: string;
-            identifier: string;
-            hasPhoto: boolean;
-            problems: string[];
-        };
-        ImportRowPageDto: {
-            items: components["schemas"]["ImportRowDto"][];
-            total: number;
-        };
-        PersonDto: {
-            /**
-             * @description Of their newest card. Null for those who may not see cards of this type.
-             * @enum {string|null}
-             */
-            cardStatus: "NONE" | "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST" | "EXPIRED" | null;
-            id: string;
-            typeId: string;
-            identifier: string;
-            fullName: string;
-            nationalId: string | null;
-            guardianName: string | null;
-            designation: string | null;
-            departmentId: string | null;
-            departmentName: string | null;
-            programId: string | null;
-            programName: string | null;
-            sessionId: string | null;
-            sessionName: string | null;
-            dateOfBirth: string | null;
-            email: string | null;
-            phone: string | null;
-            address: string | null;
-            issueDate: string | null;
-            notes: string | null;
-            /** @description Changes with every upload. Null when there is no photo. */
-            photoVersion: string | null;
-            /** @enum {string} */
-            state: "active" | "blocked";
-            blockReason: string | null;
-            customFields: {
-                [key: string]: unknown;
-            };
-            /** Format: date-time */
-            createdAt: string;
-            /** Format: date-time */
-            updatedAt: string;
-        };
-        PersonPageDto: {
-            items: components["schemas"]["PersonDto"][];
-            total: number;
-        };
-        CreatePersonDto: {
-            /** Format: uuid */
-            typeId: string;
-            fullName: string;
-            identifier: string;
-            nationalId?: string | null;
-            guardianName?: string | null;
-            designation?: string | null;
-            /** Format: uuid */
-            departmentId?: string | null;
-            /** Format: uuid */
-            programId?: string | null;
-            /** Format: uuid */
-            sessionId?: string | null;
-            /** @description Dates are "YYYY-MM-DD". */
-            dateOfBirth?: string | null;
-            email?: string | null;
-            phone?: string | null;
-            address?: string | null;
-            issueDate?: string | null;
-            notes?: string | null;
-            /** @description Values of the type's custom fields, by key. */
-            customFields?: {
-                [key: string]: unknown;
-            };
-        };
-        SetBlockedDto: {
-            ids: string[];
-            /** @enum {boolean} */
-            blocked: true | false;
-            reason?: string | null;
-        };
-        BlockedCountDto: {
-            /** @description How many people changed. The others already were as asked. */
-            changed: number;
-        };
-        UpdatePersonDto: {
-            fullName: string;
-            identifier: string;
-            nationalId?: string | null;
-            guardianName?: string | null;
-            designation?: string | null;
-            /** Format: uuid */
-            departmentId?: string | null;
-            /** Format: uuid */
-            programId?: string | null;
-            /** Format: uuid */
-            sessionId?: string | null;
-            /** @description Dates are "YYYY-MM-DD". */
-            dateOfBirth?: string | null;
-            email?: string | null;
-            phone?: string | null;
-            address?: string | null;
-            issueDate?: string | null;
-            notes?: string | null;
-            /** @description Values of the type's custom fields, by key. */
-            customFields?: {
-                [key: string]: unknown;
-            };
-        };
-        PersonEventDto: {
-            id: string;
-            action: string;
-            /** @description Null when the system did it or the user no longer exists. */
-            actorName: string | null;
-            /** @description Names of the fields an edit changed. */
-            changedFields: string[];
-            /** Format: date-time */
-            createdAt: string;
-        };
-        FieldSettingDto: {
-            /** @enum {string} */
-            field: "identifier" | "nationalId" | "guardianName" | "designation" | "departmentId" | "programId" | "sessionId" | "dateOfBirth" | "email" | "phone" | "address" | "issueDate" | "notes";
-            /** @enum {string} */
-            use: "hidden" | "optional" | "required";
-            label: string;
-            /** @description Layout of a number, with # for each digit: "#####-#######-#". */
-            mask?: string | null;
-        };
-        CustomFieldDto: {
-            key: string;
-            label: string;
-            /** @enum {string} */
-            type: "text" | "number" | "date" | "choice" | "yes_no";
-            required: boolean;
-            /** @description The choices when type is "choice". */
-            options: string[];
-        };
-        PersonTypeDto: {
-            id: string;
-            /** @description Used in web addresses, such as "students". Never changes. */
-            key: string;
-            /** @description One of them, such as "Student". */
-            name: string;
-            /** @description Several of them, such as "Students". */
-            pluralName: string;
-            isActive: boolean;
-            /** @description In the order they appear in forms. Fields left out are hidden. */
-            fields: components["schemas"]["FieldSettingDto"][];
-            customFields: components["schemas"]["CustomFieldDto"][];
-        };
-        SavePersonTypeDto: {
-            /** @description One of them, such as "Student". */
-            name: string;
-            /** @description Several of them, such as "Students". */
-            pluralName: string;
-            isActive: boolean;
-            /** @description In the order they appear in forms. Fields left out are hidden. */
-            fields: components["schemas"]["FieldSettingDto"][];
-            customFields: components["schemas"]["CustomFieldDto"][];
-        };
-        PersonDraftDto: {
-            id: string;
-            /** Format: date-time */
-            updatedAt: string;
-            /** Format: uuid */
-            typeId: string;
-            /** @description The form as it is, unchecked. */
-            values: {
-                [key: string]: unknown;
-            };
-        };
-        SavePersonDraftDto: {
-            /** Format: uuid */
-            typeId: string;
-            /** @description The form as it is, unchecked. */
-            values: {
-                [key: string]: unknown;
-            };
-        };
-        LookupDto: {
-            id: string;
-            name: string;
-            isActive: boolean;
-        };
-        LookupPageDto: {
-            items: components["schemas"]["LookupDto"][];
-            total: number;
-        };
-        SaveLookupDto: {
-            name: string;
-            /** @description Inactive entries stay on existing records but cannot be chosen anymore. */
-            isActive: boolean;
-        };
-        DepartmentDto: {
-            id: string;
-            name: string;
-            isActive: boolean;
-            code: string;
-        };
-        DepartmentPageDto: {
-            items: components["schemas"]["DepartmentDto"][];
-            total: number;
-        };
-        SaveDepartmentDto: {
-            name: string;
-            /** @description Inactive entries stay on existing records but cannot be chosen anymore. */
-            isActive: boolean;
-            code: string;
-        };
-        ProgramDto: {
-            id: string;
-            name: string;
-            isActive: boolean;
-            code: string;
-            levelId: string;
-            levelName: string;
-            /** @description Null only for programs added before a department was required. */
-            departmentId: string | null;
-            departmentName: string | null;
-        };
-        ProgramPageDto: {
-            items: components["schemas"]["ProgramDto"][];
-            total: number;
-        };
-        SaveProgramDto: {
-            name: string;
-            /** @description Inactive entries stay on existing records but cannot be chosen anymore. */
-            isActive: boolean;
-            code: string;
-            /** Format: uuid */
-            levelId: string;
-            /**
-             * Format: uuid
-             * @description Programs older than this rule may have none, but each new one has one.
-             */
-            departmentId: string;
-        };
-        PeopleOfTypeDto: {
-            id: string;
-            key: string;
-            name: string;
-            total: number;
-            blocked: number;
-            /** @description Not blocked, but past their "valid till" date. */
-            expired: number;
-        };
-        CardStatusCountDto: {
-            /** @enum {string} */
-            status: "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST" | "CANCELLED";
-            count: number;
-        };
-        DayCountDto: {
-            /** @description "YYYY-MM-DD" */
-            date: string;
-            count: number;
-        };
-        DashboardCardsDto: {
-            byStatus: components["schemas"]["CardStatusCountDto"][];
-            /** @description Cards requested on each of the last 30 days. */
-            requested: components["schemas"]["DayCountDto"][];
-        };
-        MoneyDto: {
-            currency: string;
-            amount: number;
-            count: number;
-        };
-        DashboardPaymentsDto: {
-            /** @description One for each currency; normally there is one. */
-            unpaid: components["schemas"]["MoneyDto"][];
-            paidThisMonth: components["schemas"]["MoneyDto"][];
-        };
-        GateDayDto: {
-            /** @description "YYYY-MM-DD" */
-            date: string;
-            allowed: number;
-            refused: number;
-        };
-        DashboardDto: {
-            people: components["schemas"]["PeopleOfTypeDto"][] | null;
-            cards: components["schemas"]["DashboardCardsDto"] | null;
-            payments: components["schemas"]["DashboardPaymentsDto"] | null;
-            /** @description The last 14 days. */
-            gate: components["schemas"]["GateDayDto"][] | null;
-        };
-        CardReportRowDto: {
-            /** @description Null for people without a program, department or session. */
-            id: string | null;
-            name: string | null;
-            people: number;
-            neverRequested: number;
-            pending: number;
-            printed: number;
-            assigned: number;
-            delivered: number;
-            lost: number;
-        };
-        PaymentMonthDto: {
-            /** @description "YYYY-MM" */
-            month: string;
-            currency: string;
-            count: number;
-            amount: number;
-        };
-        ScanReasonDto: {
-            /** @enum {string} */
-            result: "VALID" | "UNKNOWN" | "LOST" | "CANCELLED" | "NOT_DELIVERED" | "BLOCKED" | "EXPIRED";
-            count: number;
-        };
-        GateReportDto: {
-            /** @description Every day, also those without scans. */
-            days: components["schemas"]["GateDayDto"][];
-            /** @description Why cards were refused, most frequent first. */
-            reasons: components["schemas"]["ScanReasonDto"][];
-        };
-        AuditEntryDto: {
-            before: {
-                [key: string]: unknown;
-            } | null;
-            after: {
-                [key: string]: unknown;
-            } | null;
-            id: string;
-            /** @description Such as "person.updated". */
-            action: string;
-            entityType: string | null;
-            entityId: string | null;
-            actorId: string | null;
-            /** @description Null for what the system or an unknown person did. */
-            actorName: string | null;
-            ipAddress: string | null;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        AuditLogPageDto: {
-            items: components["schemas"]["AuditEntryDto"][];
-            total: number;
-        };
-        RoleDto: {
-            id: string;
-            name: string;
-            description: string;
-            /** @description Has every permission and cannot be edited. */
-            isSuper: boolean;
-            permissions: string[];
-            userCount: number;
-        };
-        PermissionDto: {
-            /** @enum {string} */
-            key: "person.read" | "person.manage" | "person.block" | "person.delete" | "person.import" | "card.read" | "card.request" | "card.print" | "card.assign" | "card.deliver" | "card.override" | "payment.manage" | "scan.read" | "gate.validate" | "gate.manage" | "report.read" | "data.export" | "person_type.manage" | "lookup.manage" | "design.manage" | "settings.manage" | "user.read" | "user.manage" | "role.read" | "role.manage" | "audit.read";
-            label: string;
-        };
-        PermissionGroupDto: {
-            title: string;
-            /** @description Whether these can be given for single person types. */
-            byPersonType: boolean;
-            permissions: components["schemas"]["PermissionDto"][];
-        };
-        PersonTypeRefDto: {
-            id: string;
-            pluralName: string;
-        };
-        RoleListDto: {
-            roles: components["schemas"]["RoleDto"][];
-            /** @description Every permission that exists, for drawing the matrix. */
-            groups: components["schemas"]["PermissionGroupDto"][];
-            /** @description What `byPersonType` permissions can be limited to. */
-            personTypes: components["schemas"]["PersonTypeRefDto"][];
-        };
-        SaveRoleDto: {
-            name: string;
-            description: string;
-            /** @description "person.read" for everyone, "person.read:<person type id>" for one type. */
-            permissions: string[];
-        };
-        ScanDto: {
-            /** @enum {string} */
-            result: "VALID" | "UNKNOWN" | "LOST" | "CANCELLED" | "NOT_DELIVERED" | "BLOCKED" | "EXPIRED";
-            id: string;
-            rfidNumber: string;
-            cardId: string | null;
-            person: components["schemas"]["CardPersonDto"] | null;
-            /** @description The reader, or null when someone used the gate screen. */
-            deviceName: string | null;
-            /** @description Who used the gate screen. */
-            userName: string | null;
-            /** Format: date-time */
-            createdAt: string;
-        };
-        ScanPageDto: {
-            items: components["schemas"]["ScanDto"][];
-            total: number;
-        };
-        DeviceOptionDto: {
-            id: string;
-            name: string;
-        };
-        SubmitScanDto: {
-            /** @description As the reader sends it. Spaces, colons and hyphens are removed. */
-            rfidNumber: string;
-        };
-        GatePersonDto: {
-            fullName: string;
-            identifier: string;
-            typeName: string;
-            departmentName: string | null;
-            programName: string | null;
-            designation: string | null;
-            /** @description Calendar date, "YYYY-MM-DD". */
-            validTill: string | null;
-            /**
-             * @description The photo itself, as a data URL. Sent along because gate staff may not
-             *     open people's records, and so that one request is enough.
-             */
-            photo: string | null;
-        };
-        GateCheckDto: {
-            /** @enum {string} */
-            result: "VALID" | "UNKNOWN" | "LOST" | "CANCELLED" | "NOT_DELIVERED" | "BLOCKED" | "EXPIRED";
-            rfidNumber: string;
-            /** @description Null when no card has this number. */
-            person: components["schemas"]["GatePersonDto"] | null;
-            /** Format: date-time */
-            scannedAt: string;
-        };
-        DeviceDto: {
-            id: string;
-            /** @description The last characters of its key. */
-            keyHint: string;
-            /** Format: date-time */
-            lastSeenAt: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            /** @description Where the reader is, such as "Main gate". */
-            name: string;
-            /** @description A switched off device gets no answers. */
-            isActive: boolean;
-        };
-        SaveDeviceDto: {
-            /** @description Where the reader is, such as "Main gate". */
-            name: string;
-            /** @description A switched off device gets no answers. */
-            isActive: boolean;
-        };
-        DeviceKeyDto: {
-            device: components["schemas"]["DeviceDto"];
-            /** @description Shown once. It cannot be read again. */
-            key: string;
-        };
-        DeviceStatusDto: {
-            name: string;
-        };
-        DevicePersonDto: {
-            fullName: string;
-            identifier: string;
-        };
-        DeviceScanDto: {
-            /** @enum {string} */
-            result: "VALID" | "UNKNOWN" | "LOST" | "CANCELLED" | "NOT_DELIVERED" | "BLOCKED" | "EXPIRED";
-            /** @description Whether to open the gate. */
-            allowed: boolean;
-            /** @description Short enough for a small display. */
-            message: string;
-            person: components["schemas"]["DevicePersonDto"] | null;
-            /** Format: date-time */
-            scannedAt: string;
-        };
-        RoleRefDto: {
-            id: string;
-            name: string;
-        };
-        UserDto: {
-            id: string;
-            email: string;
-            firstName: string;
-            lastName: string;
-            phone: string | null;
-            /** @enum {string} */
-            status: "active" | "invited" | "disabled";
-            /** Format: date-time */
-            lastLoginAt: string | null;
-            /** Format: date-time */
-            createdAt: string;
-            roles: components["schemas"]["RoleRefDto"][];
-            /** @description False when this person has more access than the one asking. */
-            canManage: boolean;
-        };
-        UserPageDto: {
-            items: components["schemas"]["UserDto"][];
-            total: number;
-        };
-        SaveUserDto: {
-            /** Format: email */
-            email: string;
-            firstName: string;
-            lastName: string;
-            phone?: string | null;
-            roleIds: string[];
-        };
-        InvitedUserDto: {
-            user: components["schemas"]["UserDto"];
-            /** @description False when the account was created but its email could not be sent. */
-            emailSent: boolean;
-        };
-        SetUserActiveDto: {
-            isActive: boolean;
-        };
-        ViewDto: {
-            id: string;
-            /** @description The table as the client calls it, such as "cards". */
-            table: string;
-            name: string;
-            /** @description The part of the address after "?". */
-            query: string;
-        };
-        SaveViewDto: {
-            /** @description The table as the client calls it, such as "cards". */
-            table: string;
-            name: string;
-            /** @description The part of the address after "?". */
-            query: string;
-        };
+  schemas: {
+    SignInDto: {
+      /** Format: email */
+      email: string;
+      password: string;
     };
-    responses: never;
-    parameters: never;
-    requestBodies: never;
-    headers: never;
-    pathItems: never;
+    OtpSentDto: {
+      /** @description Masked address the code was sent to, such as "a***@example.com". */
+      destination: string;
+      /** Format: date-time */
+      expiresAt: string;
+      /**
+       * Format: date-time
+       * @description Earliest time another code can be requested.
+       */
+      resendAt: string;
+    };
+    VerifyOtpDto: {
+      otp: string;
+    };
+    ForgotPasswordDto: {
+      /** Format: email */
+      email: string;
+    };
+    SetPasswordDto: {
+      token: string;
+      password: string;
+    };
+    ChangePasswordDto: {
+      currentPassword: string;
+      newPassword: string;
+    };
+    MeDto: {
+      id: string;
+      email: string;
+      firstName: string;
+      lastName: string;
+      phone: string | null;
+      /** Format: date-time */
+      lastLoginAt: string | null;
+      /**
+       * @description Everything this user may do: "person.read" for everyone, or
+       *     "person.read:<person type id>" for one person type.
+       */
+      permissions: string[];
+    };
+    UpdateMeDto: {
+      firstName: string;
+      lastName: string;
+      phone?: string | null;
+    };
+    SessionDto: {
+      id: string;
+      ipAddress: string | null;
+      userAgent: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      lastActiveAt: string;
+      isCurrent: boolean;
+    };
+    SessionPageDto: {
+      items: components['schemas']['SessionDto'][];
+      total: number;
+    };
+    BrandingDto: {
+      /** @description Changes with every upload, so browsers can cache the logo. Null: no logo. */
+      logoVersion: string | null;
+      name: string;
+      /** @description Main color as #rrggbb. The client adjusts its lightness for contrast. */
+      color: string;
+    };
+    SaveBrandingDto: {
+      name: string;
+      /** @description Main color as #rrggbb. The client adjusts its lightness for contrast. */
+      color: string;
+    };
+    PaymentSettingsDto: {
+      /** @description Written before amounts, such as "Rs." or "USD". */
+      currency: string;
+      bankName: string;
+      accountTitle: string;
+      accountNumber: string;
+      iban: string;
+      /**
+       * Format: uuid
+       * @description Null uses the oldest voucher design.
+       */
+      voucherDesignId: string | null;
+    };
+    GateSettingsDto: {
+      /** @description Lets people in after their "valid till" date. */
+      allowExpired: boolean;
+      /** @description Accepts cards that have a number but were not handed over yet. */
+      allowUndelivered: boolean;
+      /**
+       * @description Older scans are deleted every day. Null keeps them forever.
+       * @enum {number|null}
+       */
+      keepScansMonths?: 3 | 6 | 12 | 24 | null;
+      /**
+       * @description After this many hours, someone who never scanned out no longer counts as
+       *     inside. Null counts them until they leave.
+       * @enum {number|null}
+       */
+      leaveAfterHours?: 12 | 24 | null;
+      /**
+       * @description After this many hours, someone who never scanned out no longer counts as
+       *     inside. Null counts them until they leave.
+       * @enum {number|null}
+       */
+      leaveAfterHours?: 12 | 24 | null;
+    };
+    CardPersonDto: {
+      id: string;
+      typeId: string;
+      fullName: string;
+      identifier: string;
+      departmentName: string | null;
+      photoVersion: string | null;
+    };
+    CardTypeRefDto: {
+      id: string;
+      name: string;
+    };
+    CardVoucherDto: {
+      /** @enum {string} */
+      status: 'PENDING' | 'PAID' | 'CANCELLED';
+      id: string;
+      /** @description Such as "INV-000123". */
+      number: string;
+      amount: number;
+      currency: string;
+    };
+    CardDto: {
+      /** @enum {string} */
+      status: 'PENDING' | 'PRINTED' | 'ASSIGNED' | 'DELIVERED' | 'LOST' | 'CANCELLED';
+      /** @enum {string} */
+      priority: 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT';
+      /**
+       * @description Null for a first card.
+       * @enum {string|null}
+       */
+      reprintCause: 'LOST' | 'DAMAGED' | 'EXPIRED' | 'INSTITUTION' | null;
+      id: string;
+      cardNumber: string;
+      notes: string | null;
+      rfidNumber: string | null;
+      /** @description Last day the card opens the gate, "YYYY-MM-DD". */
+      validTill: string | null;
+      person: components['schemas']['CardPersonDto'];
+      cardType: components['schemas']['CardTypeRefDto'];
+      requestedByName: string | null;
+      /** @description The reprint fee, if there is one. */
+      voucher: components['schemas']['CardVoucherDto'] | null;
+      /** Format: date-time */
+      downloadedAt: string | null;
+      /** Format: date-time */
+      printedAt: string | null;
+      /** Format: date-time */
+      assignedAt: string | null;
+      /** Format: date-time */
+      deliveredAt: string | null;
+      /** Format: date-time */
+      closedAt: string | null;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    CardPageDto: {
+      items: components['schemas']['CardDto'][];
+      total: number;
+    };
+    RequestCardDto: {
+      /** Format: uuid */
+      personId: string;
+      /** Format: uuid */
+      cardTypeId: string;
+      /** @enum {string} */
+      priority: 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT';
+      /**
+       * @description Last day the card opens the gate, "YYYY-MM-DD". At most the end of the
+       *     person's session. Left out, the person's own date is used.
+       */
+      validTill?: string;
+      /**
+       * @description Set to replace a card the person already had.
+       * @enum {string|null}
+       */
+      reprintCause?: 'LOST' | 'DAMAGED' | 'EXPIRED' | 'INSTITUTION' | null;
+      notes?: string | null;
+    };
+    BulkRequestDto: {
+      personIds: string[];
+      /** Format: uuid */
+      cardTypeId: string;
+      /** @enum {string} */
+      priority: 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT';
+      /** @description Last day the cards open the gate, "YYYY-MM-DD". */
+      validTill: string;
+    };
+    BulkProblemDto: {
+      personId: string;
+      fullName: string;
+      identifier: string;
+      message: string;
+    };
+    BulkRequestResultDto: {
+      requested: number;
+      /** @description The people who got no card, and why. */
+      problems: components['schemas']['BulkProblemDto'][];
+    };
+    QueueCountsDto: {
+      print: number;
+      assign: number;
+      deliver: number;
+      /** @description Reprints that were not paid yet. */
+      pay: number;
+    };
+    CardIdsDto: {
+      ids: string[];
+    };
+    ChangedCountDto: {
+      changed: number;
+    };
+    CardEventDto: {
+      id: string;
+      action: string;
+      actorName: string | null;
+      /** @description A reason or note that was given with it. */
+      note: string | null;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    AssignRfidDto: {
+      /** @description As the reader sends it. Spaces, colons and hyphens are removed. */
+      rfidNumber: string;
+    };
+    DeliverCardDto: {
+      /**
+       * @description What the person showed.
+       * @enum {string}
+       */
+      proof: 'identifier' | 'nationalId';
+      value: string;
+      notes?: string | null;
+    };
+    CloseCardDto: {
+      reason?: string | null;
+    };
+    OverrideCardDto: {
+      /** @enum {string} */
+      status: 'PENDING' | 'PRINTED' | 'ASSIGNED' | 'DELIVERED' | 'LOST' | 'CANCELLED';
+      reason: string;
+    };
+    CardTypeDto: {
+      id: string;
+      name: string;
+      personTypeId: string;
+      designId: string | null;
+      designName: string | null;
+      reprintFee: number;
+      isActive: boolean;
+    };
+    SaveCardTypeDto: {
+      name: string;
+      /**
+       * Format: uuid
+       * @description Who can get it. Cannot change once there are cards.
+       */
+      personTypeId: string;
+      /** Format: uuid */
+      designId?: string | null;
+      reprintFee: number;
+      isActive: boolean;
+    };
+    VoucherDto: {
+      /** @enum {string} */
+      status: 'PENDING' | 'PAID' | 'CANCELLED';
+      /** @enum {string} */
+      cardStatus: 'PENDING' | 'PRINTED' | 'ASSIGNED' | 'DELIVERED' | 'LOST' | 'CANCELLED';
+      reference: string | null;
+      /** Format: date-time */
+      paidAt: string | null;
+      receivedByName: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      person: components['schemas']['CardPersonDto'];
+      cardType: components['schemas']['CardTypeRefDto'];
+      cardId: string;
+      cardNumber: string;
+      id: string;
+      /** @description Such as "INV-000123". */
+      number: string;
+      amount: number;
+      currency: string;
+    };
+    VoucherPageDto: {
+      items: components['schemas']['VoucherDto'][];
+      total: number;
+      /** @description Sum of all that match the filters, not just this page. */
+      totalAmount: number;
+    };
+    PayVoucherDto: {
+      /** @description Bank slip or receipt number. */
+      reference?: string | null;
+    };
+    DesignDto: {
+      /** @enum {string} */
+      kind: 'CARD' | 'VOUCHER';
+      id: string;
+      pageCount: number;
+      /** @description What the import left out or did not understand. */
+      warnings: string[];
+      /** @description Names of the card types that use it. */
+      usedBy: string[];
+      /** Format: date-time */
+      updatedAt: string;
+      name: string;
+      widthMm: number;
+      heightMm: number;
+      /** @description Width in pixels the HTML was drawn at. */
+      canvasWidth: number;
+    };
+    PlaceholderDto: {
+      name: string;
+      label: string;
+    };
+    PlaceholderGroupDto: {
+      kinds: ('CARD' | 'VOUCHER')[];
+      title: string;
+      items: components['schemas']['PlaceholderDto'][];
+    };
+    UpdateDesignDto: {
+      name: string;
+      widthMm: number;
+      heightMm: number;
+      /** @description Width in pixels the HTML was drawn at. */
+      canvasWidth: number;
+    };
+    NotificationDto: {
+      /** @enum {string} */
+      kind:
+        | 'IMPORT_DONE'
+        | 'IMPORT_FAILED'
+        | 'CARD_READY'
+        | 'REPRINT_PAID'
+        | 'URGENT_CARD'
+        | 'CARD_REFUSED'
+        | 'BLOCKED_LEFT'
+        | 'BLOCKED_LEFT';
+      id: string;
+      /** @description How many of these happened. The rest describes the latest. */
+      count: number;
+      subject: string;
+      detail: string | null;
+      entityId: string;
+      isRead: boolean;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    NotificationListDto: {
+      /** @description The latest ones, newest first. */
+      items: components['schemas']['NotificationDto'][];
+      unread: number;
+    };
+    MarkReadDto: {
+      /** @description Leave out to mark all of them. */
+      ids?: string[];
+    };
+    ImportCountsDto: {
+      ready: number;
+      invalid: number;
+      imported: number;
+      skipped: number;
+      /** @description Ready or imported rows that have a photo. */
+      photos: number;
+    };
+    ImportDto: {
+      id: string;
+      typeId: string;
+      fileName: string;
+      /** @enum {string} */
+      status: 'done' | 'preview' | 'running' | 'failed';
+      counts: components['schemas']['ImportCountsDto'];
+      /** @description Columns that match no field and are left out. */
+      ignoredColumns: string[];
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      finishedAt: string | null;
+    };
+    ImportRowDto: {
+      rowNumber: number;
+      /** @enum {string} */
+      state: 'ready' | 'invalid' | 'imported' | 'skipped';
+      /** @description As written in the file, even when it is not valid. */
+      fullName: string;
+      identifier: string;
+      hasPhoto: boolean;
+      problems: string[];
+    };
+    ImportRowPageDto: {
+      items: components['schemas']['ImportRowDto'][];
+      total: number;
+    };
+    PersonDto: {
+      /**
+       * @description Of their newest card. Null for those who may not see cards of this type.
+       * @enum {string|null}
+       */
+      cardStatus: 'NONE' | 'PENDING' | 'PRINTED' | 'ASSIGNED' | 'DELIVERED' | 'LOST' | 'EXPIRED' | null;
+      id: string;
+      typeId: string;
+      identifier: string;
+      fullName: string;
+      nationalId: string | null;
+      guardianName: string | null;
+      designation: string | null;
+      departmentId: string | null;
+      departmentName: string | null;
+      programId: string | null;
+      programName: string | null;
+      sessionId: string | null;
+      sessionName: string | null;
+      dateOfBirth: string | null;
+      email: string | null;
+      phone: string | null;
+      address: string | null;
+      issueDate: string | null;
+      notes: string | null;
+      /** @description Changes with every upload. Null when there is no photo. */
+      photoVersion: string | null;
+      /** @enum {string} */
+      state: 'active' | 'blocked';
+      blockReason: string | null;
+      customFields: {
+        [key: string]: unknown;
+      };
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    PersonPageDto: {
+      items: components['schemas']['PersonDto'][];
+      total: number;
+    };
+    CreatePersonDto: {
+      /** Format: uuid */
+      typeId: string;
+      fullName: string;
+      identifier: string;
+      nationalId?: string | null;
+      guardianName?: string | null;
+      designation?: string | null;
+      /** Format: uuid */
+      departmentId?: string | null;
+      /** Format: uuid */
+      programId?: string | null;
+      /** Format: uuid */
+      sessionId?: string | null;
+      /** @description Dates are "YYYY-MM-DD". */
+      dateOfBirth?: string | null;
+      email?: string | null;
+      phone?: string | null;
+      address?: string | null;
+      issueDate?: string | null;
+      notes?: string | null;
+      /** @description Values of the type's custom fields, by key. */
+      customFields?: {
+        [key: string]: unknown;
+      };
+    };
+    SetBlockedDto: {
+      ids: string[];
+      /** @enum {boolean} */
+      blocked: true | false;
+      reason?: string | null;
+    };
+    BlockedCountDto: {
+      /** @description How many people changed. The others already were as asked. */
+      changed: number;
+    };
+    UpdatePersonDto: {
+      fullName: string;
+      identifier: string;
+      nationalId?: string | null;
+      guardianName?: string | null;
+      designation?: string | null;
+      /** Format: uuid */
+      departmentId?: string | null;
+      /** Format: uuid */
+      programId?: string | null;
+      /** Format: uuid */
+      sessionId?: string | null;
+      /** @description Dates are "YYYY-MM-DD". */
+      dateOfBirth?: string | null;
+      email?: string | null;
+      phone?: string | null;
+      address?: string | null;
+      issueDate?: string | null;
+      notes?: string | null;
+      /** @description Values of the type's custom fields, by key. */
+      customFields?: {
+        [key: string]: unknown;
+      };
+    };
+    PersonEventDto: {
+      id: string;
+      action: string;
+      /** @description Null when the system did it or the user no longer exists. */
+      actorName: string | null;
+      /** @description Names of the fields an edit changed. */
+      changedFields: string[];
+      /** Format: date-time */
+      createdAt: string;
+    };
+    FieldSettingDto: {
+      /** @enum {string} */
+      field:
+        | 'identifier'
+        | 'nationalId'
+        | 'guardianName'
+        | 'designation'
+        | 'departmentId'
+        | 'programId'
+        | 'sessionId'
+        | 'dateOfBirth'
+        | 'email'
+        | 'phone'
+        | 'address'
+        | 'issueDate'
+        | 'notes';
+      /** @enum {string} */
+      use: 'hidden' | 'optional' | 'required';
+      label: string;
+      /** @description Layout of a number, with # for each digit: "#####-#######-#". */
+      mask?: string | null;
+    };
+    CustomFieldDto: {
+      key: string;
+      label: string;
+      /** @enum {string} */
+      type: 'text' | 'number' | 'date' | 'choice' | 'yes_no';
+      required: boolean;
+      /** @description The choices when type is "choice". */
+      options: string[];
+    };
+    PersonTypeDto: {
+      id: string;
+      /** @description Used in web addresses, such as "students". Never changes. */
+      key: string;
+      /** @description One of them, such as "Student". */
+      name: string;
+      /** @description Several of them, such as "Students". */
+      pluralName: string;
+      isActive: boolean;
+      /** @description In the order they appear in forms. Fields left out are hidden. */
+      fields: components['schemas']['FieldSettingDto'][];
+      customFields: components['schemas']['CustomFieldDto'][];
+    };
+    SavePersonTypeDto: {
+      /** @description One of them, such as "Student". */
+      name: string;
+      /** @description Several of them, such as "Students". */
+      pluralName: string;
+      isActive: boolean;
+      /** @description In the order they appear in forms. Fields left out are hidden. */
+      fields: components['schemas']['FieldSettingDto'][];
+      customFields: components['schemas']['CustomFieldDto'][];
+    };
+    PersonDraftDto: {
+      id: string;
+      /** Format: date-time */
+      updatedAt: string;
+      /** Format: uuid */
+      typeId: string;
+      /** @description The form as it is, unchecked. */
+      values: {
+        [key: string]: unknown;
+      };
+    };
+    SavePersonDraftDto: {
+      /** Format: uuid */
+      typeId: string;
+      /** @description The form as it is, unchecked. */
+      values: {
+        [key: string]: unknown;
+      };
+    };
+    LookupDto: {
+      id: string;
+      name: string;
+      isActive: boolean;
+    };
+    LookupPageDto: {
+      items: components['schemas']['LookupDto'][];
+      total: number;
+    };
+    SaveLookupDto: {
+      name: string;
+      /** @description Inactive entries stay on existing records but cannot be chosen anymore. */
+      isActive: boolean;
+    };
+    DepartmentDto: {
+      id: string;
+      name: string;
+      isActive: boolean;
+      code: string;
+    };
+    DepartmentPageDto: {
+      items: components['schemas']['DepartmentDto'][];
+      total: number;
+    };
+    SaveDepartmentDto: {
+      name: string;
+      /** @description Inactive entries stay on existing records but cannot be chosen anymore. */
+      isActive: boolean;
+      code: string;
+    };
+    ProgramDto: {
+      id: string;
+      name: string;
+      isActive: boolean;
+      code: string;
+      levelId: string;
+      levelName: string;
+      /** @description Null only for programs added before a department was required. */
+      departmentId: string | null;
+      departmentName: string | null;
+    };
+    ProgramPageDto: {
+      items: components['schemas']['ProgramDto'][];
+      total: number;
+    };
+    SaveProgramDto: {
+      name: string;
+      /** @description Inactive entries stay on existing records but cannot be chosen anymore. */
+      isActive: boolean;
+      code: string;
+      /** Format: uuid */
+      levelId: string;
+      /**
+       * Format: uuid
+       * @description Programs older than this rule may have none, but each new one has one.
+       */
+      departmentId: string;
+    };
+    PeopleOfTypeDto: {
+      id: string;
+      key: string;
+      name: string;
+      total: number;
+      blocked: number;
+      /** @description Not blocked, but past their "valid till" date. */
+      expired: number;
+    };
+    CardStatusCountDto: {
+      /** @enum {string} */
+      status: 'PENDING' | 'PRINTED' | 'ASSIGNED' | 'DELIVERED' | 'LOST' | 'CANCELLED';
+      count: number;
+    };
+    DayCountDto: {
+      /** @description "YYYY-MM-DD" */
+      date: string;
+      count: number;
+    };
+    DashboardCardsDto: {
+      byStatus: components['schemas']['CardStatusCountDto'][];
+      /** @description Cards requested on each of the last 30 days. */
+      requested: components['schemas']['DayCountDto'][];
+    };
+    MoneyDto: {
+      currency: string;
+      amount: number;
+      count: number;
+    };
+    DashboardPaymentsDto: {
+      /** @description One for each currency; normally there is one. */
+      unpaid: components['schemas']['MoneyDto'][];
+      paidThisMonth: components['schemas']['MoneyDto'][];
+    };
+    GateDayDto: {
+      /** @description "YYYY-MM-DD" */
+      date: string;
+      allowed: number;
+      refused: number;
+    };
+    DashboardDto: {
+      people: components['schemas']['PeopleOfTypeDto'][] | null;
+      cards: components['schemas']['DashboardCardsDto'] | null;
+      payments: components['schemas']['DashboardPaymentsDto'] | null;
+      /** @description The last 14 days. */
+      gate: components['schemas']['GateDayDto'][] | null;
+      /**
+       * @description How many people are inside. Also null when no gate records who goes in
+       *     and out.
+       */
+      inside: number | null;
+      /**
+       * @description How many people are inside. Also null when no gate records who goes in
+       *     and out.
+       */
+      inside: number | null;
+    };
+    CardReportRowDto: {
+      /** @description Null for people without a program, department or session. */
+      id: string | null;
+      name: string | null;
+      people: number;
+      neverRequested: number;
+      pending: number;
+      printed: number;
+      assigned: number;
+      delivered: number;
+      lost: number;
+    };
+    PaymentMonthDto: {
+      /** @description "YYYY-MM" */
+      month: string;
+      currency: string;
+      count: number;
+      amount: number;
+    };
+    ScanReasonDto: {
+      /** @enum {string} */
+      result: 'VALID' | 'UNKNOWN' | 'LOST' | 'CANCELLED' | 'NOT_DELIVERED' | 'BLOCKED' | 'EXPIRED';
+      count: number;
+    };
+    GateReportDto: {
+      /** @description Every day, also those without scans. */
+      days: components['schemas']['GateDayDto'][];
+      /** @description Why cards were refused, most frequent first. */
+      reasons: components['schemas']['ScanReasonDto'][];
+    };
+    MovementDayDto: {
+      /** @description "YYYY-MM-DD" */
+      date: string;
+      entries: number;
+      exits: number;
+    };
+    MovementHourDto: {
+      /** @description 0 to 23, on the organization's clock. */
+      hour: number;
+      entries: number;
+      exits: number;
+    };
+    MovementReportDto: {
+      /** @description Every day, also those without scans. */
+      days: components['schemas']['MovementDayDto'][];
+      /** @description All 24 hours, each added up over the period. */
+      hours: components['schemas']['MovementHourDto'][];
+    };
+    TimeInsideDto: {
+      /** @description Of the person. */
+      id: string;
+      typeId: string;
+      fullName: string;
+      identifier: string;
+      departmentName: string | null;
+      visits: number;
+      /** @description Of the visits that have an exit scan. */
+      minutes: number;
+      /** @description Visits that ended without a scan. Their length is not known. */
+      missedExits: number;
+      /** @description Whether the last visit still goes on. */
+      isInside: boolean;
+    };
+    TimeInsidePageDto: {
+      items: components['schemas']['TimeInsideDto'][];
+      total: number;
+    };
+    MovementDayDto: {
+      /** @description "YYYY-MM-DD" */
+      date: string;
+      entries: number;
+      exits: number;
+    };
+    MovementHourDto: {
+      /** @description 0 to 23, on the organization's clock. */
+      hour: number;
+      entries: number;
+      exits: number;
+    };
+    MovementReportDto: {
+      /** @description Every day, also those without scans. */
+      days: components['schemas']['MovementDayDto'][];
+      /** @description All 24 hours, each added up over the period. */
+      hours: components['schemas']['MovementHourDto'][];
+    };
+    TimeInsideDto: {
+      /** @description Of the person. */
+      id: string;
+      typeId: string;
+      fullName: string;
+      identifier: string;
+      departmentName: string | null;
+      visits: number;
+      /** @description Of the visits that have an exit scan. */
+      minutes: number;
+      /** @description Visits that ended without a scan. Their length is not known. */
+      missedExits: number;
+      /** @description Whether the last visit still goes on. */
+      isInside: boolean;
+    };
+    TimeInsidePageDto: {
+      items: components['schemas']['TimeInsideDto'][];
+      total: number;
+    };
+    AuditEntryDto: {
+      before: {
+        [key: string]: unknown;
+      } | null;
+      after: {
+        [key: string]: unknown;
+      } | null;
+      id: string;
+      /** @description Such as "person.updated". */
+      action: string;
+      entityType: string | null;
+      entityId: string | null;
+      actorId: string | null;
+      /** @description Null for what the system or an unknown person did. */
+      actorName: string | null;
+      ipAddress: string | null;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    AuditLogPageDto: {
+      items: components['schemas']['AuditEntryDto'][];
+      total: number;
+    };
+    RoleDto: {
+      id: string;
+      name: string;
+      description: string;
+      /** @description Has every permission and cannot be edited. */
+      isSuper: boolean;
+      permissions: string[];
+      userCount: number;
+    };
+    PermissionDto: {
+      /** @enum {string} */
+      key:
+        | 'person.read'
+        | 'person.manage'
+        | 'person.block'
+        | 'person.delete'
+        | 'person.import'
+        | 'card.read'
+        | 'card.request'
+        | 'card.print'
+        | 'card.assign'
+        | 'card.deliver'
+        | 'card.override'
+        | 'payment.manage'
+        | 'scan.read'
+        | 'gate.validate'
+        | 'gate.manage'
+        | 'report.read'
+        | 'data.export'
+        | 'person_type.manage'
+        | 'lookup.manage'
+        | 'design.manage'
+        | 'settings.manage'
+        | 'user.read'
+        | 'user.manage'
+        | 'role.read'
+        | 'role.manage'
+        | 'audit.read';
+      label: string;
+    };
+    PermissionGroupDto: {
+      title: string;
+      /** @description Whether these can be given for single person types. */
+      byPersonType: boolean;
+      permissions: components['schemas']['PermissionDto'][];
+    };
+    PersonTypeRefDto: {
+      id: string;
+      pluralName: string;
+    };
+    RoleListDto: {
+      roles: components['schemas']['RoleDto'][];
+      /** @description Every permission that exists, for drawing the matrix. */
+      groups: components['schemas']['PermissionGroupDto'][];
+      /** @description What `byPersonType` permissions can be limited to. */
+      personTypes: components['schemas']['PersonTypeRefDto'][];
+    };
+    SaveRoleDto: {
+      name: string;
+      description: string;
+      /** @description "person.read" for everyone, "person.read:<person type id>" for one type. */
+      permissions: string[];
+    };
+    ScanDto: {
+      /** @enum {string} */
+      result: 'VALID' | 'UNKNOWN' | 'LOST' | 'CANCELLED' | 'NOT_DELIVERED' | 'BLOCKED' | 'EXPIRED';
+      /**
+       * @description Null for scans that only checked the card.
+       * @enum {string|null}
+       */
+      direction: 'ENTRY' | 'EXIT' | null;
+      /**
+       * @description Null for scans that only checked the card.
+       * @enum {string|null}
+       */
+      direction: 'ENTRY' | 'EXIT' | null;
+      id: string;
+      rfidNumber: string;
+      cardId: string | null;
+      person: components['schemas']['CardPersonDto'] | null;
+      /** @description The reader, or null when someone used the gate screen. */
+      deviceName: string | null;
+      /** @description Who used the gate screen. */
+      userName: string | null;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    ScanPageDto: {
+      items: components['schemas']['ScanDto'][];
+      total: number;
+    };
+    PresenceDto: {
+      /** @description Of the person. */
+      id: string;
+      person: components['schemas']['CardPersonDto'];
+      typeName: string;
+      phone: string | null;
+      /** Format: date-time */
+      enteredAt: string;
+      /** @description The reader, or null when they came in past the gate screen. */
+      deviceName: string | null;
+    };
+    PresencePageDto: {
+      items: components['schemas']['PresenceDto'][];
+      total: number;
+    };
+    RollCallDto: {
+      /** @description Everyone inside whom the user may see, by department and name. */
+      people: components['schemas']['PresenceDto'][];
+      /** @description False when people of other types are inside as well, or may be. */
+      isComplete: boolean;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    PersonPresenceDto: {
+      /**
+       * Format: date-time
+       * @description Null when they are not inside.
+       */
+      enteredAt: string | null;
+      /** Format: date-time */
+      lastLeftAt: string | null;
+    };
+    PresenceDto: {
+      /** @description Of the person. */
+      id: string;
+      person: components['schemas']['CardPersonDto'];
+      typeName: string;
+      phone: string | null;
+      /** Format: date-time */
+      enteredAt: string;
+      /** @description The reader, or null when they came in past the gate screen. */
+      deviceName: string | null;
+    };
+    PresencePageDto: {
+      items: components['schemas']['PresenceDto'][];
+      total: number;
+    };
+    RollCallDto: {
+      /** @description Everyone inside whom the user may see, by department and name. */
+      people: components['schemas']['PresenceDto'][];
+      /** @description False when people of other types are inside as well, or may be. */
+      isComplete: boolean;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    PersonPresenceDto: {
+      /**
+       * Format: date-time
+       * @description Null when they are not inside.
+       */
+      enteredAt: string | null;
+      /** Format: date-time */
+      lastLeftAt: string | null;
+    };
+    DeviceOptionDto: {
+      id: string;
+      name: string;
+    };
+    SubmitScanDto: {
+      /** @description As the reader sends it. Spaces, colons and hyphens are removed. */
+      rfidNumber: string;
+    };
+    CheckCardDto: {
+      /**
+       * @description What the gate screen is set to.
+       * @default CHECK
+       * @enum {string}
+       */
+      mode: 'CHECK' | 'ENTRY' | 'EXIT' | 'BOTH';
+      /** @description As the reader sends it. Spaces, colons and hyphens are removed. */
+      rfidNumber: string;
+    };
+    CheckCardDto: {
+      /**
+       * @description What the gate screen is set to.
+       * @default CHECK
+       * @enum {string}
+       */
+      mode: 'CHECK' | 'ENTRY' | 'EXIT' | 'BOTH';
+      /** @description As the reader sends it. Spaces, colons and hyphens are removed. */
+      rfidNumber: string;
+    };
+    GatePersonDto: {
+      fullName: string;
+      identifier: string;
+      typeName: string;
+      departmentName: string | null;
+      programName: string | null;
+      designation: string | null;
+      /** @description Calendar date, "YYYY-MM-DD". */
+      validTill: string | null;
+      /**
+       * @description The photo itself, as a data URL. Sent along because gate staff may not
+       *     open people's records, and so that one request is enough.
+       */
+      photo: string | null;
+    };
+    GateCheckDto: {
+      /** @enum {string} */
+      result: 'VALID' | 'UNKNOWN' | 'LOST' | 'CANCELLED' | 'NOT_DELIVERED' | 'BLOCKED' | 'EXPIRED';
+      /**
+       * @description Null when the gate only checks cards, or for an unknown card.
+       * @enum {string|null}
+       */
+      direction: 'ENTRY' | 'EXIT' | null;
+      /**
+       * @description Null when the gate only checks cards, or for an unknown card.
+       * @enum {string|null}
+       */
+      direction: 'ENTRY' | 'EXIT' | null;
+      rfidNumber: string;
+      /** @description Null when no card has this number. */
+      person: components['schemas']['GatePersonDto'] | null;
+      /** Format: date-time */
+      scannedAt: string;
+    };
+    DeviceDto: {
+      /**
+       * @description What its scans mean: only check, going in, going out, or both. With both,
+       *     a scan of someone who is inside means going out.
+       * @enum {string}
+       */
+      mode: 'CHECK' | 'ENTRY' | 'EXIT' | 'BOTH';
+      /**
+       * @description What its scans mean: only check, going in, going out, or both. With both,
+       *     a scan of someone who is inside means going out.
+       * @enum {string}
+       */
+      mode: 'CHECK' | 'ENTRY' | 'EXIT' | 'BOTH';
+      id: string;
+      /** @description The last characters of its key. */
+      keyHint: string;
+      /** Format: date-time */
+      lastSeenAt: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      /** @description Where the reader is, such as "Main gate". */
+      name: string;
+      /** @description A switched off device gets no answers. */
+      isActive: boolean;
+    };
+    SaveDeviceDto: {
+      /**
+       * @description What its scans mean: only check, going in, going out, or both. With both,
+       *     a scan of someone who is inside means going out.
+       * @enum {string}
+       */
+      mode: 'CHECK' | 'ENTRY' | 'EXIT' | 'BOTH';
+      /**
+       * @description What its scans mean: only check, going in, going out, or both. With both,
+       *     a scan of someone who is inside means going out.
+       * @enum {string}
+       */
+      mode: 'CHECK' | 'ENTRY' | 'EXIT' | 'BOTH';
+      /** @description Where the reader is, such as "Main gate". */
+      name: string;
+      /** @description A switched off device gets no answers. */
+      isActive: boolean;
+    };
+    DeviceKeyDto: {
+      device: components['schemas']['DeviceDto'];
+      /** @description Shown once. It cannot be read again. */
+      key: string;
+    };
+    DeviceStatusDto: {
+      name: string;
+    };
+    DevicePersonDto: {
+      fullName: string;
+      identifier: string;
+    };
+    DeviceScanDto: {
+      /** @enum {string} */
+      result: 'VALID' | 'UNKNOWN' | 'LOST' | 'CANCELLED' | 'NOT_DELIVERED' | 'BLOCKED' | 'EXPIRED';
+      /**
+       * @description Null when the device only checks cards, or for an unknown card.
+       * @enum {string|null}
+       */
+      direction: 'ENTRY' | 'EXIT' | null;
+      /**
+       * @description Null when the device only checks cards, or for an unknown card.
+       * @enum {string|null}
+       */
+      direction: 'ENTRY' | 'EXIT' | null;
+      /** @description Whether to open the gate. */
+      allowed: boolean;
+      /** @description Short enough for a small display. */
+      message: string;
+      person: components['schemas']['DevicePersonDto'] | null;
+      /** Format: date-time */
+      scannedAt: string;
+    };
+    RoleRefDto: {
+      id: string;
+      name: string;
+    };
+    UserDto: {
+      id: string;
+      email: string;
+      firstName: string;
+      lastName: string;
+      phone: string | null;
+      /** @enum {string} */
+      status: 'active' | 'invited' | 'disabled';
+      /** Format: date-time */
+      lastLoginAt: string | null;
+      /** Format: date-time */
+      createdAt: string;
+      roles: components['schemas']['RoleRefDto'][];
+      /** @description False when this person has more access than the one asking. */
+      canManage: boolean;
+    };
+    UserPageDto: {
+      items: components['schemas']['UserDto'][];
+      total: number;
+    };
+    SaveUserDto: {
+      /** Format: email */
+      email: string;
+      firstName: string;
+      lastName: string;
+      phone?: string | null;
+      roleIds: string[];
+    };
+    InvitedUserDto: {
+      user: components['schemas']['UserDto'];
+      /** @description False when the account was created but its email could not be sent. */
+      emailSent: boolean;
+    };
+    SetUserActiveDto: {
+      isActive: boolean;
+    };
+    ViewDto: {
+      id: string;
+      /** @description The table as the client calls it, such as "cards". */
+      table: string;
+      name: string;
+      /** @description The part of the address after "?". */
+      query: string;
+    };
+    SaveViewDto: {
+      /** @description The table as the client calls it, such as "cards". */
+      table: string;
+      name: string;
+      /** @description The part of the address after "?". */
+      query: string;
+    };
+  };
+  responses: never;
+  parameters: never;
+  requestBodies: never;
+  headers: never;
+  pathItems: never;
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    check: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    signIn: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SignInDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OtpSentDto"];
-                };
-            };
-        };
-    };
-    resendOtp: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OtpSentDto"];
-                };
-            };
-        };
-    };
-    verifyOtp: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VerifyOtpDto"];
-            };
-        };
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    refresh: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    signOut: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    forgotPassword: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ForgotPasswordDto"];
-            };
-        };
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    setPassword: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetPasswordDto"];
-            };
-        };
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    changePassword: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChangePasswordDto"];
-            };
-        };
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    getMe: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MeDto"];
-                };
-            };
-        };
-    };
-    updateMe: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateMeDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MeDto"];
-                };
-            };
-        };
-    };
-    listSessions: {
-        parameters: {
-            query: {
-                sort: "createdAt" | "rotatedAt";
-                page: number;
-                pageSize: number;
-                order: "asc" | "desc";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["SessionPageDto"];
-                };
-            };
-        };
-    };
-    revokeSession: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    getBranding: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BrandingDto"];
-                };
-            };
-        };
-    };
-    saveBranding: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveBrandingDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BrandingDto"];
-                };
-            };
-        };
-    };
-    getLogo: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    setLogo: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file?: string;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BrandingDto"];
-                };
-            };
-        };
-    };
-    removeLogo: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BrandingDto"];
-                };
-            };
-        };
-    };
-    getPaymentSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaymentSettingsDto"];
-                };
-            };
-        };
-    };
-    savePaymentSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PaymentSettingsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaymentSettingsDto"];
-                };
-            };
-        };
-    };
-    getGateSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GateSettingsDto"];
-                };
-            };
-        };
-    };
-    saveGateSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["GateSettingsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GateSettingsDto"];
-                };
-            };
-        };
-    };
-    listCards: {
-        parameters: {
-            query: {
-                status?: "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST" | "CANCELLED";
-                /** @description "printable": waiting for print, with nothing left to pay. */
-                queue?: "printable";
-                priority?: "LOW" | "NORMAL" | "HIGH" | "URGENT";
-                kind?: "first" | "reprint";
-                cardTypeId?: string;
-                departmentId?: string;
-                personId?: string;
-                /** @description "priority" puts the most urgent first, then the oldest. */
-                sort: "createdAt" | "updatedAt" | "priority";
-                q?: string;
-                page: number;
-                pageSize: number;
-                order: "asc" | "desc";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CardPageDto"];
-                };
-            };
-        };
-    };
-    requestCard: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RequestCardDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CardDto"];
-                };
-            };
-        };
-    };
-    requestCards: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BulkRequestDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BulkRequestResultDto"];
-                };
-            };
-        };
-    };
-    exportCards: {
-        parameters: {
-            query: {
-                status?: "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST" | "CANCELLED";
-                /** @description "printable": waiting for print, with nothing left to pay. */
-                queue?: "printable";
-                priority?: "LOW" | "NORMAL" | "HIGH" | "URGENT";
-                kind?: "first" | "reprint";
-                cardTypeId?: string;
-                departmentId?: string;
-                personId?: string;
-                /** @description "priority" puts the most urgent first, then the oldest. */
-                sort: "createdAt" | "updatedAt" | "priority";
-                q?: string;
-                page: number;
-                pageSize: number;
-                order: "asc" | "desc";
-            };
-            header?: never;
-            path: {
-                format: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    countQueues: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["QueueCountsDto"];
-                };
-            };
-        };
-    };
-    downloadPrintFile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CardIdsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    markCardsPrinted: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CardIdsDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChangedCountDto"];
-                };
-            };
-        };
-    };
-    getCard: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CardDto"];
-                };
-            };
-        };
-    };
-    getCardHistory: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CardEventDto"][];
-                };
-            };
-        };
-    };
-    assignRfid: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AssignRfidDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CardDto"];
-                };
-            };
-        };
-    };
-    deliverCard: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["DeliverCardDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CardDto"];
-                };
-            };
-        };
-    };
-    reportCardLost: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CloseCardDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CardDto"];
-                };
-            };
-        };
-    };
-    cancelCard: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CloseCardDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CardDto"];
-                };
-            };
-        };
-    };
-    overrideCardStatus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OverrideCardDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CardDto"];
-                };
-            };
-        };
-    };
-    listCardTypes: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CardTypeDto"][];
-                };
-            };
-        };
-    };
-    createCardType: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveCardTypeDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CardTypeDto"];
-                };
-            };
-        };
-    };
-    updateCardType: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveCardTypeDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CardTypeDto"];
-                };
-            };
-        };
-    };
-    deleteCardType: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    listVouchers: {
-        parameters: {
-            query: {
-                status?: "PENDING" | "PAID" | "CANCELLED";
-                /** @description First day of payment to include, "YYYY-MM-DD". */
-                paidFrom?: string;
-                /** @description Last day of payment to include, "YYYY-MM-DD". */
-                paidTo?: string;
-                sort: "createdAt" | "paidAt" | "number";
-                q?: string;
-                page: number;
-                pageSize: number;
-                order: "asc" | "desc";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VoucherPageDto"];
-                };
-            };
-        };
-    };
-    exportVouchers: {
-        parameters: {
-            query: {
-                status?: "PENDING" | "PAID" | "CANCELLED";
-                /** @description First day of payment to include, "YYYY-MM-DD". */
-                paidFrom?: string;
-                /** @description Last day of payment to include, "YYYY-MM-DD". */
-                paidTo?: string;
-                sort: "createdAt" | "paidAt" | "number";
-                q?: string;
-                page: number;
-                pageSize: number;
-                order: "asc" | "desc";
-            };
-            header?: never;
-            path: {
-                format: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    payVoucher: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PayVoucherDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["VoucherDto"];
-                };
-            };
-        };
-    };
-    downloadVoucher: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    listDesigns: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DesignDto"][];
-                };
-            };
-        };
-    };
-    createDesign: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    name?: string;
-                    /** @enum {string} */
-                    kind?: "CARD" | "VOUCHER";
-                    /** Format: binary */
-                    file?: string;
-                };
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DesignDto"];
-                };
-            };
-        };
-    };
-    listPlaceholders: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PlaceholderGroupDto"][];
-                };
-            };
-        };
-    };
-    updateDesign: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdateDesignDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DesignDto"];
-                };
-            };
-        };
-    };
-    deleteDesign: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    downloadDesign: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    replaceDesignFile: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file?: string;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DesignDto"];
-                };
-            };
-        };
-    };
-    previewDesign: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    listNotifications: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["NotificationListDto"];
-                };
-            };
-        };
-    };
-    markNotificationsRead: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["MarkReadDto"];
-            };
-        };
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    createImport: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    typeId?: string;
-                    /** Format: binary */
-                    file?: string;
-                };
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ImportDto"];
-                };
-            };
-        };
-    };
-    downloadTemplate: {
-        parameters: {
-            query: {
-                typeId: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    getImport: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ImportDto"];
-                };
-            };
-        };
-    };
-    deleteImport: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    listImportRows: {
-        parameters: {
-            query: {
-                state?: "ready" | "invalid" | "imported" | "skipped";
-                page: number;
-                pageSize: number;
-                order: "asc" | "desc";
-            };
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ImportRowPageDto"];
-                };
-            };
-        };
-    };
-    downloadProblems: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    startImport: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ImportDto"];
-                };
-            };
-        };
-    };
-    listPeople: {
-        parameters: {
-            query: {
-                typeId?: string;
-                state?: "active" | "blocked";
-                departmentId?: string;
-                programId?: string;
-                sessionId?: string;
-                /** @description People without a card, or with one in this status. */
-                card?: "none" | "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST" | "EXPIRED";
-                /** @description Makes `card` look only at cards of this type. */
-                cardTypeId?: string;
-                sort: "fullName" | "identifier" | "createdAt";
-                q?: string;
-                page: number;
-                pageSize: number;
-                order: "asc" | "desc";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PersonPageDto"];
-                };
-            };
-        };
-    };
-    createPerson: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreatePersonDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PersonDto"];
-                };
-            };
-        };
-    };
-    exportPeople: {
-        parameters: {
-            query: {
-                typeId?: string;
-                state?: "active" | "blocked";
-                departmentId?: string;
-                programId?: string;
-                sessionId?: string;
-                /** @description People without a card, or with one in this status. */
-                card?: "none" | "PENDING" | "PRINTED" | "ASSIGNED" | "DELIVERED" | "LOST" | "EXPIRED";
-                /** @description Makes `card` look only at cards of this type. */
-                cardTypeId?: string;
-                sort: "fullName" | "identifier" | "createdAt";
-                q?: string;
-                page: number;
-                pageSize: number;
-                order: "asc" | "desc";
-            };
-            header?: never;
-            path: {
-                format: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    setBlocked: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetBlockedDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BlockedCountDto"];
-                };
-            };
-        };
-    };
-    getPerson: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PersonDto"];
-                };
-            };
-        };
-    };
-    updatePerson: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["UpdatePersonDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PersonDto"];
-                };
-            };
-        };
-    };
-    deletePerson: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    getPersonHistory: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PersonEventDto"][];
-                };
-            };
-        };
-    };
-    getPhoto: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    setPhoto: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "multipart/form-data": {
-                    /** Format: binary */
-                    file?: string;
-                };
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PersonDto"];
-                };
-            };
-        };
-    };
-    removePhoto: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PersonDto"];
-                };
-            };
-        };
-    };
-    listPersonTypes: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PersonTypeDto"][];
-                };
-            };
-        };
-    };
-    createPersonType: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SavePersonTypeDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PersonTypeDto"];
-                };
-            };
-        };
-    };
-    updatePersonType: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SavePersonTypeDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PersonTypeDto"];
-                };
-            };
-        };
-    };
-    deletePersonType: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    listPersonDrafts: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PersonDraftDto"][];
-                };
-            };
-        };
-    };
-    savePersonDraft: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SavePersonDraftDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PersonDraftDto"];
-                };
-            };
-        };
-    };
-    deletePersonDraft: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    listAcademicSessions: {
-        parameters: {
-            query: {
-                isActive?: boolean;
-                sort: "name" | "createdAt";
-                q?: string;
-                page: number;
-                pageSize: number;
-                order: "asc" | "desc";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LookupPageDto"];
-                };
-            };
-        };
-    };
-    createAcademicSession: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveLookupDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LookupDto"];
-                };
-            };
-        };
-    };
-    updateAcademicSession: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveLookupDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LookupDto"];
-                };
-            };
-        };
-    };
-    deleteAcademicSession: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    listDepartments: {
-        parameters: {
-            query: {
-                isActive?: boolean;
-                sort: "name" | "createdAt";
-                q?: string;
-                page: number;
-                pageSize: number;
-                order: "asc" | "desc";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DepartmentPageDto"];
-                };
-            };
-        };
-    };
-    createDepartment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveDepartmentDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DepartmentDto"];
-                };
-            };
-        };
-    };
-    updateDepartment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveDepartmentDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DepartmentDto"];
-                };
-            };
-        };
-    };
-    deleteDepartment: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    listProgramLevels: {
-        parameters: {
-            query: {
-                isActive?: boolean;
-                sort: "name" | "createdAt";
-                q?: string;
-                page: number;
-                pageSize: number;
-                order: "asc" | "desc";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LookupPageDto"];
-                };
-            };
-        };
-    };
-    createProgramLevel: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveLookupDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LookupDto"];
-                };
-            };
-        };
-    };
-    updateProgramLevel: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveLookupDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["LookupDto"];
-                };
-            };
-        };
-    };
-    deleteProgramLevel: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    listPrograms: {
-        parameters: {
-            query: {
-                isActive?: boolean;
-                sort: "name" | "createdAt";
-                q?: string;
-                page: number;
-                pageSize: number;
-                order: "asc" | "desc";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProgramPageDto"];
-                };
-            };
-        };
-    };
-    createProgram: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveProgramDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProgramDto"];
-                };
-            };
-        };
-    };
-    updateProgram: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveProgramDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProgramDto"];
-                };
-            };
-        };
-    };
-    deleteProgram: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    getDashboard: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DashboardDto"];
-                };
-            };
-        };
-    };
-    getCardReport: {
-        parameters: {
-            query: {
-                typeId: string;
-                /** @description One row for each of these. */
-                groupBy: "program" | "department" | "session";
-                cardTypeId?: string;
-                programId?: string;
-                departmentId?: string;
-                sessionId?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CardReportRowDto"][];
-                };
-            };
-        };
-    };
-    exportCardReport: {
-        parameters: {
-            query: {
-                typeId: string;
-                /** @description One row for each of these. */
-                groupBy: "program" | "department" | "session";
-                cardTypeId?: string;
-                programId?: string;
-                departmentId?: string;
-                sessionId?: string;
-            };
-            header?: never;
-            path: {
-                format: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    getPaymentReport: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaymentMonthDto"][];
-                };
-            };
-        };
-    };
-    getGateReport: {
-        parameters: {
-            query: {
-                /** @description First day, "YYYY-MM-DD". */
-                from: string;
-                /** @description Last day, "YYYY-MM-DD". At most 92 days after the first. */
-                to: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GateReportDto"];
-                };
-            };
-        };
-    };
-    listAuditLog: {
-        parameters: {
-            query: {
-                /** @description A kind of record, such as "card" or "role". */
-                entityType?: string;
-                actorId?: string;
-                /** @description First day to include, "YYYY-MM-DD". */
-                from?: string;
-                /** @description Last day to include, "YYYY-MM-DD". */
-                to?: string;
-                sort: "createdAt";
-                q?: string;
-                page: number;
-                pageSize: number;
-                order: "asc" | "desc";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuditLogPageDto"];
-                };
-            };
-        };
-    };
-    exportAuditLog: {
-        parameters: {
-            query: {
-                /** @description A kind of record, such as "card" or "role". */
-                entityType?: string;
-                actorId?: string;
-                /** @description First day to include, "YYYY-MM-DD". */
-                from?: string;
-                /** @description Last day to include, "YYYY-MM-DD". */
-                to?: string;
-                sort: "createdAt";
-                q?: string;
-                page: number;
-                pageSize: number;
-                order: "asc" | "desc";
-            };
-            header?: never;
-            path: {
-                format: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    listRoles: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RoleListDto"];
-                };
-            };
-        };
-    };
-    createRole: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveRoleDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RoleDto"];
-                };
-            };
-        };
-    };
-    updateRole: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveRoleDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RoleDto"];
-                };
-            };
-        };
-    };
-    deleteRole: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    listScans: {
-        parameters: {
-            query: {
-                result?: "VALID" | "UNKNOWN" | "LOST" | "CANCELLED" | "NOT_DELIVERED" | "BLOCKED" | "EXPIRED" | "REFUSED";
-                deviceId?: string;
-                personId?: string;
-                /** @description First day to include, "YYYY-MM-DD". */
-                from?: string;
-                /** @description Last day to include, "YYYY-MM-DD". */
-                to?: string;
-                sort: "createdAt";
-                q?: string;
-                page: number;
-                pageSize: number;
-                order: "asc" | "desc";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ScanPageDto"];
-                };
-            };
-        };
-    };
-    checkCard: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SubmitScanDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["GateCheckDto"];
-                };
-            };
-        };
-    };
-    exportScans: {
-        parameters: {
-            query: {
-                result?: "VALID" | "UNKNOWN" | "LOST" | "CANCELLED" | "NOT_DELIVERED" | "BLOCKED" | "EXPIRED" | "REFUSED";
-                deviceId?: string;
-                personId?: string;
-                /** @description First day to include, "YYYY-MM-DD". */
-                from?: string;
-                /** @description Last day to include, "YYYY-MM-DD". */
-                to?: string;
-                sort: "createdAt";
-                q?: string;
-                page: number;
-                pageSize: number;
-                order: "asc" | "desc";
-            };
-            header?: never;
-            path: {
-                format: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    listDeviceOptions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeviceOptionDto"][];
-                };
-            };
-        };
-    };
-    listDevices: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeviceDto"][];
-                };
-            };
-        };
-    };
-    createDevice: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveDeviceDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeviceKeyDto"];
-                };
-            };
-        };
-    };
-    updateDevice: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveDeviceDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeviceDto"];
-                };
-            };
-        };
-    };
-    deleteDevice: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    replaceDeviceKey: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeviceKeyDto"];
-                };
-            };
-        };
-    };
-    getDeviceStatus: {
-        parameters: {
-            query?: never;
-            header: {
-                "x-device-key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeviceStatusDto"];
-                };
-            };
-        };
-    };
-    submitDeviceScan: {
-        parameters: {
-            query?: never;
-            header: {
-                "x-device-key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SubmitScanDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DeviceScanDto"];
-                };
-            };
-        };
-    };
-    listUsers: {
-        parameters: {
-            query: {
-                status?: "active" | "invited" | "disabled";
-                roleId?: string;
-                sort: "firstName" | "email" | "lastLoginAt" | "createdAt";
-                q?: string;
-                page: number;
-                pageSize: number;
-                order: "asc" | "desc";
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserPageDto"];
-                };
-            };
-        };
-    };
-    inviteUser: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveUserDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["InvitedUserDto"];
-                };
-            };
-        };
-    };
-    listAssignableRoles: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RoleRefDto"][];
-                };
-            };
-        };
-    };
-    updateUser: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveUserDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserDto"];
-                };
-            };
-        };
-    };
-    setUserActive: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetUserActiveDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["UserDto"];
-                };
-            };
-        };
-    };
-    resendInvite: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    listViews: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ViewDto"][];
-                };
-            };
-        };
-    };
-    saveView: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SaveViewDto"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ViewDto"];
-                };
-            };
-        };
-    };
-    deleteView: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
+  check: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  signIn: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SignInDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OtpSentDto'];
+        };
+      };
+    };
+  };
+  resendOtp: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OtpSentDto'];
+        };
+      };
+    };
+  };
+  verifyOtp: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VerifyOtpDto'];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  refresh: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  signOut: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  forgotPassword: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ForgotPasswordDto'];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  setPassword: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SetPasswordDto'];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  changePassword: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ChangePasswordDto'];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getMe: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MeDto'];
+        };
+      };
+    };
+  };
+  updateMe: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateMeDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MeDto'];
+        };
+      };
+    };
+  };
+  listSessions: {
+    parameters: {
+      query: {
+        sort: 'createdAt' | 'rotatedAt';
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SessionPageDto'];
+        };
+      };
+    };
+  };
+  revokeSession: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getBranding: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BrandingDto'];
+        };
+      };
+    };
+  };
+  saveBranding: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveBrandingDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BrandingDto'];
+        };
+      };
+    };
+  };
+  getLogo: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  setLogo: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          /** Format: binary */
+          file?: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BrandingDto'];
+        };
+      };
+    };
+  };
+  removeLogo: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BrandingDto'];
+        };
+      };
+    };
+  };
+  getPaymentSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaymentSettingsDto'];
+        };
+      };
+    };
+  };
+  savePaymentSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PaymentSettingsDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaymentSettingsDto'];
+        };
+      };
+    };
+  };
+  getGateSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GateSettingsDto'];
+        };
+      };
+    };
+  };
+  saveGateSettings: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['GateSettingsDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GateSettingsDto'];
+        };
+      };
+    };
+  };
+  listCards: {
+    parameters: {
+      query: {
+        status?: 'PENDING' | 'PRINTED' | 'ASSIGNED' | 'DELIVERED' | 'LOST' | 'CANCELLED';
+        /** @description "printable": waiting for print, with nothing left to pay. */
+        queue?: 'printable';
+        priority?: 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT';
+        kind?: 'first' | 'reprint';
+        cardTypeId?: string;
+        departmentId?: string;
+        personId?: string;
+        /** @description "priority" puts the most urgent first, then the oldest. */
+        sort: 'createdAt' | 'updatedAt' | 'priority';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CardPageDto'];
+        };
+      };
+    };
+  };
+  requestCard: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RequestCardDto'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CardDto'];
+        };
+      };
+    };
+  };
+  requestCards: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['BulkRequestDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BulkRequestResultDto'];
+        };
+      };
+    };
+  };
+  exportCards: {
+    parameters: {
+      query: {
+        status?: 'PENDING' | 'PRINTED' | 'ASSIGNED' | 'DELIVERED' | 'LOST' | 'CANCELLED';
+        /** @description "printable": waiting for print, with nothing left to pay. */
+        queue?: 'printable';
+        priority?: 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT';
+        kind?: 'first' | 'reprint';
+        cardTypeId?: string;
+        departmentId?: string;
+        personId?: string;
+        /** @description "priority" puts the most urgent first, then the oldest. */
+        sort: 'createdAt' | 'updatedAt' | 'priority';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path: {
+        format: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  countQueues: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['QueueCountsDto'];
+        };
+      };
+    };
+  };
+  downloadPrintFile: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CardIdsDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  markCardsPrinted: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CardIdsDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ChangedCountDto'];
+        };
+      };
+    };
+  };
+  getCard: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CardDto'];
+        };
+      };
+    };
+  };
+  getCardHistory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CardEventDto'][];
+        };
+      };
+    };
+  };
+  assignRfid: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AssignRfidDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CardDto'];
+        };
+      };
+    };
+  };
+  deliverCard: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['DeliverCardDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CardDto'];
+        };
+      };
+    };
+  };
+  reportCardLost: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CloseCardDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CardDto'];
+        };
+      };
+    };
+  };
+  cancelCard: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CloseCardDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CardDto'];
+        };
+      };
+    };
+  };
+  overrideCardStatus: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['OverrideCardDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CardDto'];
+        };
+      };
+    };
+  };
+  listCardTypes: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CardTypeDto'][];
+        };
+      };
+    };
+  };
+  createCardType: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveCardTypeDto'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CardTypeDto'];
+        };
+      };
+    };
+  };
+  updateCardType: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveCardTypeDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CardTypeDto'];
+        };
+      };
+    };
+  };
+  deleteCardType: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  listVouchers: {
+    parameters: {
+      query: {
+        status?: 'PENDING' | 'PAID' | 'CANCELLED';
+        /** @description First day of payment to include, "YYYY-MM-DD". */
+        paidFrom?: string;
+        /** @description Last day of payment to include, "YYYY-MM-DD". */
+        paidTo?: string;
+        sort: 'createdAt' | 'paidAt' | 'number';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['VoucherPageDto'];
+        };
+      };
+    };
+  };
+  exportVouchers: {
+    parameters: {
+      query: {
+        status?: 'PENDING' | 'PAID' | 'CANCELLED';
+        /** @description First day of payment to include, "YYYY-MM-DD". */
+        paidFrom?: string;
+        /** @description Last day of payment to include, "YYYY-MM-DD". */
+        paidTo?: string;
+        sort: 'createdAt' | 'paidAt' | 'number';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path: {
+        format: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  payVoucher: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['PayVoucherDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['VoucherDto'];
+        };
+      };
+    };
+  };
+  downloadVoucher: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  listDesigns: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DesignDto'][];
+        };
+      };
+    };
+  };
+  createDesign: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          name?: string;
+          /** @enum {string} */
+          kind?: 'CARD' | 'VOUCHER';
+          /** Format: binary */
+          file?: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DesignDto'];
+        };
+      };
+    };
+  };
+  listPlaceholders: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PlaceholderGroupDto'][];
+        };
+      };
+    };
+  };
+  updateDesign: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateDesignDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DesignDto'];
+        };
+      };
+    };
+  };
+  deleteDesign: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  downloadDesign: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  replaceDesignFile: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          /** Format: binary */
+          file?: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DesignDto'];
+        };
+      };
+    };
+  };
+  previewDesign: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  listNotifications: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['NotificationListDto'];
+        };
+      };
+    };
+  };
+  markNotificationsRead: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['MarkReadDto'];
+      };
+    };
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  createImport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          typeId?: string;
+          /** Format: binary */
+          file?: string;
+        };
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ImportDto'];
+        };
+      };
+    };
+  };
+  downloadTemplate: {
+    parameters: {
+      query: {
+        typeId: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getImport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ImportDto'];
+        };
+      };
+    };
+  };
+  deleteImport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  listImportRows: {
+    parameters: {
+      query: {
+        state?: 'ready' | 'invalid' | 'imported' | 'skipped';
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ImportRowPageDto'];
+        };
+      };
+    };
+  };
+  downloadProblems: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  startImport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ImportDto'];
+        };
+      };
+    };
+  };
+  listPeople: {
+    parameters: {
+      query: {
+        typeId?: string;
+        state?: 'active' | 'blocked';
+        departmentId?: string;
+        programId?: string;
+        sessionId?: string;
+        /** @description People without a card, or with one in this status. */
+        card?: 'none' | 'PENDING' | 'PRINTED' | 'ASSIGNED' | 'DELIVERED' | 'LOST' | 'EXPIRED';
+        /** @description Makes `card` look only at cards of this type. */
+        cardTypeId?: string;
+        sort: 'fullName' | 'identifier' | 'createdAt';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PersonPageDto'];
+        };
+      };
+    };
+  };
+  createPerson: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreatePersonDto'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PersonDto'];
+        };
+      };
+    };
+  };
+  exportPeople: {
+    parameters: {
+      query: {
+        typeId?: string;
+        state?: 'active' | 'blocked';
+        departmentId?: string;
+        programId?: string;
+        sessionId?: string;
+        /** @description People without a card, or with one in this status. */
+        card?: 'none' | 'PENDING' | 'PRINTED' | 'ASSIGNED' | 'DELIVERED' | 'LOST' | 'EXPIRED';
+        /** @description Makes `card` look only at cards of this type. */
+        cardTypeId?: string;
+        sort: 'fullName' | 'identifier' | 'createdAt';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path: {
+        format: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  setBlocked: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SetBlockedDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BlockedCountDto'];
+        };
+      };
+    };
+  };
+  getPerson: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PersonDto'];
+        };
+      };
+    };
+  };
+  updatePerson: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdatePersonDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PersonDto'];
+        };
+      };
+    };
+  };
+  deletePerson: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getPersonHistory: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PersonEventDto'][];
+        };
+      };
+    };
+  };
+  getPhoto: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  setPhoto: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          /** Format: binary */
+          file?: string;
+        };
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PersonDto'];
+        };
+      };
+    };
+  };
+  removePhoto: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PersonDto'];
+        };
+      };
+    };
+  };
+  listPersonTypes: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PersonTypeDto'][];
+        };
+      };
+    };
+  };
+  createPersonType: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SavePersonTypeDto'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PersonTypeDto'];
+        };
+      };
+    };
+  };
+  updatePersonType: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SavePersonTypeDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PersonTypeDto'];
+        };
+      };
+    };
+  };
+  deletePersonType: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  listPersonDrafts: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PersonDraftDto'][];
+        };
+      };
+    };
+  };
+  savePersonDraft: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SavePersonDraftDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PersonDraftDto'];
+        };
+      };
+    };
+  };
+  deletePersonDraft: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  listAcademicSessions: {
+    parameters: {
+      query: {
+        isActive?: boolean;
+        sort: 'name' | 'createdAt';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LookupPageDto'];
+        };
+      };
+    };
+  };
+  createAcademicSession: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveLookupDto'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LookupDto'];
+        };
+      };
+    };
+  };
+  updateAcademicSession: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveLookupDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LookupDto'];
+        };
+      };
+    };
+  };
+  deleteAcademicSession: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  listDepartments: {
+    parameters: {
+      query: {
+        isActive?: boolean;
+        sort: 'name' | 'createdAt';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DepartmentPageDto'];
+        };
+      };
+    };
+  };
+  createDepartment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveDepartmentDto'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DepartmentDto'];
+        };
+      };
+    };
+  };
+  updateDepartment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveDepartmentDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DepartmentDto'];
+        };
+      };
+    };
+  };
+  deleteDepartment: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  listProgramLevels: {
+    parameters: {
+      query: {
+        isActive?: boolean;
+        sort: 'name' | 'createdAt';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LookupPageDto'];
+        };
+      };
+    };
+  };
+  createProgramLevel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveLookupDto'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LookupDto'];
+        };
+      };
+    };
+  };
+  updateProgramLevel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveLookupDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['LookupDto'];
+        };
+      };
+    };
+  };
+  deleteProgramLevel: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  listPrograms: {
+    parameters: {
+      query: {
+        isActive?: boolean;
+        sort: 'name' | 'createdAt';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProgramPageDto'];
+        };
+      };
+    };
+  };
+  createProgram: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveProgramDto'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProgramDto'];
+        };
+      };
+    };
+  };
+  updateProgram: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveProgramDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ProgramDto'];
+        };
+      };
+    };
+  };
+  deleteProgram: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getDashboard: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DashboardDto'];
+        };
+      };
+    };
+  };
+  getCardReport: {
+    parameters: {
+      query: {
+        typeId: string;
+        /** @description One row for each of these. */
+        groupBy: 'program' | 'department' | 'session';
+        cardTypeId?: string;
+        programId?: string;
+        departmentId?: string;
+        sessionId?: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CardReportRowDto'][];
+        };
+      };
+    };
+  };
+  exportCardReport: {
+    parameters: {
+      query: {
+        typeId: string;
+        /** @description One row for each of these. */
+        groupBy: 'program' | 'department' | 'session';
+        cardTypeId?: string;
+        programId?: string;
+        departmentId?: string;
+        sessionId?: string;
+      };
+      header?: never;
+      path: {
+        format: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getPaymentReport: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PaymentMonthDto'][];
+        };
+      };
+    };
+  };
+  getGateReport: {
+    parameters: {
+      query: {
+        /** @description First day, "YYYY-MM-DD". */
+        from: string;
+        /** @description Last day, "YYYY-MM-DD". At most 92 days after the first. */
+        to: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GateReportDto'];
+        };
+      };
+    };
+  };
+  getMovementReport: {
+    parameters: {
+      query: {
+        /** @description First day, "YYYY-MM-DD". */
+        from: string;
+        /** @description Last day, "YYYY-MM-DD". At most 92 days after the first. */
+        to: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MovementReportDto'];
+        };
+      };
+    };
+  };
+  listTimeInside: {
+    parameters: {
+      query: {
+        /** @description First day, "YYYY-MM-DD". */
+        from: string;
+        /** @description Last day, "YYYY-MM-DD". At most 92 days after the first. */
+        to: string;
+        typeId?: string;
+        sort: 'minutes' | 'visits' | 'missedExits' | 'fullName';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TimeInsidePageDto'];
+        };
+      };
+    };
+  };
+  exportTimeInside: {
+    parameters: {
+      query: {
+        /** @description First day, "YYYY-MM-DD". */
+        from: string;
+        /** @description Last day, "YYYY-MM-DD". At most 92 days after the first. */
+        to: string;
+        typeId?: string;
+        sort: 'minutes' | 'visits' | 'missedExits' | 'fullName';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path: {
+        format: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getMovementReport: {
+    parameters: {
+      query: {
+        /** @description First day, "YYYY-MM-DD". */
+        from: string;
+        /** @description Last day, "YYYY-MM-DD". At most 92 days after the first. */
+        to: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MovementReportDto'];
+        };
+      };
+    };
+  };
+  listTimeInside: {
+    parameters: {
+      query: {
+        /** @description First day, "YYYY-MM-DD". */
+        from: string;
+        /** @description Last day, "YYYY-MM-DD". At most 92 days after the first. */
+        to: string;
+        typeId?: string;
+        sort: 'minutes' | 'visits' | 'missedExits' | 'fullName';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TimeInsidePageDto'];
+        };
+      };
+    };
+  };
+  exportTimeInside: {
+    parameters: {
+      query: {
+        /** @description First day, "YYYY-MM-DD". */
+        from: string;
+        /** @description Last day, "YYYY-MM-DD". At most 92 days after the first. */
+        to: string;
+        typeId?: string;
+        sort: 'minutes' | 'visits' | 'missedExits' | 'fullName';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path: {
+        format: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  listAuditLog: {
+    parameters: {
+      query: {
+        /** @description A kind of record, such as "card" or "role". */
+        entityType?: string;
+        actorId?: string;
+        /** @description First day to include, "YYYY-MM-DD". */
+        from?: string;
+        /** @description Last day to include, "YYYY-MM-DD". */
+        to?: string;
+        sort: 'createdAt';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AuditLogPageDto'];
+        };
+      };
+    };
+  };
+  exportAuditLog: {
+    parameters: {
+      query: {
+        /** @description A kind of record, such as "card" or "role". */
+        entityType?: string;
+        actorId?: string;
+        /** @description First day to include, "YYYY-MM-DD". */
+        from?: string;
+        /** @description Last day to include, "YYYY-MM-DD". */
+        to?: string;
+        sort: 'createdAt';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path: {
+        format: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  listRoles: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RoleListDto'];
+        };
+      };
+    };
+  };
+  createRole: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveRoleDto'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RoleDto'];
+        };
+      };
+    };
+  };
+  updateRole: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveRoleDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RoleDto'];
+        };
+      };
+    };
+  };
+  deleteRole: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  listScans: {
+    parameters: {
+      query: {
+        result?: 'VALID' | 'UNKNOWN' | 'LOST' | 'CANCELLED' | 'NOT_DELIVERED' | 'BLOCKED' | 'EXPIRED' | 'REFUSED';
+        direction?: 'ENTRY' | 'EXIT';
+        direction?: 'ENTRY' | 'EXIT';
+        deviceId?: string;
+        personId?: string;
+        /** @description First day to include, "YYYY-MM-DD". */
+        from?: string;
+        /** @description Last day to include, "YYYY-MM-DD". */
+        to?: string;
+        sort: 'createdAt';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ScanPageDto'];
+        };
+      };
+    };
+  };
+  checkCard: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CheckCardDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['GateCheckDto'];
+        };
+      };
+    };
+  };
+  exportScans: {
+    parameters: {
+      query: {
+        result?: 'VALID' | 'UNKNOWN' | 'LOST' | 'CANCELLED' | 'NOT_DELIVERED' | 'BLOCKED' | 'EXPIRED' | 'REFUSED';
+        direction?: 'ENTRY' | 'EXIT';
+        direction?: 'ENTRY' | 'EXIT';
+        deviceId?: string;
+        personId?: string;
+        /** @description First day to include, "YYYY-MM-DD". */
+        from?: string;
+        /** @description Last day to include, "YYYY-MM-DD". */
+        to?: string;
+        sort: 'createdAt';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path: {
+        format: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  listDeviceOptions: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DeviceOptionDto'][];
+        };
+      };
+    };
+  };
+  listPresence: {
+    parameters: {
+      query: {
+        typeId?: string;
+        departmentId?: string;
+        sort: 'enteredAt' | 'fullName';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PresencePageDto'];
+        };
+      };
+    };
+  };
+  exportPresence: {
+    parameters: {
+      query: {
+        typeId?: string;
+        departmentId?: string;
+        sort: 'enteredAt' | 'fullName';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path: {
+        format: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getRollCall: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RollCallDto'];
+        };
+      };
+    };
+  };
+  getPersonPresence: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PersonPresenceDto'];
+        };
+      };
+    };
+  };
+  listPresence: {
+    parameters: {
+      query: {
+        typeId?: string;
+        departmentId?: string;
+        sort: 'enteredAt' | 'fullName';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PresencePageDto'];
+        };
+      };
+    };
+  };
+  exportPresence: {
+    parameters: {
+      query: {
+        typeId?: string;
+        departmentId?: string;
+        sort: 'enteredAt' | 'fullName';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path: {
+        format: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  getRollCall: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RollCallDto'];
+        };
+      };
+    };
+  };
+  getPersonPresence: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['PersonPresenceDto'];
+        };
+      };
+    };
+  };
+  listDevices: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DeviceDto'][];
+        };
+      };
+    };
+  };
+  createDevice: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveDeviceDto'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DeviceKeyDto'];
+        };
+      };
+    };
+  };
+  updateDevice: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveDeviceDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DeviceDto'];
+        };
+      };
+    };
+  };
+  deleteDevice: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  replaceDeviceKey: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DeviceKeyDto'];
+        };
+      };
+    };
+  };
+  getDeviceStatus: {
+    parameters: {
+      query?: never;
+      header: {
+        'x-device-key': string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DeviceStatusDto'];
+        };
+      };
+    };
+  };
+  submitDeviceScan: {
+    parameters: {
+      query?: never;
+      header: {
+        'x-device-key': string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CheckCardDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DeviceScanDto'];
+        };
+      };
+    };
+  };
+  listUsers: {
+    parameters: {
+      query: {
+        status?: 'active' | 'invited' | 'disabled';
+        roleId?: string;
+        sort: 'firstName' | 'email' | 'lastLoginAt' | 'createdAt';
+        q?: string;
+        page: number;
+        pageSize: number;
+        order: 'asc' | 'desc';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserPageDto'];
+        };
+      };
+    };
+  };
+  inviteUser: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveUserDto'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['InvitedUserDto'];
+        };
+      };
+    };
+  };
+  listAssignableRoles: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RoleRefDto'][];
+        };
+      };
+    };
+  };
+  updateUser: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveUserDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDto'];
+        };
+      };
+    };
+  };
+  setUserActive: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SetUserActiveDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['UserDto'];
+        };
+      };
+    };
+  };
+  resendInvite: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  listViews: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ViewDto'][];
+        };
+      };
+    };
+  };
+  saveView: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SaveViewDto'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ViewDto'];
+        };
+      };
+    };
+  };
+  deleteView: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
 }

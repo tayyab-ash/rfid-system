@@ -4,11 +4,13 @@ import { Tabs } from '@/components/shared/tabs';
 import { useCan } from '@/features/auth/current-user';
 import { CardReport } from './card-report';
 import { GateReport } from './gate-report';
+import { MovementReport } from './movement-report';
 import { PaymentReport } from './payment-report';
 
 const REPORTS = [
   { key: 'cards', title: 'Cards', permission: 'report.read' },
   { key: 'gate', title: 'Gate', permission: 'report.read' },
+  { key: 'movement', title: 'Entry and exit', permission: 'report.read' },
   { key: 'payments', title: 'Payments', permission: 'payment.manage' },
 ] as const;
 
@@ -31,6 +33,7 @@ export function ReportsPage() {
       />
       {current === 'cards' && <CardReport />}
       {current === 'gate' && <GateReport />}
+      {current === 'movement' && <MovementReport />}
       {current === 'payments' && <PaymentReport />}
     </>
   );

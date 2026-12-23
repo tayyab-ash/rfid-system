@@ -24,6 +24,7 @@ import {
   type GateRules as GateRulesValues,
 } from './api';
 import { DeviceForm } from './device-form';
+import { GATE_MODES } from './gate-modes';
 import { DeviceKeyDialog } from './device-key-dialog';
 
 export function GateSetupPage() {
@@ -67,6 +68,31 @@ function GateRules() {
         disabled={save.isPending}
         onChange={(allowUndelivered) => save.mutate({ ...current, allowUndelivered })}
       />
+      <div className="mt-3 space-y-1.5">
+        <Label htmlFor="leave-after">When someone does not scan out, count them as gone after</Label>
+        <NativeSelect
+          id="leave-after"
+          value={current.leaveAfterHours ?? ''}
+          disabled={save.isPending}
+          onChange={(event) =>
+            save.mutate({
+              ...current,
+              leaveAfterHours: (Number(event.target.value) || null) as GateRulesValues['leaveAfterHours'],
+            })
+          }
+        >
+          {[12, 24].map((hours) => (
+            <NativeSelectOption key={hours} value={hours}>
+              {hours} hours
+            </NativeSelectOption>
+          ))}
+          <NativeSelectOption value="">Never</NativeSelectOption>
+        </NativeSelect>
+        <p className="text-muted-foreground text-xs">
+          Choose “Never” where people stay for days, such as in a hostel. Otherwise they disappear from the list of
+          people inside.
+        </p>
+      </div>
       <div className="mt-3 space-y-1.5">
         <Label htmlFor="keep-scans">Keep the scan log for</Label>
         <NativeSelect
@@ -125,7 +151,7 @@ function Devices() {
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
-              {['Name', 'Status', 'Last used', 'Key ends in'].map((title) => (
+              {['Name', 'Used for', 'Status', 'Last used', 'Key ends in'].map((title) => (
                 <TableHead key={title}>{title}</TableHead>
               ))}
               <TableHead aria-label="Actions" />
@@ -135,6 +161,7 @@ function Devices() {
             {devices.data.map((device) => (
               <TableRow key={device.id}>
                 <TableCell className="font-medium">{device.name}</TableCell>
+                <TableCell>{GATE_MODES[device.mode].label}</TableCell>
                 <TableCell>
                   <StatusBadge tone={device.isActive ? 'success' : 'neutral'}>
                     {device.isActive ? 'Switched on' : 'Switched off'}

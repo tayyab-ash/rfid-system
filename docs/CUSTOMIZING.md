@@ -35,7 +35,7 @@ Later steps use what earlier ones create.
 5. **Designs**: the standard card works for everyone. To use the customer's own, see [Card and voucher designs](../README.md#card-and-voucher-designs).
 6. **Card types**: which card each person type can get, its design and the reprint fee. Use 0 for no fee.
 7. **Bank details**: currency, account and voucher design. Only needed when reprints cost money.
-8. **Gate setup**: whether expired cards or cards not handed over may pass, how long scans are kept, and the network readers.
+8. **Gate setup**: whether expired cards or cards not handed over may pass, how long scans are kept, and the network readers. Set each reader and gate screen to entry, exit or both to record who is inside, and choose when someone who did not scan out counts as gone.
 9. **Users**: invite the staff. Then import the people from Excel or CSV.
 
 ## 3. What needs a change in the code
