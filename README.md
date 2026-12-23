@@ -33,6 +33,7 @@ After pulling changes, run `npm install`, `npx prisma migrate deploy` and `npm r
 | `server/` | `npm run db:migrate` | Create a migration after editing `prisma/schema.prisma` |
 | `server/` | `npm run openapi` | Regenerate the client's API types after changing a route or DTO |
 | `client/` | `npm test` | Client tests |
+| both | `npm run format` | Format the code with Prettier |
 | both | `npm run lint`, `npm run typecheck`, `npm run build` | Checks before finishing a change |
 
 ## Cards

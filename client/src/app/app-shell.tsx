@@ -112,7 +112,7 @@ export function AppShell() {
     <SidebarProvider defaultOpen={readSidebarCookie()}>
       <a
         href="#content"
-        className="bg-primary text-primary-foreground fixed start-4 top-2 z-50 -translate-y-20 rounded-md px-3 py-2 text-sm font-medium focus:translate-y-0"
+        className="bg-primary text-primary-foreground fixed inset-s-4 top-2 z-50 -translate-y-20 rounded-md px-3 py-2 text-sm font-medium focus:translate-y-0"
       >
         Skip to content
       </a>

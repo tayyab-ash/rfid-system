@@ -36,7 +36,7 @@ export function AuditEntryPanel({ entry, onClose }: { entry: AuditEntry; onClose
             <div key={key}>
               <dt className="text-muted-foreground">{fieldLabel(key)}</dt>
               {before && after ? (
-                <dd className="space-y-0.5 break-words whitespace-pre-wrap">
+                <dd className="space-y-0.5 wrap-break-word whitespace-pre-wrap">
                   <del className="text-muted-foreground block">
                     <span className="sr-only">Before: </span>
                     {toText(before[key])}
@@ -47,7 +47,7 @@ export function AuditEntryPanel({ entry, onClose }: { entry: AuditEntry; onClose
                   </ins>
                 </dd>
               ) : (
-                <dd className="font-medium break-words whitespace-pre-wrap">{toText((after ?? before)![key])}</dd>
+                <dd className="font-medium wrap-break-word whitespace-pre-wrap">{toText((after ?? before)![key])}</dd>
               )}
             </div>
           ))}

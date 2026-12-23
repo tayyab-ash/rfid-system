@@ -42,7 +42,7 @@ export function WorkQueue({ status, searchLabel, startsWithSearch, empty, childr
           <SearchBox key={doneIds.size} label={searchLabel} value={q} onChange={setQ} autoFocus={startsWithSearch} />
         </div>
         {cards.isPending && <Skeleton className="m-3 h-40" />}
-        <ul className="max-h-[32rem] divide-y overflow-y-auto">
+        <ul className="max-h-128 divide-y overflow-y-auto">
           {queue.map((card) => (
             <li key={card.id}>
               <button

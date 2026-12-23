@@ -34,7 +34,7 @@ export function ProfilePage() {
         {details.map(([label, value]) => (
           <div key={label} className="grid gap-1 px-4 py-3 sm:grid-cols-[10rem_1fr]">
             <dt className="text-muted-foreground">{label}</dt>
-            <dd className="break-words">{value}</dd>
+            <dd className="wrap-break-word">{value}</dd>
           </div>
         ))}
       </dl>
