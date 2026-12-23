@@ -7,6 +7,7 @@ export const students: PersonType = {
   name: 'Student',
   pluralName: 'Students',
   isActive: true,
+  hasPortal: false,
   fields: [
     { field: 'identifier', use: 'required', label: 'CMS No', mask: null },
     { field: 'guardianName', use: 'hidden', label: 'Guardian', mask: null },

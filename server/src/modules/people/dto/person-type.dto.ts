@@ -85,6 +85,10 @@ export class SavePersonTypeDto {
   @IsBoolean()
   isActive: boolean;
 
+  /** Whether they can sign in to the self-service portal. */
+  @IsBoolean()
+  hasPortal: boolean;
+
   /** In the order they appear in forms. Fields left out are hidden. */
   @IsArray()
   @ValidateNested({ each: true })

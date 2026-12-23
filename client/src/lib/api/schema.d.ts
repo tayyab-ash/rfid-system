@@ -2051,7 +2051,7 @@ export interface components {
         | 'URGENT_CARD'
         | 'CARD_REFUSED'
         | 'BLOCKED_LEFT'
-        | 'BLOCKED_LEFT';
+        | 'PHOTO_SUBMITTED';
       id: string;
       /** @description How many of these happened. The rest describes the latest. */
       count: number;
@@ -2259,6 +2259,8 @@ export interface components {
       /** @description Several of them, such as "Students". */
       pluralName: string;
       isActive: boolean;
+      /** @description Whether they can sign in to the self-service portal. */
+      hasPortal: boolean;
       /** @description In the order they appear in forms. Fields left out are hidden. */
       fields: components['schemas']['FieldSettingDto'][];
       customFields: components['schemas']['CustomFieldDto'][];
@@ -2269,9 +2271,108 @@ export interface components {
       /** @description Several of them, such as "Students". */
       pluralName: string;
       isActive: boolean;
+      /** @description Whether they can sign in to the self-service portal. */
+      hasPortal: boolean;
       /** @description In the order they appear in forms. Fields left out are hidden. */
       fields: components['schemas']['FieldSettingDto'][];
       customFields: components['schemas']['CustomFieldDto'][];
+    };
+    PhotoSubmissionDto: {
+      person: components['schemas']['CardPersonDto'];
+      typeName: string;
+      /** @description Of the new photo. Sent back with the decision. */
+      version: string;
+      /** Format: date-time */
+      createdAt: string;
+    };
+    PhotoSubmissionPageDto: {
+      items: components['schemas']['PhotoSubmissionDto'][];
+      total: number;
+    };
+    ApprovePhotoDto: {
+      /** Format: uuid */
+      version: string;
+    };
+    RefusePhotoDto: {
+      /** Format: uuid */
+      version: string;
+      /** @description Sent to the cardholder. */
+      reason: string;
+    };
+    PortalSignInDto: {
+      /** @description The ID number on the card, such as a CMS number or employee ID. */
+      identifier: string;
+      /** Format: email */
+      email: string;
+    };
+    PortalCodeSentDto: {
+      /** Format: date-time */
+      expiresAt: string;
+      /**
+       * Format: date-time
+       * @description Earliest time another code can be requested.
+       */
+      resendAt: string;
+    };
+    PortalReprintDto: {
+      /** @enum {string} */
+      cause: 'LOST' | 'DAMAGED' | 'EXPIRED';
+    };
+    PortalCardDto: {
+      /** @enum {string} */
+      status: 'PENDING' | 'PRINTED' | 'ASSIGNED' | 'DELIVERED' | 'LOST';
+      /** @description The reasons for which a reprint can be requested now. Often none. */
+      reprintCauses: ('LOST' | 'DAMAGED' | 'EXPIRED')[];
+      id: string;
+      cardNumber: string;
+      cardTypeName: string;
+      /** @description Last day it opens the gate, "YYYY-MM-DD". Null when it has no end. */
+      validTill: string | null;
+      isExpired: boolean;
+      /** Format: date-time */
+      createdAt: string;
+      /** @description Whether it is the newest of its type. */
+      isCurrent: boolean;
+      canReportLost: boolean;
+      /** @description What a reprint costs. Zero: free. */
+      reprintFee: number;
+      voucher: components['schemas']['CardVoucherDto'] | null;
+    };
+    PortalPhotoDto: {
+      /** @description Of the current photo. Null when there is none. */
+      version: string | null;
+      /** @description Of the photo that waits for approval, if any. */
+      waitingVersion: string | null;
+      /** @description Why the last one was refused, until another is sent. */
+      refusedReason: string | null;
+    };
+    PortalCancelledDto: {
+      /** @description Of the card that was requested. */
+      id: string;
+      cardTypeName: string;
+      /** @description What staff wrote. Null when they gave no reason. */
+      reason: string | null;
+      /** Format: date-time */
+      cancelledAt: string;
+    };
+    PortalMeDto: {
+      fullName: string;
+      identifier: string;
+      /** @description What the organization calls the ID number, such as "CMS No". */
+      identifierLabel: string;
+      typeName: string;
+      departmentName: string | null;
+      programName: string | null;
+      sessionName: string | null;
+      isBlocked: boolean;
+      photo: components['schemas']['PortalPhotoDto'];
+      /** @description Why no reprint can be requested at all. Null when it can. */
+      reprintProblem: string | null;
+      currency: string;
+      /** @description Newest first. Without cancelled ones. */
+      cards: components['schemas']['PortalCardDto'][];
+      /** @description Requests that staff cancelled and that no newer one replaced. */
+      cancelledRequests: components['schemas']['PortalCancelledDto'][];
     };
     PersonDraftDto: {
       id: string;

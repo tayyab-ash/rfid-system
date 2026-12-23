@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { FormAlert } from '@/components/shared/form-alert';
 import { Button } from '@/components/ui/button';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp';
-import { useResendCode, useVerifyCode, type OtpSent } from './api';
 
 const CODE_LENGTH = 6;
 
@@ -15,23 +14,30 @@ function useSecondsUntil(iso: string): number {
   return Math.max(0, Math.ceil((new Date(iso).getTime() - now) / 1000));
 }
 
-type CodeFormProps = { sent: OtpSent; onResent: (sent: OtpSent) => void; onBack: () => void };
+type CodeFormProps = {
+  /** Where the code was sent. */
+  description: string;
+  resendAt: string;
+  error: Error | null;
+  isVerifying: boolean;
+  isResending: boolean;
+  /** Calls `onRefused` when the code was wrong. */
+  onSubmit: (code: string, onRefused: () => void) => void;
+  onResend: () => void;
+  backLabel: string;
+  onBack: () => void;
+};
 
-export function CodeForm({ sent, onResent, onBack }: CodeFormProps) {
+/** Asks for the emailed code. Used by staff and by cardholders. */
+export function CodeForm(props: CodeFormProps) {
+  const { isVerifying, onSubmit } = props;
   const [code, setCode] = useState('');
-  const verify = useVerifyCode();
-  const resend = useResendCode();
-  const wait = useSecondsUntil(sent.resendAt);
+  const wait = useSecondsUntil(props.resendAt);
 
-  // On success the signed-in user is loaded and SignInPage moves on
-  const submit = (otp: string) => {
-    resend.reset();
-    verify.mutate(otp, { onError: () => setCode('') });
-  };
+  const submit = (otp: string) => onSubmit(otp, () => setCode(''));
   const requestCode = () => {
-    verify.reset();
     setCode('');
-    resend.mutate(undefined, { onSuccess: onResent });
+    props.onResend();
   };
 
   return (
@@ -42,15 +48,15 @@ export function CodeForm({ sent, onResent, onBack }: CodeFormProps) {
       }}
     >
       <h1 className="text-lg font-semibold">Enter your code</h1>
-      <p className="text-muted-foreground mt-1 mb-5 text-xs">We emailed a 6-digit code to {sent.destination}.</p>
+      <p className="text-muted-foreground mt-1 mb-5 text-xs">{props.description}</p>
       <div className="flex flex-col gap-4">
-        <FormAlert error={verify.error ?? resend.error} />
+        <FormAlert error={props.error} />
         <InputOTP
           maxLength={CODE_LENGTH}
           value={code}
           onChange={setCode}
           onComplete={submit}
-          readOnly={verify.isPending} // disabling would drop focus, forcing a click to retry
+          readOnly={isVerifying} // disabling would drop focus, forcing a click to retry
           autoFocus
           autoComplete="one-time-code"
           aria-label="6-digit code"
@@ -61,18 +67,18 @@ export function CodeForm({ sent, onResent, onBack }: CodeFormProps) {
             ))}
           </InputOTPGroup>
         </InputOTP>
-        <Button type="submit" size="lg" className="w-full" disabled={code.length < CODE_LENGTH || verify.isPending}>
-          {verify.isPending ? 'Signing in…' : 'Sign in'}
+        <Button type="submit" size="lg" className="w-full" disabled={code.length < CODE_LENGTH || isVerifying}>
+          {isVerifying ? 'Signing in…' : 'Sign in'}
         </Button>
         <div className="flex justify-between">
-          <Button type="button" variant="link" className="px-0" onClick={onBack}>
-            Use another account
+          <Button type="button" variant="link" className="px-0" onClick={props.onBack}>
+            {props.backLabel}
           </Button>
           <Button
             type="button"
             variant="link"
             className="px-0 tabular-nums"
-            disabled={wait > 0 || resend.isPending}
+            disabled={wait > 0 || props.isResending}
             onClick={requestCode}
           >
             {wait > 0 ? `Resend in ${wait}s` : 'Resend code'}

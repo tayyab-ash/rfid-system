@@ -10,7 +10,7 @@ import {
 } from '../../common/export/export.service';
 import { matchesText, Page, toSkipTake } from '../../common/pagination';
 import { PrismaService } from '../../prisma/prisma.service';
-import { toFullName } from '../cards/card-mapping';
+import { toActorName } from '../cards/card-mapping';
 import type { AuditEntryDto, AuditLogQueryDto } from './dto/audit-log.dto';
 
 const toText = (value: object | null): string | null =>
@@ -75,7 +75,7 @@ export class AuditLogService {
         entityType: row.entityType,
         entityId: row.entityId,
         actorId: row.actorId,
-        actorName: toFullName(row.actor),
+        actorName: toActorName(row),
         before: row.before as object | null,
         after: row.after as object | null,
         ipAddress: row.ipAddress,

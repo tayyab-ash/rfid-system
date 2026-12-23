@@ -7,6 +7,7 @@ import {
   ScanLine,
   HandHelping,
   IdCard,
+  ImageUp,
   Landmark,
   LayoutTemplate,
   Nfc,
@@ -66,6 +67,13 @@ const OVERVIEW: NavGroup = {
     { title: 'Dashboard', path: '/', icon: LayoutDashboard, permission: ON_DASHBOARD },
     { title: 'Reports', path: '/reports', icon: ChartColumn, permission: 'report.read' },
   ],
+};
+
+const PHOTO_APPROVALS: NavItem = {
+  title: 'Photos to approve',
+  path: '/photo-approvals',
+  icon: ImageUp,
+  permission: 'person.manage',
 };
 
 const FIXED_GROUPS: NavGroup[] = [
@@ -132,6 +140,8 @@ export function useNavigation(): NavGroup[] {
       icon: Contact,
     })),
   };
+  // Photos only come in from people who can use the self-service portal
+  if (usePermittedTypes('person.manage').some(({ hasPortal }) => hasPortal)) people.items.push(PHOTO_APPROVALS);
   const isVisible = ({ permission }: NavItem) =>
     !permission || (typeof permission === 'string' ? can(permission) : permission.some((one) => can(one)));
   return [OVERVIEW, people, ...FIXED_GROUPS]

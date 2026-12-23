@@ -193,18 +193,20 @@ model AuthSession {
 
 /// Append-only. Written through AuditService, which redacts secrets.
 model AuditLog {
-  id         BigInt   @id @default(autoincrement())
-  action     String
-  entityType String?  @map("entity_type")
-  entityId   String?  @map("entity_id")
-  before     Json?
-  after      Json?
-  actorId    String?  @map("actor_id") @db.Uuid
-  requestId  String?  @map("request_id") @db.Uuid
-  ipAddress  String?  @map("ip_address")
-  userAgent  String?  @map("user_agent")
-  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  actor      User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  id           BigInt   @id @default(autoincrement())
+  action       String
+  entityType   String?  @map("entity_type")
+  entityId     String?  @map("entity_id")
+  before       Json?
+  after        Json?
+  actorId      String?  @map("actor_id") @db.Uuid
+  /// Done in the self-service portal, by the person it is about
+  byCardholder Boolean  @default(false) @map("by_cardholder")
+  requestId    String?  @map("request_id") @db.Uuid
+  ipAddress    String?  @map("ip_address")
+  userAgent    String?  @map("user_agent")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  actor        User?    @relation(fields: [actorId], references: [id], onDelete: SetNull)
 
   @@index([createdAt])
   @@index([actorId, createdAt])
@@ -235,6 +237,8 @@ model PersonType {
   importJobs   ImportJob[]
   cardTypes    CardType[]
   drafts       PersonDraft[]
+  /// Whether these people can sign in to the self-service portal
+  hasPortal    Boolean       @default(false) @map("has_portal")
 
   @@map("person_types")
 }
@@ -245,38 +249,41 @@ enum PersonStatus {
 }
 
 model Person {
-  id           String           @id @default(uuid()) @db.Uuid
-  typeId       String           @map("type_id") @db.Uuid
+  id               String            @id @default(uuid()) @db.Uuid
+  typeId           String            @map("type_id") @db.Uuid
   /// CMS number, employee number and so on. Always upper case.
-  identifier   String
-  fullName     String           @map("full_name")
-  nationalId   String?          @map("national_id")
-  guardianName String?          @map("guardian_name")
-  designation  String?
-  email        String?
-  phone        String?
-  address      String?
-  dateOfBirth  DateTime?        @map("date_of_birth") @db.Date
-  issueDate    DateTime?        @map("issue_date") @db.Date
+  identifier       String
+  fullName         String            @map("full_name")
+  nationalId       String?           @map("national_id")
+  guardianName     String?           @map("guardian_name")
+  designation      String?
+  email            String?
+  phone            String?
+  address          String?
+  dateOfBirth      DateTime?         @map("date_of_birth") @db.Date
+  issueDate        DateTime?         @map("issue_date") @db.Date
   /// Last day the person is allowed in
-  notes        String?
-  departmentId String?          @map("department_id") @db.Uuid
-  programId    String?          @map("program_id") @db.Uuid
-  sessionId    String?          @map("session_id") @db.Uuid
+  notes            String?
+  departmentId     String?           @map("department_id") @db.Uuid
+  programId        String?           @map("program_id") @db.Uuid
+  sessionId        String?           @map("session_id") @db.Uuid
   /// Names the stored photo file. Changes with every upload.
-  photoVersion String?          @map("photo_version") @db.Uuid
-  status       PersonStatus     @default(ACTIVE)
-  blockReason  String?          @map("block_reason")
-  customFields Json             @default("{}") @map("custom_fields")
-  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
-  type         PersonType       @relation(fields: [typeId], references: [id], onDelete: NoAction)
-  department   Department?      @relation(fields: [departmentId], references: [id], onDelete: NoAction)
-  program      Program?         @relation(fields: [programId], references: [id], onDelete: NoAction)
-  session      AcademicSession? @relation(fields: [sessionId], references: [id], onDelete: NoAction)
-  cards        Card[]
-  scans        Scan[]
-  presence     Presence?
+  photoVersion     String?           @map("photo_version") @db.Uuid
+  status           PersonStatus      @default(ACTIVE)
+  blockReason      String?           @map("block_reason")
+  customFields     Json              @default("{}") @map("custom_fields")
+  createdAt        DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  type             PersonType        @relation(fields: [typeId], references: [id], onDelete: NoAction)
+  department       Department?       @relation(fields: [departmentId], references: [id], onDelete: NoAction)
+  program          Program?          @relation(fields: [programId], references: [id], onDelete: NoAction)
+  session          AcademicSession?  @relation(fields: [sessionId], references: [id], onDelete: NoAction)
+  cards            Card[]
+  scans            Scan[]
+  presence         Presence?
+  photoSubmission  PhotoSubmission?
+  portalChallenges PortalChallenge[]
+  portalSessions   PortalSession[]
 
   @@unique([typeId, identifier])
   @@unique([typeId, nationalId])
@@ -458,6 +465,7 @@ model Card {
   requestedBy   User?         @relation(fields: [requestedById], references: [id], onDelete: SetNull)
   voucher       Voucher?
   scans         Scan[]
+  emails        CardEmail[]
 
   @@index([personId, createdAt])
   @@index([cardTypeId])
@@ -594,6 +602,8 @@ enum NotificationKind {
   CARD_REFUSED
   /// A blocked person was let out
   BLOCKED_LEFT
+  /// A cardholder sent a photo that waits for approval
+  PHOTO_SUBMITTED
 }
 
 /// Something one user should know. The client turns it into a sentence.
@@ -647,4 +657,83 @@ model PersonDraft {
 
   @@index([userId, typeId])
   @@map("person_drafts")
+}
+
+/// A photo sent in by a cardholder. It waits for approval, or was refused.
+model PhotoSubmission {
+  personId      String   @id @map("person_id") @db.Uuid
+  /// Names the stored file, like the photo of a person. Null once refused.
+  version       String?  @db.Uuid
+  refusedReason String?  @map("refused_reason")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  person        Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@map("photo_submissions")
+}
+
+/// A sign-in code for the portal
+model PortalChallenge {
+  id           String    @id @default(uuid()) @db.Uuid
+  personId     String?   @map("person_id") @db.Uuid
+  /// Of the ID number and email that were entered
+  lookupHash   String    @map("lookup_hash")
+  tokenHash    String    @unique @map("token_hash")
+  otpHash      String    @map("otp_hash")
+  attemptCount Int       @default(0) @map("attempt_count")
+  expiresAt    DateTime  @map("expires_at") @db.Timestamptz(3)
+  verifiedAt   DateTime? @map("verified_at") @db.Timestamptz(3)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  person       Person?   @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@index([lookupHash, createdAt])
+  @@index([personId])
+  @@index([createdAt])
+  @@map("portal_challenges")
+}
+
+model PortalSession {
+  id        String   @id @default(uuid()) @db.Uuid
+  personId  String   @map("person_id") @db.Uuid
+  tokenHash String   @unique @map("token_hash")
+  /// Changing the email on record ends the sessions made with the old one
+  email     String
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  person    Person   @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  @@index([personId])
+  @@index([expiresAt])
+  @@map("portal_sessions")
+}
+
+/// What a cardholder is told by email: the new status of a card, or a payment
+enum CardNews {
+  PENDING
+  PAID
+  PRINTED
+  ASSIGNED
+  DELIVERED
+  LOST
+  CANCELLED
+}
+
+/// An email to a cardholder that still has to be sent. Deleted once it is.
+model CardEmail {
+  id        String   @id @default(uuid()) @db.Uuid
+  cardId    String   @map("card_id") @db.Uuid
+  news      CardNews
+  /// The reason for a cancellation
+  note      String?
+  tries     Int      @default(0)
+  /// Not before this moment. Later after each failure.
+  sendAt    DateTime @default(now()) @map("send_at") @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  card      Card     @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@index([sendAt])
+  @@index([cardId])
+  @@map("card_emails")
 }

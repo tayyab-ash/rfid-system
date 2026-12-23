@@ -6,6 +6,10 @@ import { ENV } from '../../config/env.config';
 export const MINUTE_MS = 60_000;
 export const DAY_MS = 24 * 60 * MINUTE_MS;
 
+/** For the self-service portal, whose tokens are random and in the database. */
+export const PORTAL_CODE_MS = 10 * MINUTE_MS;
+export const PORTAL_SESSION_MS = 7 * DAY_MS;
+
 type Payloads = {
   access: { userId: string; sessionId: string };
   refresh: { userId: string; sessionId: string };

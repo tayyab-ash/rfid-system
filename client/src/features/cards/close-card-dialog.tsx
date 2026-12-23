@@ -4,12 +4,17 @@ import { useCloseCard, type Card } from './api';
 const COPY = {
   lost: {
     title: 'Report this card lost?',
+    label: 'Reason (optional)',
+    isRequired: false,
     description: 'It stops working at once. You can then request a reprint from the person’s page.',
     confirmLabel: 'Report lost',
   },
   cancel: {
     title: 'Cancel this request?',
-    description: 'The card will not be printed. An unpaid voucher is cancelled too.',
+    label: 'Reason, shown to the cardholder',
+    isRequired: true,
+    description:
+      'The card will not be printed. An unpaid voucher is cancelled too. Cardholders who can use the self-service portal see your reason there and get it by email.',
     confirmLabel: 'Cancel request',
   },
 };

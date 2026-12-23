@@ -44,5 +44,11 @@ export function describe(notification: Notification): Description {
         text: `${subject}. ${detail}`,
         path: `/scans?personId=${entityId}`,
       };
+    case 'PHOTO_SUBMITTED':
+      return {
+        title: isOne ? 'Photo to approve' : 'Photos to approve',
+        text: who(notification),
+        path: '/photo-approvals',
+      };
   }
 }

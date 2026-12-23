@@ -56,6 +56,7 @@ export class AuditService {
         before: toJson(entry.before),
         after: toJson(entry.after),
         actorId: entry.actorId ?? context?.userId,
+        byCardholder: context?.isCardholder ?? false,
         requestId: context?.requestId,
         ipAddress: context?.ipAddress,
         userAgent: context?.userAgent,

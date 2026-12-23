@@ -41,6 +41,11 @@ export const routes: RouteObject[] = [
         lazy: async () => ({ Component: (await import('@/features/auth/set-password-page')).SetPasswordPage }),
       },
       {
+        // The self-service portal, for cardholders instead of staff
+        path: '/my',
+        lazy: async () => ({ Component: (await import('@/features/portal/portal-page')).PortalPage }),
+      },
+      {
         element: <RequireAuth />,
         children: [
           // Fills the whole screen, so it is not inside the shell
@@ -90,6 +95,11 @@ export const routes: RouteObject[] = [
                     '/people/:typeKey/:id',
                     'person.read',
                     async () => (await import('@/features/people/person-page')).PersonPage,
+                  ),
+                  protectedPage(
+                    '/photo-approvals',
+                    'person.manage',
+                    async () => (await import('@/features/photo-approvals/photo-approvals-page')).PhotoApprovalsPage,
                   ),
                   protectedPage(
                     '/person-types',

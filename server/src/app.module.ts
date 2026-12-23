@@ -18,6 +18,7 @@ import { ImportsModule } from './modules/imports/imports.module';
 import { LookupsModule } from './modules/lookups/lookups.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { PeopleModule } from './modules/people/people.module';
+import { PortalModule } from './modules/portal/portal.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { RolesModule } from './modules/roles/roles.module';
@@ -30,6 +31,11 @@ import { PrismaModule } from './prisma/prisma.module';
 const bodyEmail = (req: Request): string => {
   const email = (req.body as { email?: unknown } | undefined)?.email;
   return typeof email === 'string' ? email.trim().toLowerCase() : '';
+};
+
+const bodyIdentifier = (req: Request): string => {
+  const id = (req.body as { identifier?: unknown } | undefined)?.identifier;
+  return typeof id === 'string' ? id.trim().toUpperCase() : '';
 };
 
 @Module({
@@ -51,6 +57,15 @@ const bodyEmail = (req: Request): string => {
           !['signIn', 'forgotPassword'].includes(context.getHandler().name),
       },
       {
+        // Limits guessing at the email of one cardholder
+        name: 'portal',
+        ttl: 15 * MINUTE_MS,
+        limit: 20,
+        getTracker: (req): string => bodyIdentifier(req as Request),
+        skipIf: (context): boolean =>
+          context.getHandler().name !== 'startPortalSignIn',
+      },
+      {
         // Stops one faulty gate reader from flooding the scan log
         name: 'device',
         ttl: MINUTE_MS,
@@ -70,6 +85,7 @@ const bodyEmail = (req: Request): string => {
     LookupsModule,
     NotificationsModule,
     PeopleModule,
+    PortalModule,
     RealtimeModule,
     ReportsModule,
     RolesModule,

@@ -207,6 +207,9 @@ const EVENTS: Record<string, string> = {
   'person.unblocked': 'Unblocked',
   'person.photo_added': 'Photo added',
   'person.photo_removed': 'Photo removed',
+  'person.photo_submitted': 'New photo sent for approval',
+  'person.photo_approved': 'New photo approved',
+  'person.photo_refused': 'New photo refused',
 };
 
 function History({ personId, type }: { personId: string; type: PersonType }) {

@@ -24,6 +24,8 @@ export class ApiError extends Error {
   }
 }
 
+export const PORTAL_SIGNED_OUT = 'PORTAL_SIGNED_OUT';
+
 export function toApiError(error: unknown): ApiError {
   if (error instanceof ApiError) return error;
   if (isAxiosError<{ error?: ApiErrorBody }>(error) && error.response) {
@@ -59,6 +61,16 @@ export function setSocketId(id: string | undefined): void {
   }
 }
 
+/** The self-service portal has sessions of its own, which have nothing to do with those of staff. */
+const isPortal = (url: string): boolean => url === '/my' || url.startsWith('/my/');
+
+/** Not "UNAUTHENTICATED", which would refresh or end the session of staff. */
+class PortalSignedOutError extends ApiError {
+  constructor({ message, status }: ApiError) {
+    super({ code: PORTAL_SIGNED_OUT, message }, status);
+  }
+}
+
 type RetriableConfig = InternalAxiosRequestConfig & { isRetry?: boolean };
 
 /** Errors of file downloads arrive as a Blob, like the file would have. */
@@ -74,6 +86,8 @@ async function readBlobError(cause: unknown): Promise<void> {
 api.interceptors.response.use(undefined, async (cause: unknown) => {
   await readBlobError(cause);
   const error = toApiError(cause);
+  const url = isAxiosError(cause) ? cause.config?.url : undefined;
+  if (error.code === 'UNAUTHENTICATED' && url && isPortal(url)) throw new PortalSignedOutError(error);
   const config = isAxiosError(cause) ? (cause.config as RetriableConfig | undefined) : undefined;
   const canRetry = error.code === 'UNAUTHENTICATED' && config && !config.isRetry && config.url !== '/auth/refresh';
   if (!canRetry) throw error;

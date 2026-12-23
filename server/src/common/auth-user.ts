@@ -28,6 +28,10 @@ export type AuthenticatedRequest = Request & { user: AuthUser };
 export type AuthDevice = { id: string; name: string; mode: GateMode };
 export type DeviceRequest = Request & { device: AuthDevice };
 
+/** Someone signed in to the self-service portal. Never a user as well. */
+export type Cardholder = { personId: string; sessionId: string };
+export type CardholderRequest = Request & { cardholder: Cardholder };
+
 const holds = (user: AuthUser, grant: Grant): boolean =>
   user.isSuper ||
   user.grants.has(grant) ||
@@ -67,6 +71,19 @@ export function assertCan(
 }
 
 /**
+ * For what cardholders can do themselves too: staff need the permission, and
+ * a cardholder can only reach their own record.
+ */
+export function assertCanFor(
+  actor: AuthUser | Cardholder,
+  permission: Permission,
+  person: { id: string; typeId: string },
+): void {
+  if (!('personId' in actor)) assertCan(actor, permission, person.typeId);
+  else if (actor.personId !== person.id) throw new AppException('NOT_FOUND');
+}
+
+/**
  * The same user, but seeing only people of the types for which they have this
  * permission. Makes any list safe to use for another purpose, such as a file.
  */
@@ -103,6 +120,7 @@ export type Access =
   | 'public'
   | 'signed-in'
   | 'device'
+  | 'cardholder'
   | { permission: Permission };
 
 // Every route needs exactly one of these. AuthGuard refuses a route with none.
@@ -119,6 +137,10 @@ export const SignedIn = (): CustomDecorator =>
 export const ForDevices = (): CustomDecorator =>
   SetMetadata(ACCESS, 'device' satisfies Access);
 
+/** People signed in to the self-service portal. No users. */
+export const ForCardholders = (): CustomDecorator =>
+  SetMetadata(ACCESS, 'cardholder' satisfies Access);
+
 /**
  * Signed-in users with this permission. For permissions given by person type,
  * having it for any type opens the route; the service checks the exact one.
@@ -134,4 +156,9 @@ export const CurrentUser = createParamDecorator(
 export const CurrentDevice = createParamDecorator(
   (_data: unknown, context: ExecutionContext): AuthDevice =>
     context.switchToHttp().getRequest<DeviceRequest>().device,
+);
+
+export const CurrentCardholder = createParamDecorator(
+  (_data: unknown, context: ExecutionContext): Cardholder =>
+    context.switchToHttp().getRequest<CardholderRequest>().cardholder,
 );

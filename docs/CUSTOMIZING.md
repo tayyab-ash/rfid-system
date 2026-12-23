@@ -29,7 +29,7 @@ Then run `npx prisma migrate deploy` and `npm run db:seed` in `server/`, and sig
 Later steps use what earlier ones create.
 
 1. **Branding**: name, logo and main color. Used in the app, in emails and on the standard card.
-2. **Person types**: who gets cards, such as students, employees, visitors or contractors. For each type, choose which fields are shown or required, rename them, and add your own fields. The layout of a national ID is set here too, with `#` for each digit.
+2. **Person types**: who gets cards, such as students, employees, visitors or contractors. For each type, choose which fields are shown or required, rename them, and add your own fields. The layout of a national ID is set here too, with `#` for each digit. Switch on the self-service portal only after checking the email addresses on record, because people sign in with them. Every sign-in sends an email, so also check the daily limit of your email service.
 3. **Departments, programs, levels and sessions**: only the ones their person types use. Programs are added inside their department on the Departments page, and a person can only get a program of their own department.
 4. **Roles**: start from the ones that are there, then rename or change them. Most permissions can be limited to one person type.
 5. **Designs**: the standard card works for everyone. To use the customer's own, see [Card and voucher designs](../README.md#card-and-voucher-designs).
