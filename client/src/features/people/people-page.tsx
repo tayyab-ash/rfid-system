@@ -55,7 +55,7 @@ export function PeoplePage() {
 function PeopleOfType({ type }: { type: PersonType }) {
   const can = useCan();
   const navigate = useNavigate();
-  const [params, setParams] = useTableParams({ sort: 'createdAt', order: 'desc', filters: FILTERS });
+  const [params, setParams] = useTableParams({ sort: 'fullName', order: 'asc', filters: FILTERS });
   // In the address, so a reload or a notification opens the same import
   const [search, setSearch] = useSearchParams();
   const importId = search.get('import');
