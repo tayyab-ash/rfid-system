@@ -108,7 +108,7 @@ function CardDetails({ card }: { card: Card }) {
                 value && (
                   <div key={label} className="grid gap-1 px-6 py-3 sm:grid-cols-[10rem_1fr]">
                     <dt className="text-muted-foreground">{label}</dt>
-                    <dd className="min-w-0 break-words tabular-nums">{value}</dd>
+                    <dd className="min-w-0 wrap-break-word tabular-nums">{value}</dd>
                   </div>
                 ),
             )}
@@ -135,7 +135,7 @@ function CardHistory({ id }: { id: string }) {
         {history.data?.map((event) => (
           <li
             key={event.id}
-            className="before:bg-primary relative ps-5 before:absolute before:start-0 before:top-1.5 before:size-2 before:rounded-full"
+            className="before:bg-primary relative ps-5 before:absolute before:inset-s-0 before:top-1.5 before:size-2 before:rounded-full"
           >
             <p className="font-medium">{CARD_EVENTS[event.action] ?? event.action}</p>
             {event.note && <p>{event.note}</p>}
