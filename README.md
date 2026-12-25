@@ -106,6 +106,17 @@ Whoever wants out may leave, even with an expired card or when blocked, so that 
 
 `/inside` lists who is inside now and prints an evacuation list. Whoever does not scan out drops off after 24 hours, which Gate setup can change to 12 hours or never. The rules are in `server/src/modules/scans/movement.ts`. The list is kept in its own table, so deleting old scans does not change it.
 
+## Attendance
+
+Under Reports, "Attendance" shows who was present, late or absent on a day, and adds it up over a period. The person page shows the last 30 days. Working hours for each person type and the holidays are set under Attendance setup, which needs `person_type.manage`. Types without working hours have no attendance.
+
+- **Nothing is stored.** Each report works it out again from the scans, in `server/src/modules/attendance/attendance-sql.ts`, the only place with the rules. So attendance goes back only as far as the scan log is kept (Gate setup).
+- **The first allowed scan of the day decides**, also at gates that only check cards. Refused scans do not count.
+- **An exit as the first scan** counts as arriving when it is in time, because a gate for both records whoever did not scan out yesterday as leaving. When it is later, the status is "Present, arrival not recorded".
+- **Nobody is absent** without a card that would have opened the gate, while blocked, on holidays, before they were added, or on a day without any allowed scan ("No data").
+- **Hours change by adding new ones** with a later first day. Editing hours that started already, or adding a holiday in the past, changes past reports.
+- **Limits:** a day ends at midnight, so night shifts do not fit. Blocking is not kept by date: whoever is blocked now is "Blocked" on past days without a scan too. Correcting a card to "Delivered" makes it count from that moment on.
+
 ## Live updates and notifications
 
 - After each successful change, the API tells all signed-in browsers what *kind* of record changed, such as `card`. They load what is on screen again through the normal API, so no data and no permission rules are needed on this connection.

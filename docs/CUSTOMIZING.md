@@ -36,7 +36,8 @@ Later steps use what earlier ones create.
 6. **Card types**: which card each person type can get, its design and the reprint fee. Use 0 for no fee.
 7. **Bank details**: currency, account and voucher design. Only needed when reprints cost money.
 8. **Gate setup**: whether expired cards or cards not handed over may pass, how long scans are kept, and the network readers. Set each reader and gate screen to entry, exit or both to record who is inside, and choose when someone who did not scan out counts as gone.
-9. **Users**: invite the staff. Then import the people from Excel or CSV.
+9. **Attendance setup**: working days, start time and minutes of grace for each person type, and the holidays. Leave out types that do not pass a gate every day, such as people who live on the premises, or they count as absent. Attendance comes from the scans, so choose under Gate setup to keep them long enough.
+10. **Users**: invite the staff. Then import the people from Excel or CSV.
 
 ## 3. What needs a change in the code
 
@@ -48,6 +49,7 @@ Later steps use what earlier ones create.
 | A new permission | `server/src/common/permissions.ts` |
 | A new value on cards | `server/src/modules/designs/placeholders.ts` and `server/src/modules/cards/card-values.ts` |
 | A new reason to refuse a card at the gate | `server/src/modules/scans/judge-scan.ts` |
+| What counts as present, late or absent | `server/src/modules/attendance/attendance-sql.ts` |
 | Another email provider | `server/src/common/mail/mail.service.ts` |
 | File storage other than the local disk | `server/src/common/storage/storage.service.ts` |
 

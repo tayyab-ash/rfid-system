@@ -8,6 +8,7 @@ import { PageHeader } from '@/components/shared/page-header';
 import { ErrorState } from '@/components/shared/states';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { PersonAttendance } from '@/features/attendance/person-attendance';
 import { useCan } from '@/features/auth/current-user';
 import { PersonCardStatus } from '@/features/cards/card-bits';
 import { PersonCards } from '@/features/cards/person-cards';
@@ -134,6 +135,7 @@ function Profile({ person, type }: { person: Person; type: PersonType }) {
         <div className="space-y-6">
           <PhotoPanel person={person} canManage={canManage} />
           {can('scan.read', type.id) && <PersonPresence personId={person.id} />}
+          {can('report.read', type.id) && <PersonAttendance personId={person.id} />}
           <History personId={person.id} type={type} />
         </div>
       </div>

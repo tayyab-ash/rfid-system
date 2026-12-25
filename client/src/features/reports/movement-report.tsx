@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom';
 import { DataTable, type DataColumn } from '@/components/shared/data-table';
 import { DayChart, HourChart } from '@/components/shared/day-chart';
 import { ExportMenu } from '@/components/shared/export-menu';
@@ -10,6 +9,7 @@ import { useCan } from '@/features/auth/current-user';
 import { usePermittedTypes } from '@/features/person-types/api';
 import { daysAgo, formatDuration } from '@/lib/format';
 import { useMovementReport, useTimeInside, type TimeInside } from './api';
+import { PersonCell } from './person-cell';
 
 const FILTERS = ['q', 'typeId', 'from', 'to'] as const;
 
@@ -36,24 +36,7 @@ export function MovementReport() {
       sortable: true,
       enableHiding: false,
       isRowHeader: true,
-      cell: ({ row: { original: person } }) => {
-        const name = (
-          <>
-            <span className="block font-medium">{person.fullName}</span>
-            <span className="text-muted-foreground block font-mono text-[0.75rem] leading-4">{person.identifier}</span>
-          </>
-        );
-        return can('scan.read', person.typeId) ? (
-          <Link
-            to={`/scans?personId=${person.id}&from=${from}&to=${to}`}
-            className="block underline-offset-4 hover:underline"
-          >
-            {name}
-          </Link>
-        ) : (
-          name
-        );
-      },
+      cell: ({ row }) => <PersonCell person={row.original} from={from} to={to} />,
     },
     { id: 'department', header: 'Department', cell: ({ row }) => row.original.departmentName },
     { id: 'visits', header: 'Visits', sortable: true, cell: ({ row }) => row.original.visits.toLocaleString() },

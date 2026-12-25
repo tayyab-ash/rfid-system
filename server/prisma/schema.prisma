@@ -220,25 +220,26 @@ model AuditLog {
 /// A kind of card holder, such as student or employee. Everything that differs
 /// between kinds is data here, so a new kind needs no code.
 model PersonType {
-  id           String        @id @default(uuid()) @db.Uuid
+  id                  String               @id @default(uuid()) @db.Uuid
   /// Used in web addresses, such as "students". Never changes.
-  key          String        @unique
-  name         String        @unique
-  pluralName   String        @unique @map("plural_name")
-  isActive     Boolean       @default(true) @map("is_active")
+  key                 String               @unique
+  name                String               @unique
+  pluralName          String               @unique @map("plural_name")
+  isActive            Boolean              @default(true) @map("is_active")
   /// Which built-in fields are shown or required, and their names.
   /// Shape: PersonFieldSettings in src/modules/people/person-fields.ts
-  fields       Json
+  fields              Json
   /// Extra fields. Shape: CustomField[] in the same file.
-  customFields Json          @default("[]") @map("custom_fields")
-  createdAt    DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
-  people       Person[]
-  importJobs   ImportJob[]
-  cardTypes    CardType[]
-  drafts       PersonDraft[]
+  customFields        Json                 @default("[]") @map("custom_fields")
+  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime             @updatedAt @map("updated_at") @db.Timestamptz(3)
+  people              Person[]
+  importJobs          ImportJob[]
+  cardTypes           CardType[]
+  drafts              PersonDraft[]
   /// Whether these people can sign in to the self-service portal
-  hasPortal    Boolean       @default(false) @map("has_portal")
+  hasPortal           Boolean              @default(false) @map("has_portal")
+  attendanceSchedules AttendanceSchedule[]
 
   @@map("person_types")
 }
@@ -736,4 +737,37 @@ model CardEmail {
   @@index([sendAt])
   @@index([cardId])
   @@map("card_emails")
+}
+
+/// When people of one type are expected, from a day on until the next schedule
+/// starts. A change is a new row, so that past attendance stays the same.
+model AttendanceSchedule {
+  id           String     @id @default(uuid()) @db.Uuid
+  typeId       String     @map("type_id") @db.Uuid
+  /// First day it applies
+  startsOn     DateTime   @map("starts_on") @db.Date
+  /// 1 is Monday, 7 is Sunday. None: attendance is off.
+  weekdays     Int[]
+  /// "HH:MM" on the organization's clock
+  startTime    String     @map("start_time")
+  /// Arriving this many minutes later is still on time
+  graceMinutes Int        @map("grace_minutes")
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  type         PersonType @relation(fields: [typeId], references: [id], onDelete: Cascade)
+
+  @@unique([typeId, startsOn])
+  @@map("attendance_schedules")
+}
+
+/// Days on which nobody is expected
+model Holiday {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  startsOn  DateTime @map("starts_on") @db.Date
+  /// The last day. The same as the first for a single day.
+  endsOn    DateTime @map("ends_on") @db.Date
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([startsOn])
+  @@map("holidays")
 }

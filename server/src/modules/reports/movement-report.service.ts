@@ -21,7 +21,7 @@ import type {
 } from './dto/movement.dto';
 import type { GateReportQueryDto } from './dto/report.dto';
 import { assertPeriod, fillDays } from './reports.service';
-import { onlyTypes } from './type-filter';
+import { onlyTypes, personSearch } from './type-filter';
 
 /** How long a stay can be when no rule says so. */
 const MAX_STAY_HOURS = 31 * 24;
@@ -114,14 +114,9 @@ export class MovementReportService {
     const end = startOfDay(to, 1);
     const until = new Date(end.getTime() + stayHours * HOUR_MS);
     const types = onlyTypes(permittedTypes(actor, 'report.read'));
-    const words = (query.q ?? '').split(/\s+/).filter(Boolean);
-    const search = words.map((word) => {
-      const pattern = `%${word.replace(/[\\%_]/g, '\\$&')}%`;
-      return Prisma.sql`AND (p.full_name ILIKE ${pattern} OR p.identifier ILIKE ${pattern})`;
-    });
     const people = Prisma.sql`${types}
       ${query.typeId ? Prisma.sql`AND p.type_id = ${query.typeId}::uuid` : Prisma.empty}
-      ${search.length > 0 ? Prisma.join(search, ' ') : Prisma.empty}`;
+      ${personSearch(query.q)}`;
     const direction = Prisma.raw(query.order === 'asc' ? 'ASC' : 'DESC');
     const { skip, take } = toSkipTake(query);
 

@@ -1,5 +1,8 @@
 /** Where the name of an action alone would not be clear. */
 const ACTIONS: Record<string, string> = {
+  'attendance_schedule.created': 'Working hours added',
+  'attendance_schedule.updated': 'Working hours changed',
+  'attendance_schedule.deleted': 'Working hours deleted',
   'auth.signed_in': 'Signed in',
   'auth.signed_out': 'Signed out',
   'auth.sign_in_failed': 'Sign-in failed',
@@ -38,6 +41,8 @@ export const ENTITY_OPTIONS = [
   { value: 'setting', label: 'Settings' },
   { value: 'device', label: 'Gate devices' },
   { value: 'scan', label: 'Scan log' },
+  { value: 'attendance_schedule', label: 'Working hours' },
+  { value: 'holiday', label: 'Holidays' },
   { value: 'person_type', label: 'Person types' },
   { value: 'card_type', label: 'Card types' },
   { value: 'design', label: 'Designs' },

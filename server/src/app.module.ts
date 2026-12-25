@@ -9,6 +9,7 @@ import { AuthGuard, DEVICE_KEY_HEADER } from './common/guards/auth.guard';
 import { OriginGuard } from './common/guards/origin.guard';
 import { loggerOptions } from './config/logger.config';
 import { ENV } from './config/env.config';
+import { AttendanceModule } from './modules/attendance/attendance.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { MINUTE_MS } from './modules/auth/auth-tokens';
 import { CardsModule } from './modules/cards/cards.module';
@@ -78,6 +79,7 @@ const bodyIdentifier = (req: Request): string => {
     ]),
     PrismaModule,
     CommonModule,
+    AttendanceModule,
     AuthModule,
     CardsModule,
     DesignsModule,

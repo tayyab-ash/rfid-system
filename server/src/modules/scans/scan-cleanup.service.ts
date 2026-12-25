@@ -9,6 +9,13 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { DAY_MS } from '../auth/auth-tokens';
 import { SettingsService } from '../settings/settings.service';
 
+/** Scans from before this moment are deleted, or will be soon. */
+export function keptScansFrom(months: number, now = new Date()): Date {
+  const from = new Date(now);
+  from.setUTCMonth(from.getUTCMonth() - months);
+  return from;
+}
+
 /** Deletes scans that are older than the gate settings allow, once a day. */
 @Injectable()
 export class ScanCleanupService implements OnModuleInit, OnModuleDestroy {
@@ -41,8 +48,7 @@ export class ScanCleanupService implements OnModuleInit, OnModuleDestroy {
   async removeOld(): Promise<number> {
     const { keepScansMonths } = await this.settings.getGate();
     if (!keepScansMonths) return 0;
-    const before = new Date();
-    before.setUTCMonth(before.getUTCMonth() - keepScansMonths);
+    const before = keptScansFrom(keepScansMonths);
     const { count } = await this.prisma.scan.deleteMany({
       where: { createdAt: { lt: before } },
     });

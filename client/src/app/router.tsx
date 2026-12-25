@@ -112,6 +112,11 @@ export const routes: RouteObject[] = [
                     async () => (await import('@/features/person-types/person-type-page')).PersonTypePage,
                   ),
                   protectedPage(
+                    '/attendance-setup',
+                    'person_type.manage',
+                    async () => (await import('@/features/attendance/attendance-setup-page')).AttendanceSetupPage,
+                  ),
+                  protectedPage(
                     '/request-cards',
                     'card.request',
                     async () => (await import('@/features/cards/bulk-request-page')).BulkRequestPage,

@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router-dom';
 import { PageHeader } from '@/components/shared/page-header';
 import { Tabs } from '@/components/shared/tabs';
+import { AttendanceReport } from '@/features/attendance/attendance-report';
 import { useCan } from '@/features/auth/current-user';
 import { CardReport } from './card-report';
 import { GateReport } from './gate-report';
@@ -11,6 +12,7 @@ const REPORTS = [
   { key: 'cards', title: 'Cards', permission: 'report.read' },
   { key: 'gate', title: 'Gate', permission: 'report.read' },
   { key: 'movement', title: 'Entry and exit', permission: 'report.read' },
+  { key: 'attendance', title: 'Attendance', permission: 'report.read' },
   { key: 'payments', title: 'Payments', permission: 'payment.manage' },
 ] as const;
 
@@ -34,6 +36,7 @@ export function ReportsPage() {
       {current === 'cards' && <CardReport />}
       {current === 'gate' && <GateReport />}
       {current === 'movement' && <MovementReport />}
+      {current === 'attendance' && <AttendanceReport />}
       {current === 'payments' && <PaymentReport />}
     </>
   );
